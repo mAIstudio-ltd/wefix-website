@@ -196,6 +196,150 @@
       "from": "from {price}",
       "sameCredits": "Upscaling, restoration and both together use the same credits.",
       "checkoutPrices": "Pack prices are the ones charged at checkout."
+    },
+    "auth": {
+      "unavailable": "Sign-in is unavailable. Please try again.",
+      "signOutFailed": "Unable to sign out. Please try again."
+    },
+    "help": {
+      "oneFound": "{count} article found",
+      "manyFound": "{count} articles found",
+      "noMatches": "No matching articles. Try different or fewer keywords, browse by topic, or contact support.",
+      "enterTopic": "Enter a topic such as restore, upload or credits."
+    },
+    "emailConfirm": {
+      "incomplete": "This link is incomplete. Request a new sign-in link.",
+      "failed": "This link could not be verified. Request a new sign-in link."
     }
+  },
+  "help": {
+    "description": "Answers about upscaling and restoring photos with WeFix: uploads, results, credits, payments and your account.",
+    "heading": "How can we help?",
+    "home": "Home",
+    "quickHelp": "Quick help",
+    "browseByTopic": "Browse by topic",
+    "articleCount": "{count} article",
+    "articlesCount": "{count} articles",
+    "noArticles": "There are no published articles yet. You can still contact support.",
+    "searchLabel": "Search help articles",
+    "searchPlaceholder": "Try restore, upload or credits",
+    "search": "Search",
+    "clear": "Clear",
+    "browseAll": "Browse all articles",
+    "oneFound": "{count} article found",
+    "manyFound": "{count} articles found",
+    "noMatches": "No matching articles. Try different or fewer keywords, browse by topic, or contact support.",
+    "enterTopic": "Enter a topic such as restore, upload or credits.",
+    "searchResults": "Search results",
+    "allTopics": "All topics",
+    "suggested": "Suggested articles",
+    "noGuides": "There are no published guides for this topic yet.",
+    "allCategories": "All categories",
+    "backToCategory": "Back to category",
+    "related": "Related articles"
+  },
+  "guides": {
+    "getting-started": "First steps with WeFix",
+    "upload": "Uploading photos",
+    "restore": "Restoring and colourising photos",
+    "upscale": "Enlarging photos",
+    "jobs": "Job progress and cancellation",
+    "credits": "Understanding credits and payments",
+    "downloads": "Finding and downloading photos",
+    "account": "Account and sign-in",
+    "privacy": "Privacy and deleting photos",
+    "support": "Getting help"
+  },
+  "topics": {
+    "access_or_sign_in": "Account and sign-in",
+    "photos_and_quality": "Photos and quality",
+    "orders_and_credits": "Jobs and credits",
+    "privacy_or_security": "Privacy and security",
+    "feedback_or_other": "Feedback and other issues"
+  },
+  "tickets": {
+    "title": "My Tickets",
+    "intro": "View your conversations with WeFix Support.",
+    "new": "New ticket",
+    "none": "You have no support tickets yet.",
+    "newTitle": "New ticket",
+    "contact": "Contact support",
+    "warning": "Do not include passwords, payment details or sensitive photos.",
+    "checkTitle": "Check your message",
+    "completeFields": "Please complete all fields.",
+    "tryAgain": "Try again",
+    "back": "Back to My Tickets",
+    "older": "Older messages",
+    "latest": "Latest messages",
+    "you": "You",
+    "support": "WeFix Support",
+    "reply": "Reply",
+    "sendReply": "Send reply",
+    "reopen": "Reopen ticket",
+    "resolve": "Resolve ticket",
+    "subject": "Subject",
+    "topic": "Topic",
+    "chooseTopic": "Choose a topic",
+    "message": "Message",
+    "send": "Send ticket",
+    "suggestionsIntro": "Choose a topic for suggested articles. Links open in a new tab so you can keep your ticket draft. You can still send your ticket without reading them.",
+    "browseOrContinue": "You can browse help or continue with your ticket.",
+    "browseNewTab": "Browse the Help Centre (opens in a new tab)",
+    "status": {
+      "resolved": "Resolved",
+      "waitingForYou": "Waiting for you",
+      "waitingForSupport": "Waiting for support"
+    }
+  },
+  "signIn": {
+    "title": {
+      "upload": "Sign in to upload a photo",
+      "billing": "Sign in to buy credits",
+      "newTicket": "Sign in to contact support",
+      "tickets": "Sign in to My Tickets"
+    },
+    "helpEyebrow": "WeFix Help Centre",
+    "heading": "Sign in",
+    "body": {
+      "upload": "Continue securely with your Google account to upload a photo.",
+      "billing": "Continue securely with your Google account to buy credits.",
+      "newTicket": "Continue securely with your Google account to send your support ticket.",
+      "tickets": "Continue securely with your Google account to view and manage your support tickets."
+    },
+    "failed": "Sign-in did not complete. Please try again.",
+    "google": "Continue with Google",
+    "agree": "By continuing, you agree to the <a href=\"/terms.html\">terms</a> and <a href=\"/privacy.html\">privacy policy</a>."
+  },
+  "deletion": {
+    "unavailableTitle": "Account deletion unavailable",
+    "unavailableHeading": "We couldn't start the deletion",
+    "unavailableBody": "Nothing has been deleted. Please try again in a few minutes, or <a href=\"/help\">contact support</a>.",
+    "deletedTitle": "Account deleted",
+    "deletedHeading": "Your account is being deleted",
+    "deletedBody": "You have been signed out and can no longer sign in to this account. We are deleting your photos, results, support messages and account details. This normally takes a few minutes, and always finishes within 30 days. Once it is done you can sign up again with the same email if you want to.",
+    "deletedHelp": "If you change your mind or have a question, <a href=\"/help\">visit the Help Centre</a>."
+  },
+  "errors": {
+    "notFoundTitle": "Not found",
+    "notFound": "Page not found",
+    "returnHome": "Return home",
+    "unavailableTitle": "Temporarily unavailable",
+    "tryLater": "Please try again later",
+    "failed": "We could not complete that request",
+    "reference": "If you contact support, please include this reference: {reference}.",
+    "contactSupport": "Contact support about this problem",
+    "helpOrEmail": "<a href=\"/help\">Return to Help Centre</a> or email <a href=\"mailto:support@wefix.pics\">support@wefix.pics</a>."
+  },
+  "notFound": {
+    "title": "Page not found | WeFix",
+    "heading": "That page is missing.",
+    "body": "The link may be old or mistyped. <a href=\"/\">Go to the WeFix home page</a>."
+  },
+  "emailConfirm": {
+    "title": "Confirm sign-in | WeFix",
+    "heading": "Confirm sign-in",
+    "body": "Only continue if you requested this link.",
+    "button": "Sign in to WeFix",
+    "return": "Return to WeFix"
   }
 }

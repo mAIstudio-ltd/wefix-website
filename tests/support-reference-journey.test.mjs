@@ -31,6 +31,15 @@ test("sign-in renders only a validated reference",()=>{
   assert.ok(!signIn(false,false,true,'"><script>').includes('data-support-reference='));
   assert.ok(!signIn(false,true).includes('data-new-ticket-signin'));
 });
+test("Google continuation keeps the page language",async()=>{
+  const code=readFileSync(new URL("../js/auth.js",import.meta.url),"utf8");
+  let handler,body;
+  const button={hasAttribute:k=>k==="data-app-signin",getAttribute:()=>null};
+  vm.runInNewContext(code,{window:{wefixI18n:{locale:"es",t:(k,v,f)=>f}},document:{addEventListener:(_,fn)=>handler=fn},fetch:async(_,init)=>{body=JSON.parse(init.body);return {ok:true,json:async()=>({url:"https://accounts.google.com/test"})};},URL,location:{assign:()=>{}}});
+  await handler({target:{closest:()=>button}});
+  assert.equal(body.callbackURL,"/es/app");
+  assert.equal(body.errorCallbackURL,"/es/sign-in?next=app&error=1");
+});
 test("Google continuation uses fixed destinations and retains ticket reference",async()=>{
   const code=readFileSync(new URL("../js/auth.js",import.meta.url),"utf8");
   for(const [attrs,expected] of [

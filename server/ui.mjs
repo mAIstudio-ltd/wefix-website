@@ -1,4 +1,6 @@
 import {validSupportReference,ticketPath} from "./support-reference.mjs";
+import {t} from "./i18n.mjs";
+import {topicLabel} from "./guidance.mjs";
 export const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Match the existing marketing website chrome; regression tests compare links
 // and branding with index.html. Relative landing anchors become root anchors.
@@ -24,16 +26,17 @@ export function page(title,body,{privatePage=false,signedIn=false,head=""}={}) {
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+esc(title)+' | WeFix</title><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/css/styles.css"><link rel="stylesheet" href="/css/app.css">'+(signedIn?'<link rel="stylesheet" href="/css/account-nav.css"><script type="module" src="/js/account-ui.js"></script>':'')+(privatePage?'<meta name="robots" content="noindex,nofollow">':head)+'</head><body class="wefix-page-shell"><a class="skip" href="#main" data-i18n="nav.skip">Skip to content</a>'+(signedIn?accountHeader("help"):header)+'<main class="wrap app-main" id="main">'+body+'</main>'+footer+'<script src="/js/auth.js" defer></script><script type="module" src="/js/help-ui.js"></script></body></html>';
 }
 export function helpNav(active="help",signedIn=false) {
-  return '<nav class="help-nav" aria-label="Help Centre"><a href="/help"'+(active==="help"?' aria-current="page"':'')+'>Help Centre</a><a href="/help/conversations"'+(active==="tickets"?' aria-current="page"':'')+'>My Tickets</a>'+'</nav>';
+  return '<nav class="help-nav" aria-label="'+t("nav.help")+'"><a href="/help"'+(active==="help"?' aria-current="page"':'')+'>'+t("nav.help")+'</a><a href="/help/conversations"'+(active==="tickets"?' aria-current="page"':'')+'>'+t("tickets.title")+'</a>'+'</nav>';
 }
 export const supportForm=(action,securityFields,body)=>'<form method="post" class="stack" action="'+esc(action)+'">'+securityFields+body+'</form>';
 export function newTicketForm(reference,securityFields,topics,suggestions){
-  return supportForm(ticketPath(reference),securityFields,'<label for="subject">Subject</label><input id="subject" name="subject" required maxlength="120"><label for="topic">Topic</label><select id="topic" name="topic" required><option value="" selected disabled>Choose a topic</option>'+Object.entries(topics).map(([v,l])=>'<option value="'+v+'">'+esc(l)+'</option>').join("")+'</select>'+suggestions+'<label for="message">Message</label><textarea id="message" name="message" rows="7" required maxlength="4000"></textarea><button class="btn">Send ticket</button>');
+  return supportForm(ticketPath(reference),securityFields,'<label for="subject">'+t("tickets.subject")+'</label><input id="subject" name="subject" required maxlength="120"><label for="topic">'+t("tickets.topic")+'</label><select id="topic" name="topic" required><option value="" selected disabled>'+t("tickets.chooseTopic")+'</option>'+Object.entries(topics).map(([v,l])=>'<option value="'+v+'">'+esc(topicLabel(v,l))+'</option>').join("")+'</select>'+suggestions+'<label for="message">'+t("tickets.message")+'</label><textarea id="message" name="message" rows="7" required maxlength="4000"></textarea><button class="btn">'+t("tickets.send")+'</button>');
 }
 export function signIn(error=false,billing=false,newTicket=false,reference="",upload=false) {
-  return page(upload?"Sign in to upload a photo":billing?"Sign in to buy credits":newTicket?"Sign in to contact support":"Sign in to My Tickets",'<section class="app-panel narrow"><p class="eyebrow">'+(upload?"WeFix":"WeFix Help Centre")+'</p><h1>Sign in</h1><p>'+(upload?"Continue securely with your Google account to upload a photo.":billing?"Continue securely with your Google account to buy credits.":newTicket?"Continue securely with your Google account to send your support ticket.":"Continue securely with your Google account to view and manage your support tickets.")+'</p>'+(error?'<p role="alert">Sign-in did not complete. Please try again.</p>':'')+'<button type="button" class="btn" data-google-signin '+(upload?'data-app-signin':billing?'data-billing-signin':newTicket?'data-new-ticket-signin'+(validSupportReference(reference)?' data-support-reference="'+esc(reference)+'"':''):'')+'>Continue with Google</button><p role="status" id="auth-status"></p><p>By continuing, you agree to the <a href="/terms.html">terms</a> and <a href="/privacy.html">privacy policy</a>.</p></section>',{privatePage:true});
+  const purpose=upload?"upload":billing?"billing":newTicket?"newTicket":"tickets";
+  return page(t("signIn.title."+purpose),'<section class="app-panel narrow"><p class="eyebrow">'+(upload?"WeFix":t("signIn.helpEyebrow"))+'</p><h1>'+t("signIn.heading")+'</h1><p>'+t("signIn.body."+purpose)+'</p>'+(error?'<p role="alert">'+t("signIn.failed")+'</p>':'')+'<button type="button" class="btn" data-google-signin '+(upload?'data-app-signin':billing?'data-billing-signin':newTicket?'data-new-ticket-signin'+(validSupportReference(reference)?' data-support-reference="'+esc(reference)+'"':''):'')+'>'+t("signIn.google")+'</button><p role="status" id="auth-status"></p><p>'+t("signIn.agree")+'</p></section>',{privatePage:true});
 }
-export function contactNote(){return '<div class="wefix-ticket-cta"><a class="btn" href="/help/conversations">My Tickets</a></div>';}
+export function contactNote(){return '<div class="wefix-ticket-cta"><a class="btn" href="/help/conversations">'+t("tickets.title")+'</a></div>';}
 
 export function publicHelpPage(title,body,signedIn=false,head=""){
   return page(title,body+(signedIn?contactNote():""),{privatePage:signedIn,signedIn,head});
@@ -47,7 +50,7 @@ export function deleteAccountPanel(fields){
     '<form method="post" action="/account/delete" class="stack">'+fields+'<label class="check"><input type="checkbox" name="confirm" value="yes" required> I understand that deleting my account can\'t be undone.</label><button class="btn danger-fill" type="submit">Delete my account</button></form></div>';
 }
 export function accountDeletedPage(){
-  return '<h1>Your account is being deleted</h1><p>You have been signed out and can no longer sign in to this account. We are deleting your photos, results, support messages and account details. This normally takes a few minutes, and always finishes within 30 days. Once it is done you can sign up again with the same email if you want to.</p><p>If you change your mind or have a question, <a href="/help">visit the Help Centre</a>.</p>';
+  return '<h1>'+t("deletion.deletedHeading")+'</h1><p>'+t("deletion.deletedBody")+'</p><p>'+t("deletion.deletedHelp")+'</p>';
 }
 export function photoToolPreview(html,user={},mode="test",deleteFields=""){
   return html.replace(/<header class="top">[\s\S]*?<\/header>/,accountHeader("fix",true))

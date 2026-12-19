@@ -196,6 +196,150 @@
       "from": "desde {price}",
       "sameCredits": "Ampliar, restaurar o hacer ambas cosas usa los mismos créditos.",
       "checkoutPrices": "Los precios de los packs son los que se cobran al pagar."
+    },
+    "auth": {
+      "unavailable": "El inicio de sesión no está disponible. Inténtalo de nuevo.",
+      "signOutFailed": "No se ha podido cerrar la sesión. Inténtalo de nuevo."
+    },
+    "help": {
+      "oneFound": "{count} artículo encontrado",
+      "manyFound": "{count} artículos encontrados",
+      "noMatches": "No hay artículos que coincidan. Prueba con otras palabras o con menos, explora por tema o contacta con soporte.",
+      "enterTopic": "Escribe un tema, como restaurar, subir o créditos."
+    },
+    "emailConfirm": {
+      "incomplete": "Este enlace está incompleto. Pide un nuevo enlace de inicio de sesión.",
+      "failed": "No se ha podido verificar este enlace. Pide un nuevo enlace de inicio de sesión."
     }
+  },
+  "help": {
+    "description": "Respuestas sobre cómo ampliar y restaurar fotos con WeFix: subidas, resultados, créditos, pagos y tu cuenta.",
+    "heading": "¿En qué podemos ayudarte?",
+    "home": "Inicio",
+    "quickHelp": "Ayuda rápida",
+    "browseByTopic": "Explorar por tema",
+    "articleCount": "{count} artículo",
+    "articlesCount": "{count} artículos",
+    "noArticles": "Todavía no hay artículos publicados. Aun así, puedes contactar con soporte.",
+    "searchLabel": "Buscar artículos de ayuda",
+    "searchPlaceholder": "Prueba con restaurar, subir o créditos",
+    "search": "Buscar",
+    "clear": "Borrar",
+    "browseAll": "Ver todos los artículos",
+    "oneFound": "{count} artículo encontrado",
+    "manyFound": "{count} artículos encontrados",
+    "noMatches": "No hay artículos que coincidan. Prueba con otras palabras o con menos, explora por tema o contacta con soporte.",
+    "enterTopic": "Escribe un tema, como restaurar, subir o créditos.",
+    "searchResults": "Resultados de búsqueda",
+    "allTopics": "Todos los temas",
+    "suggested": "Artículos sugeridos",
+    "noGuides": "Todavía no hay guías publicadas sobre este tema.",
+    "allCategories": "Todas las categorías",
+    "backToCategory": "Volver a la categoría",
+    "related": "Artículos relacionados"
+  },
+  "guides": {
+    "getting-started": "Primeros pasos con WeFix",
+    "upload": "Subir fotos",
+    "restore": "Restaurar y colorear fotos",
+    "upscale": "Ampliar fotos",
+    "jobs": "Progreso y cancelación de trabajos",
+    "credits": "Créditos y pagos",
+    "downloads": "Encontrar y descargar fotos",
+    "account": "Cuenta e inicio de sesión",
+    "privacy": "Privacidad y eliminación de fotos",
+    "support": "Obtener ayuda"
+  },
+  "topics": {
+    "access_or_sign_in": "Cuenta e inicio de sesión",
+    "photos_and_quality": "Fotos y calidad",
+    "orders_and_credits": "Trabajos y créditos",
+    "privacy_or_security": "Privacidad y seguridad",
+    "feedback_or_other": "Comentarios y otros problemas"
+  },
+  "tickets": {
+    "title": "Mis consultas",
+    "intro": "Consulta tus conversaciones con el soporte de WeFix.",
+    "new": "Nueva consulta",
+    "none": "Todavía no tienes consultas de soporte.",
+    "newTitle": "Nueva consulta",
+    "contact": "Contactar con soporte",
+    "warning": "No incluyas contraseñas, datos de pago ni fotos sensibles.",
+    "checkTitle": "Revisa tu mensaje",
+    "completeFields": "Rellena todos los campos.",
+    "tryAgain": "Intentar de nuevo",
+    "back": "Volver a Mis consultas",
+    "older": "Mensajes anteriores",
+    "latest": "Últimos mensajes",
+    "you": "Tú",
+    "support": "Soporte de WeFix",
+    "reply": "Respuesta",
+    "sendReply": "Enviar respuesta",
+    "reopen": "Reabrir consulta",
+    "resolve": "Marcar como resuelta",
+    "subject": "Asunto",
+    "topic": "Tema",
+    "chooseTopic": "Elige un tema",
+    "message": "Mensaje",
+    "send": "Enviar consulta",
+    "suggestionsIntro": "Elige un tema para ver artículos sugeridos. Los enlaces se abren en una pestaña nueva para que no pierdas el borrador de tu consulta. Puedes enviarla sin leerlos.",
+    "browseOrContinue": "Puedes consultar la ayuda o seguir con tu consulta.",
+    "browseNewTab": "Ver el Centro de ayuda (se abre en una pestaña nueva)",
+    "status": {
+      "resolved": "Resuelta",
+      "waitingForYou": "Esperando tu respuesta",
+      "waitingForSupport": "Esperando a soporte"
+    }
+  },
+  "signIn": {
+    "title": {
+      "upload": "Inicia sesión para subir una foto",
+      "billing": "Inicia sesión para comprar créditos",
+      "newTicket": "Inicia sesión para contactar con soporte",
+      "tickets": "Inicia sesión para ver Mis consultas"
+    },
+    "helpEyebrow": "Centro de ayuda de WeFix",
+    "heading": "Iniciar sesión",
+    "body": {
+      "upload": "Continúa de forma segura con tu cuenta de Google para subir una foto.",
+      "billing": "Continúa de forma segura con tu cuenta de Google para comprar créditos.",
+      "newTicket": "Continúa de forma segura con tu cuenta de Google para enviar tu consulta de soporte.",
+      "tickets": "Continúa de forma segura con tu cuenta de Google para ver y gestionar tus consultas de soporte."
+    },
+    "failed": "No se ha completado el inicio de sesión. Inténtalo de nuevo.",
+    "google": "Continuar con Google",
+    "agree": "Al continuar, aceptas las <a href=\"/terms.html\">condiciones</a> y la <a href=\"/privacy.html\">política de privacidad</a>."
+  },
+  "deletion": {
+    "unavailableTitle": "No se puede eliminar la cuenta",
+    "unavailableHeading": "No hemos podido iniciar la eliminación",
+    "unavailableBody": "No se ha eliminado nada. Inténtalo de nuevo dentro de unos minutos o <a href=\"/help\">contacta con soporte</a>.",
+    "deletedTitle": "Cuenta eliminada",
+    "deletedHeading": "Estamos eliminando tu cuenta",
+    "deletedBody": "Hemos cerrado tu sesión y ya no puedes iniciar sesión con esta cuenta. Estamos eliminando tus fotos, resultados, mensajes de soporte y datos de la cuenta. Normalmente tarda unos minutos y siempre termina en un plazo de 30 días. Cuando termine, podrás volver a registrarte con el mismo correo si quieres.",
+    "deletedHelp": "Si cambias de opinión o tienes alguna pregunta, <a href=\"/help\">visita el Centro de ayuda</a>."
+  },
+  "errors": {
+    "notFoundTitle": "No encontrada",
+    "notFound": "Página no encontrada",
+    "returnHome": "Volver al inicio",
+    "unavailableTitle": "No disponible temporalmente",
+    "tryLater": "Inténtalo de nuevo más tarde",
+    "failed": "No hemos podido completar la solicitud",
+    "reference": "Si contactas con soporte, incluye esta referencia: {reference}.",
+    "contactSupport": "Contactar con soporte sobre este problema",
+    "helpOrEmail": "<a href=\"/help\">Vuelve al Centro de ayuda</a> o escribe a <a href=\"mailto:support@wefix.pics\">support@wefix.pics</a>."
+  },
+  "notFound": {
+    "title": "Página no encontrada | WeFix",
+    "heading": "Esta página no existe.",
+    "body": "Puede que el enlace sea antiguo o tenga un error. <a href=\"/\">Ir a la página de inicio de WeFix</a>."
+  },
+  "emailConfirm": {
+    "title": "Confirma el inicio de sesión | WeFix",
+    "heading": "Confirma el inicio de sesión",
+    "body": "Continúa solo si has pedido este enlace.",
+    "button": "Iniciar sesión en WeFix",
+    "return": "Volver a WeFix"
   }
 }

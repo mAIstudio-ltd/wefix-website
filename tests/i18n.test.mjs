@@ -27,7 +27,7 @@ test("every launch language has every English key, with the same placeholders an
 
 test("every key used by the pages exists in the English file",()=>{
   const en=new Set(keys(locale("en")));
-  for(const file of ["index.html","server/ui.mjs"]){
+  for(const file of ["index.html","404.html","server/ui.mjs","server/email-confirm.html"]){
     const source=read(file);
     const used=[...source.matchAll(/data-i18n(?:-html)?=\\?"([\w.-]+)\\?"/g)].map(m=>m[1])
       .concat([...source.matchAll(/data-i18n-attr=\\?"([^"\\]+)\\?"/g)].flatMap(m=>m[1].split(";").map(p=>p.split(":")[1])));
