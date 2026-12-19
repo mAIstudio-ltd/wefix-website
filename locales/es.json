@@ -210,6 +210,121 @@
     "emailConfirm": {
       "incomplete": "Este enlace está incompleto. Pide un nuevo enlace de inicio de sesión.",
       "failed": "No se ha podido verificar este enlace. Pide un nuevo enlace de inicio de sesión."
+    },
+    "billing": {
+      "requestUnavailable": "La solicitud de pago no está disponible. Inténtalo de nuevo o revisa tu cuenta.",
+      "verifiedSignIn": "Pago verificado. Vuelve a iniciar sesión para comprobar la asignación de créditos.",
+      "signInExisting": "Vuelve a iniciar sesión para comprobar la compra existente.",
+      "verifiedPending": "Pago verificado. Los créditos se siguen añadiendo automáticamente. Puedes salir de esta página y consultar tu historial de compras más tarde.",
+      "notVerified": "El pago aún no se ha verificado. Puedes volver a comprobar la compra existente o volver a tu historial de compras.",
+      "creditsAdded": "Pago verificado. Tus créditos se han añadido.",
+      "creditsAdding": "Pago verificado. Estamos añadiendo tus créditos.",
+      "review": "Tu pago necesita una revisión. No vuelvas a pagar.",
+      "closedNoPayment": "Este pago se cerró sin cobrarse. Puedes elegir otro paquete.",
+      "continueOrChoose": "Continúa con tu pago pendiente o elige otro paquete.",
+      "closed": "Este pago ya no admite más cobros. Elige otro paquete.",
+      "checking": "Comprobando tu pago…",
+      "noActive": "No hay ninguna compra activa. Elige un paquete para continuar.",
+      "refreshFailed": "Pago verificado. No se ha podido actualizar la asignación de créditos. Vuelve a comprobarlo; no vuelvas a pagar.",
+      "verifyFailed": "Todavía no se ha podido verificar el pago. Vuelve a comprobarlo. No vuelvas a pagar.",
+      "cancelUnconfirmed": "No se ha podido confirmar que este pago se haya cancelado. Comprueba el estado del pago antes de volver a pagar.",
+      "loadingForm": "Cargando el formulario de pago seguro…",
+      "tooMany": "Demasiados intentos de pago. Espera un minuto y comprueba el estado.",
+      "openFailed": "No se ha podido abrir el pago. Comprueba el estado del pago antes de reintentarlo.",
+      "packageGone": "Este paquete ya no está disponible. Cancela el pago si es posible.",
+      "chooseAnother": "Elige otro paquete de créditos.",
+      "confirmFailed": "La confirmación del pago no se ha completado. Comprueba el estado del pago antes de reintentarlo.",
+      "checkingExisting": "Comprobando si hay una compra pendiente…",
+      "bestValue": "Mejor precio",
+      "small": "Pequeño",
+      "medium": "Mediano",
+      "large": "Grande",
+      "returnFailed": "No se ha podido verificar el pago al volver. Revisa tu historial de compras antes de volver a pagar.",
+      "unavailable": "El pago no está disponible. Vuelve a tu cuenta e inténtalo de nuevo.",
+      "pay": "Pagar {amount}",
+      "credits": "{count} créditos",
+      "buyFor": "Comprar por {amount}"
+    },
+    "cards": {
+      "checkDetails": "Revisa los datos de tu tarjeta",
+      "notVerified": "No se ha podido verificar la tarjeta",
+      "unavailable": "La solicitud de tarjeta no está disponible",
+      "card": "Tarjeta",
+      "makeDefault": "Usar por defecto",
+      "edit": "Editar",
+      "remove": "Eliminar",
+      "none": "Todavía no tienes tarjetas guardadas.",
+      "loading": "Cargando métodos de pago…",
+      "loadFailed": "No se han podido cargar las tarjetas. Vuelve a abrir Métodos de pago para intentarlo de nuevo.",
+      "loadingForm": "Cargando el formulario seguro de tarjeta…",
+      "formFailed": "No se ha podido cargar el formulario seguro de tarjeta.",
+      "saving": "Guardando la tarjeta…",
+      "saved": "Tarjeta guardada.",
+      "acceptedAgain": "Datos de la tarjeta aceptados. Pulsa Guardar tarjeta otra vez para terminar la verificación.",
+      "verifyDetails": "No se ha podido verificar la tarjeta. Revisa los datos antes de volver a intentarlo.",
+      "updating": "Actualizando la tarjeta…",
+      "removed": "Tarjeta eliminada.",
+      "updated": "Tarjeta actualizada.",
+      "listFailed": "No se han podido cargar los métodos de pago.",
+      "changeUnconfirmed": "No se ha podido confirmar el cambio. Revisa tu lista de tarjetas.",
+      "verifyFailed": "No se ha podido verificar la tarjeta. Revisa tus tarjetas guardadas.",
+      "expires": "Caduca {date}",
+      "confirmRemove": "¿Eliminar {card} de WeFix?"
+    },
+    "credits": {
+      "loading": "Cargando el historial de créditos…",
+      "notConnected": "El historial de créditos aún no está conectado.",
+      "purchased": "Créditos comprados",
+      "testOnly": "Solo créditos de prueba. Los cambios de créditos por trabajos de fotos no están conectados en este entorno.",
+      "none": "Todavía no hay cambios de créditos.",
+      "failed": "No se ha podido cargar el historial de créditos. Inténtalo de nuevo.",
+      "tryAgain": "Intentar de nuevo"
+    },
+    "history": {
+      "notVerified": "Pago aún no verificado",
+      "checkExisting": "Comprueba la compra existente antes de volver a pagar.",
+      "received": "Pago recibido: añadiendo créditos",
+      "autoAllocated": "Tus créditos se asignarán automáticamente. No tienes que volver a pagar.",
+      "added": "Créditos añadidos",
+      "addedDetail": "Pago verificado y créditos asignados.",
+      "expired": "Pago caducado",
+      "expiredDetail": "Este pago caducó sin cobrarse.",
+      "review": "Pago en revisión",
+      "reviewDetail": "No vuelvas a pagar. Comprueba el estado de tu compra o contacta con soporte si lo necesitas.",
+      "unavailable": "La información de la compra no está disponible",
+      "receipt": "Ver el recibo de Stripe",
+      "loading": "Cargando compras…",
+      "caption": "Las compras se muestran de la más reciente a la más antigua. Solo se muestran los pagos verificados.",
+      "none": "Todavía no tienes compras.",
+      "failed": "No se ha podido cargar el historial de compras. Inténtalo de nuevo.",
+      "heading": "{count} créditos — {amount}",
+      "reference": "Referencia: {id}"
+    },
+    "pagination": {
+      "previous": "Anterior",
+      "next": "Siguiente"
+    },
+    "account": {
+      "balanceUnavailable": "Saldo de créditos no disponible",
+      "historyAvailable": "Tu historial de compras está disponible.",
+      "credits": "Créditos",
+      "cardsFailed": "No se han podido cargar los métodos de pago.",
+      "historyFailed": "No se ha podido cargar el historial de créditos.",
+      "creditCount": "{count} créditos"
+    },
+    "stripe": {
+      "unavailable": "El formulario de pago no está disponible",
+      "totalMismatch": "No se ha podido verificar el importe total. Vuelve a cargar la página de pago.",
+      "failed": "No se ha podido completar el pago. Revisa tus datos de pago."
+    },
+    "preview": {
+      "badFile": "Elige una foto JPEG, PNG o WebP de hasta 25 MB.",
+      "chosen": "La foto elegida",
+      "selected": "Foto seleccionada. No se ha subido ningún archivo.",
+      "previewFailed": "No se ha podido mostrar la vista previa de esta foto.",
+      "customSize": "Indica un ancho, un alto o ambos (de 64 a 8192 píxeles). La foto mantiene su proporción y se ajusta a esas medidas.",
+      "fourK": "4K hace que el lado largo mida 3840 píxeles. Nunca reduce una foto.",
+      "larger": "La foto se amplía manteniendo su proporción."
     }
   },
   "help": {
@@ -341,5 +456,172 @@
     "body": "Continúa solo si has pedido este enlace.",
     "button": "Iniciar sesión en WeFix",
     "return": "Volver a WeFix"
+  },
+  "account": {
+    "overview": "Resumen",
+    "settings": "Ajustes",
+    "paymentMethods": "Métodos de pago",
+    "loading": "Cargando…",
+    "viewPayments": "Consulta tus pagos y recibos.",
+    "viewPurchases": "Ver compras",
+    "loadingCreditHistory": "Cargando el historial de créditos…",
+    "profile": "Perfil",
+    "name": "Nombre",
+    "identityNote": "Tus datos de inicio de sesión los gestiona tu proveedor de identidad.",
+    "privacyAndAccount": "Privacidad y cuenta",
+    "addCard": "Añadir tarjeta",
+    "addACard": "Añadir una tarjeta",
+    "cardConsent": "Al guardar esta tarjeta, aceptas que la conservemos para futuras compras que hagas en WeFix. No se realiza ningún cargo ahora.",
+    "saveCard": "Guardar tarjeta",
+    "updateExpiry": "Actualizar fecha de caducidad",
+    "saveChanges": "Guardar cambios",
+    "cardsUnavailable": "Los métodos de pago guardados todavía no están disponibles.",
+    "deleteTitle": "Eliminar cuenta",
+    "sections": "Secciones de la cuenta",
+    "creditPages": "Páginas del historial de créditos",
+    "savedCards": "Tarjetas guardadas",
+    "expiryMonth": "Mes de caducidad",
+    "expiryYear": "Año de caducidad",
+    "deleteBody": "Esto cierra tu sesión en todos los dispositivos y cierra tu cuenta de WeFix. Se eliminan tus fotos y resultados, y se pierden los créditos que no hayas usado. Solo conservamos los registros de pago el tiempo que exige la ley, como se explica en la <a href=\"/privacy.html\">política de privacidad</a>.",
+    "deleteConfirm": "Entiendo que eliminar mi cuenta no se puede deshacer."
+  },
+  "checkout": {
+    "top": {
+      "title_1": "Comprar créditos | WeFix",
+      "p_1": "Paquetes de créditos de pago único. Sin suscripción."
+    },
+    "payment_loading": {
+      "span_1": "Cargando opciones de pago…"
+    },
+    "payment": {
+      "h2_1": "Datos de pago",
+      "button_1": "Pagar",
+      "p_1": "Comprobando si hay una compra pendiente…",
+      "button_2": "Continuar con el pago",
+      "button_3": "Cambiar de paquete",
+      "button_4": "Volver a comprobar",
+      "button_5": "Comprar más créditos"
+    }
+  },
+  "history": {
+    "top": {
+      "title_1": "Historial de compras | WeFix",
+      "p_1": "Consulta tus pagos y la asignación de créditos en un solo lugar."
+    },
+    "purchase_list": {
+      "p_1": "Las compras se muestran de la más reciente a la más antigua. El historial de créditos de tu cuenta muestra los cambios de créditos disponibles en este entorno."
+    },
+    "purchasesLabel": "Compras",
+    "pagesLabel": "Páginas del historial de compras"
+  },
+  "tool": {
+    "top": {
+      "a_2": "Arreglar una foto",
+      "a_3": "Mis fotos",
+      "a_4": "Cuenta",
+      "credits": "créditos"
+    },
+    "signin": {
+      "h1_1": "Inicia sesión en WeFix",
+      "p_1": "Continúa de forma segura con tu cuenta de WeFix.",
+      "label_1": "Correo electrónico",
+      "button_2": "Enviarme un enlace de inicio de sesión",
+      "existing": "¿Ya usabas WeFix? Inicia sesión con tu correo de siempre para conservar tus fotos y créditos. <a href=\"/help\">Centro de ayuda</a>"
+    },
+    "migration": {
+      "h1_1": "Conecta tu cuenta existente",
+      "p_1": "Si ya usabas WeFix con este correo, confirma que es tuyo para conservar tus fotos y créditos.",
+      "button_1": "Enviarme un código de verificación",
+      "label_1": "Código de verificación",
+      "button_2": "Conectar cuenta",
+      "button_3": "Cerrar sesión"
+    },
+    "fix": {
+      "b_1": "Elige una foto",
+      "span_1": "JPEG, PNG o WebP, hasta 25 MB",
+      "a_1": "Ayuda con las subidas",
+      "p_1": "O una que hayas subido antes:",
+      "legend_1": "Trabajo",
+      "legend_2": "Tamaño",
+      "span_2": "Personalizado",
+      "placeholder_1": "auto",
+      "legend_3": "Además",
+      "legend_4": "Color",
+      "span_3": "Intensidad de los colores",
+      "span_4": "Natural",
+      "span_5": "Vivo",
+      "span_6": "Suave",
+      "option_1": "No lo sé",
+      "placeholder_2": "Por ejemplo: vestido azul, ojos marrones, coche rojo",
+      "p_2": "La nota solo puede describir colores.",
+      "button_1": "Arreglar esta foto",
+      "p_3": "Los resultados se crean con IA. Las caras y los textos pequeños pueden quedar diferentes, así que compáralos antes de usarlos. Si un trabajo falla, recuperas sus créditos.",
+      "h2_1": "Trabajos recientes",
+      "a_2": "Todas mis fotos",
+      "p_4": "Las fotos que arregles aparecen aquí mientras se procesan.",
+      "a_3": "Ayuda con los trabajos",
+      "a_4": "Ayuda con las descargas",
+      "step2": "Elige qué arreglar",
+      "drop": "<b>Elige una foto</b> o suéltala aquí",
+      "choice_2": "<b>Restaurar</b>Repara arañazos, decoloración, manchas y roturas.",
+      "choice_3": "<b>Ampliar</b>Hazla más grande y nítida.",
+      "choice_4": "<b>Ambas</b>Primero repara y después amplía.",
+      "width": "Ancho (px)",
+      "height": "Alto (px)",
+      "sizeNote": "4K hace que el lado largo mida 3840 píxeles. Nunca reduce una foto.",
+      "deblur": "Quitar el desenfoque y la trepidación",
+      "colorize": "Colorear una foto en blanco y negro",
+      "era": "Época de la foto",
+      "colours": "Colores que conoces (opcional)"
+    },
+    "photos": {
+      "h2_1": "Fotos arregladas",
+      "button_1": "Mostrar más",
+      "h2_2": "Subidas",
+      "button_2": "Eliminar todas las subidas",
+      "p_1": "Los originales que subiste. Eliminar uno no elimina lo que se creó a partir de él.",
+      "p_2": "No hay subidas.",
+      "empty": "Todavía no has arreglado nada. <a href=\"#/fix\">Arregla tu primera foto</a>."
+    },
+    "account": {
+      "dt_1": "Correo electrónico",
+      "dt_2": "Créditos",
+      "a_1": "Comprar créditos",
+      "a_2": "Historial de compras",
+      "h2_1": "Historial de créditos",
+      "a_3": "Ayuda con los créditos",
+      "p_1": "Todavía no hay cambios de créditos.",
+      "th_1": "Fecha",
+      "th_2": "Concepto",
+      "h2_2": "Tus datos",
+      "p_2": "Tus subidas y resultados son privados de tu cuenta. Puedes eliminarlos cuando quieras.",
+      "button_1": "Eliminar todas mis fotos de WeFix",
+      "p_3": "Elimina todas las subidas y resultados de WeFix. Tu cuenta y tus créditos se mantienen.",
+      "button_2": "Eliminar mi cuenta",
+      "p_4": "En esta versión de migración no puedes eliminar la cuenta tú mismo.",
+      "a_4": "Condiciones",
+      "a_5": "Privacidad"
+    },
+    "viewer": {
+      "h2_1": "Foto",
+      "button_1": "Cerrar",
+      "a_1": "Descargar",
+      "button_2": "Volver a arreglarla",
+      "button_3": "Informar de un problema",
+      "button_4": "Eliminar",
+      "a_2": "Ayuda con las descargas (se abre en una pestaña nueva)"
+    },
+    "consent": {
+      "h2_1": "Antes de subir",
+      "p_1": "WeFix no crea imágenes explícitas de personas reales.",
+      "button_1": "Acepto",
+      "button_2": "Cancelar"
+    }
+  },
+  "preview": {
+    "notConnected": "El procesamiento de fotos todavía no está conectado.",
+    "jobsEmpty": "Los trabajos recientes aparecerán aquí cuando el procesamiento de fotos esté conectado.",
+    "libraryNotConnected": "Tu biblioteca de fotos todavía no está conectada.",
+    "uploadsNote": "Los originales que subas aparecerán aquí cuando el procesamiento de fotos esté conectado."
   }
 }

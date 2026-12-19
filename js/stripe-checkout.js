@@ -1,4 +1,5 @@
 // Browser-only adapter; independently testable without loading Stripe.js.
+import {tr,intlLocale} from "./i18n-strings.js";
 export const STRIPE_JS_URL="https://js.stripe.com/dahlia/stripe.js";
 let pending;
 export function loadStripeJs(){
@@ -8,7 +9,7 @@ export function loadStripeJs(){
   pending=new Promise((resolve,reject)=>{
     const script=existing||document.createElement("script");
     function cleanup(){clearTimeout(timer);script.removeEventListener("load",loaded);script.removeEventListener("error",failed);}
-    function failed(){cleanup();script.remove();reject(Error("Payment form unavailable"));}
+    function failed(){cleanup();script.remove();reject(Error(tr("stripe.unavailable","Payment form unavailable")));}
     function loaded(){if(typeof window.Stripe!=="function"){failed();return;}cleanup();resolve(window.Stripe);}
     const timer=setTimeout(failed,15000);
     script.addEventListener("load",loaded,{once:true});script.addEventListener("error",failed,{once:true});
@@ -20,7 +21,7 @@ export function verifiedTotal(actions,quote){
   const session=actions.getSession(),total=session?.total?.total;
   if(typeof total?.amount!=="string"||!total.amount.trim()||total.amount.length>80||
     !Number.isSafeInteger(total.minorUnitsAmount)||total.minorUnitsAmount!==quote.amount||
-    session.currency?.toLowerCase()!==quote.currency)throw Error("Payment total could not be verified. Reload checkout.");
+    session.currency?.toLowerCase()!==quote.currency)throw Error(tr("stripe.totalMismatch","Payment total could not be verified. Reload checkout."));
   return total.amount;
 }
 export function appearance(read){
@@ -39,7 +40,7 @@ export async function initialise(factory,quote,style){
   if(!quote.clientSecret.startsWith(prefix)||! /^[!-~]+$/.test(quote.clientSecret.slice(prefix.length)))throw Error("Invalid checkout");
   const checkout=factory(quote.publishableKey).initCheckoutElementsSdk({clientSecret:quote.clientSecret,elementsOptions:{appearance:style}});
   const result=await checkout.loadActions();
-  if(result.type!=="success")throw Error("Payment form unavailable");
+  if(result.type!=="success")throw Error(tr("stripe.unavailable","Payment form unavailable"));
   const total=verifiedTotal(result.actions,quote);
   const element=checkout.createPaymentElement({layout:"tabs",wallets:{applePay:"never",googlePay:"never",link:"never"}});
   return {actions:result.actions,element,total};
@@ -49,7 +50,7 @@ export async function confirmPayment(actions,quote){
   const result=await actions.confirm({redirect:"if_required"});
   if(result.type!=="success"){
     const msg=result.error?.message;
-    throw Error(typeof msg==="string"&&msg.length<=240&&!/(?:cs_|sk_|rk_|pk_|whsec_)/.test(msg)?msg:"Payment could not be completed. Check your payment details.");
+    throw Error(typeof msg==="string"&&msg.length<=240&&!/(?:cs_|sk_|rk_|pk_|whsec_)/.test(msg)?msg:tr("stripe.failed","Payment could not be completed. Check your payment details."));
   }
   // Success is not entitlement. The caller must reconcile on the server.
 }

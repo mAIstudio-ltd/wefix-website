@@ -11,16 +11,16 @@
 <link rel="stylesheet" href="/css/photo-tool.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#main" data-i18n="nav.skip">Skip to content</a>
 <header class="top">
   <div class="wrap top-row">
-    <a class="brand" href="#/fix" aria-label="WeFix home"><img src="/assets/wordmark.svg" alt="" width="106" height="40"></a>
-    <nav class="tabs" id="tabs" aria-label="Main" hidden>
-      <a href="#/fix" data-view="fix">Fix a photo</a>
-      <a href="#/photos" data-view="photos">My photos</a>
-      <a href="#/account" data-view="account">Account</a><a href="/help">Help Centre</a>
+    <a class="brand" href="#/fix" aria-label="WeFix home" data-i18n-attr="aria-label:nav.home"><img src="/assets/wordmark.svg" alt="" width="106" height="40"></a>
+    <nav class="tabs" id="tabs" aria-label="Main" data-i18n-attr="aria-label:nav.label" hidden>
+      <a href="#/fix" data-view="fix" data-i18n="tool.top.a_2">Fix a photo</a>
+      <a href="#/photos" data-view="photos" data-i18n="tool.top.a_3">My photos</a>
+      <a href="#/account" data-view="account" data-i18n="tool.top.a_4">Account</a><a href="/help" data-i18n="nav.help">Help Centre</a>
     </nav>
-    <a class="credits" id="who" href="#/account" hidden><b id="credits">0</b> credits</a>
+    <a class="credits" id="who" href="#/account" hidden><b id="credits">0</b> <span data-i18n="tool.top.credits">credits</span></a>
   </div>
 </header>
 
@@ -28,119 +28,119 @@
   <!-- signed out -->
   <section class="view" id="v-signin" hidden aria-labelledby="h-signin">
     <div class="wrap narrow">
-      <h1 id="h-signin">Sign in to WeFix</h1>
-      <p class="lede">Continue securely with your WeFix account.</p>
+      <h1 id="h-signin" data-i18n="tool.signin.h1_1">Sign in to WeFix</h1>
+      <p class="lede" data-i18n="tool.signin.p_1">Continue securely with your WeFix account.</p>
       <div class="panel">
-        <button class="btn" type="button" id="photo-signin">Continue with Google</button>
+        <button class="btn" type="button" id="photo-signin" data-i18n="signIn.google">Continue with Google</button>
         <p id="si-msg" role="status"></p>
-        <form id="email-signin-form" hidden><label for="email-signin-address">Email address</label><input id="email-signin-address" type="email" autocomplete="email" required maxlength="254"><button class="btn" type="submit" id="email-signin-send">Email me a sign-in link</button><p id="email-signin-msg" role="status"></p></form>
-        <p class="small">Already used WeFix? Sign in with your existing email to keep your photos and credits. <a href="/help">Help Centre</a></p>
-        <p class="small">By continuing you agree to the <a href="/terms.html">terms</a> and <a href="/privacy.html">privacy policy</a>.</p>
+        <form id="email-signin-form" hidden><label for="email-signin-address" data-i18n="tool.signin.label_1">Email address</label><input id="email-signin-address" type="email" autocomplete="email" required maxlength="254"><button class="btn" type="submit" id="email-signin-send" data-i18n="tool.signin.button_2">Email me a sign-in link</button><p id="email-signin-msg" role="status"></p></form>
+        <p class="small" data-i18n-html="tool.signin.existing">Already used WeFix? Sign in with your existing email to keep your photos and credits. <a href="/help">Help Centre</a></p>
+        <p class="small" data-i18n-html="signIn.agree">By continuing you agree to the <a href="/terms.html">terms</a> and <a href="/privacy.html">privacy policy</a>.</p>
       </div>
     </div>
   </section>
 
   <section class="view" id="v-migration" hidden aria-labelledby="h-migration">
     <div class="wrap narrow">
-      <h1 id="h-migration">Connect your existing account</h1>
+      <h1 id="h-migration" data-i18n="tool.migration.h1_1">Connect your existing account</h1>
       <div class="panel">
-        <p>If you previously used WeFix with this email, confirm ownership to keep your existing photos and credits.</p>
-        <button class="btn" type="button" id="migration-start">Email me a verification code</button>
+        <p data-i18n="tool.migration.p_1">If you previously used WeFix with this email, confirm ownership to keep your existing photos and credits.</p>
+        <button class="btn" type="button" id="migration-start" data-i18n="tool.migration.button_1">Email me a verification code</button>
         <form id="migration-form" hidden>
-          <label for="migration-code">Verification code</label>
+          <label for="migration-code" data-i18n="tool.migration.label_1">Verification code</label>
           <input id="migration-code" type="text" autocomplete="one-time-code" maxlength="43" required>
-          <button class="btn" type="submit" id="migration-confirm">Connect account</button>
+          <button class="btn" type="submit" id="migration-confirm" data-i18n="tool.migration.button_2">Connect account</button>
         </form>
         <p id="migration-msg" role="status" aria-live="polite"></p>
-        <button class="btn ghost" type="button" id="migration-signout">Sign out</button>
-        <p><a href="/help">Help Centre</a></p>
+        <button class="btn ghost" type="button" id="migration-signout" data-i18n="tool.migration.button_3">Sign out</button>
+        <p><a href="/help" data-i18n="nav.help">Help Centre</a></p>
       </div>
     </div>
   </section>
   <!-- fix a photo -->
   <section class="view" id="v-fix" hidden aria-labelledby="h-fix">
     <div class="wrap">
-      <h1 id="h-fix">Fix a photo</h1>
+      <h1 id="h-fix" data-i18n="tool.top.a_2">Fix a photo</h1>
       <p class="banner" id="eb-banner" hidden></p>
       <div class="grid">
         <div class="step">
-          <h2><span class="n" aria-hidden="true">1</span> Choose a photo</h2>
+          <h2><span class="n" aria-hidden="true">1</span> <span data-i18n="tool.fix.b_1">Choose a photo</span></h2>
           <label class="drop" id="drop" for="file">
             <input id="file" type="file" accept="image/jpeg,image/png,image/webp" class="vh">
             <img id="pick-img" alt="" hidden>
-            <span id="pick-empty"><b>Choose a photo</b> or drop it here<br><span class="small">JPEG, PNG or WebP, up to 25 MB</span></span>
+            <span id="pick-empty"><span data-i18n-html="tool.fix.drop"><b>Choose a photo</b> or drop it here</span><br><span class="small" data-i18n="tool.fix.span_1">JPEG, PNG or WebP, up to 25 MB</span></span>
           </label>
-          <p class="msg" id="up-msg" role="status" aria-live="polite"></p><p class="small"><a href="/help/guides/upload">Help with uploads</a></p>
+          <p class="msg" id="up-msg" role="status" aria-live="polite"></p><p class="small"><a href="/help/guides/upload" data-i18n="tool.fix.a_1">Help with uploads</a></p>
           <div class="recent" id="recent-wrap" hidden>
-            <p class="small">Or one you uploaded before:</p>
+            <p class="small" data-i18n="tool.fix.p_1">Or one you uploaded before:</p>
             <div class="recent-row" id="recent"></div>
           </div>
         </div>
 
         <form class="step" id="job" novalidate>
-          <h2><span class="n" aria-hidden="true">2</span> Choose what to fix</h2>
+          <h2><span class="n" aria-hidden="true">2</span> <span data-i18n="tool.fix.step2">Choose what to fix</span></h2>
           <fieldset class="choices">
-            <legend class="vh">Job</legend>
-            <label class="choice"><input type="radio" name="mode" value="restore"><span><b>Restore</b>Repair scratches, fading, stains and tears.</span></label>
-            <label class="choice"><input type="radio" name="mode" value="upscale" checked><span><b>Upscale</b>Make it larger and sharper.</span></label>
-            <label class="choice"><input type="radio" name="mode" value="both"><span><b>Both</b>Repair first, then enlarge.</span></label>
+            <legend class="vh" data-i18n="tool.fix.legend_1">Job</legend>
+            <label class="choice"><input type="radio" name="mode" value="restore"><span data-i18n-html="tool.fix.choice_2"><b>Restore</b>Repair scratches, fading, stains and tears.</span></label>
+            <label class="choice"><input type="radio" name="mode" value="upscale" checked><span data-i18n-html="tool.fix.choice_3"><b>Upscale</b>Make it larger and sharper.</span></label>
+            <label class="choice"><input type="radio" name="mode" value="both"><span data-i18n-html="tool.fix.choice_4"><b>Both</b>Repair first, then enlarge.</span></label>
           </fieldset>
           <fieldset class="opts" id="o-size">
-            <legend>Size</legend>
+            <legend data-i18n="tool.fix.legend_2">Size</legend>
             <div class="seg">
               <label><input type="radio" name="target" value="4k" checked><span>4K</span></label>
               <label><input type="radio" name="target" value="2x"><span>2×</span></label>
               <label><input type="radio" name="target" value="4x"><span>4×</span></label>
-              <label><input type="radio" name="target" value="custom"><span>Custom</span></label>
+              <label><input type="radio" name="target" value="custom"><span data-i18n="tool.fix.span_2">Custom</span></label>
             </div>
             <div class="dims" id="o-dims" hidden>
-              <label>Width (px)<input type="number" name="width" inputmode="numeric" min="64" max="8192" step="1" placeholder="auto"></label>
-              <label>Height (px)<input type="number" name="height" inputmode="numeric" min="64" max="8192" step="1" placeholder="auto"></label>
+              <label><span data-i18n="tool.fix.width">Width (px)</span><input type="number" name="width" inputmode="numeric" min="64" max="8192" step="1" placeholder="auto" data-i18n-attr="placeholder:tool.fix.placeholder_1"></label>
+              <label><span data-i18n="tool.fix.height">Height (px)</span><input type="number" name="height" inputmode="numeric" min="64" max="8192" step="1" placeholder="auto" data-i18n-attr="placeholder:tool.fix.placeholder_1"></label>
             </div>
-            <p class="small" id="o-size-note">4K makes the long side 3840 pixels. It never makes a photo smaller.</p>
+            <p class="small" id="o-size-note" data-i18n="tool.fix.sizeNote">4K makes the long side 3840 pixels. It never makes a photo smaller.</p>
           </fieldset>
           <fieldset class="opts" id="o-repair" hidden>
-            <legend>Also</legend>
-            <label class="check"><input type="checkbox" name="deblur"> Remove blur and camera shake</label>
+            <legend data-i18n="tool.fix.legend_3">Also</legend>
+            <label class="check"><input type="checkbox" name="deblur"> <span data-i18n="tool.fix.deblur">Remove blur and camera shake</span></label>
           </fieldset>
           <fieldset class="opts" id="o-color">
-            <legend>Colour</legend>
-            <label class="check"><input type="checkbox" name="colorize"> Colourise a black and white photo</label>
+            <legend data-i18n="tool.fix.legend_4">Colour</legend>
+            <label class="check"><input type="checkbox" name="colorize"> <span data-i18n="tool.fix.colorize">Colourise a black and white photo</span></label>
             <div class="cz" id="o-cz" hidden>
               <div>
-                <span class="lbl" id="cz-strength">How strong the colours are</span>
+                <span class="lbl" id="cz-strength" data-i18n="tool.fix.span_3">How strong the colours are</span>
                 <div class="seg" role="radiogroup" aria-labelledby="cz-strength">
-                  <label><input type="radio" name="color_style" value="natural" checked><span>Natural</span></label>
-                  <label><input type="radio" name="color_style" value="vivid"><span>Vivid</span></label>
-                  <label><input type="radio" name="color_style" value="muted"><span>Muted</span></label>
+                  <label><input type="radio" name="color_style" value="natural" checked><span data-i18n="tool.fix.span_4">Natural</span></label>
+                  <label><input type="radio" name="color_style" value="vivid"><span data-i18n="tool.fix.span_5">Vivid</span></label>
+                  <label><input type="radio" name="color_style" value="muted"><span data-i18n="tool.fix.span_6">Muted</span></label>
                 </div>
               </div>
-              <label>Period of the photo
+              <label><span data-i18n="tool.fix.era">Period of the photo</span>
                 <select name="era">
-                  <option value="">Not sure</option>
+                  <option value="" data-i18n="tool.fix.option_1">Not sure</option>
                   <option>1900s</option><option>1910s</option><option>1920s</option><option>1930s</option><option>1940s</option>
                   <option>1950s</option><option>1960s</option><option>1970s</option><option>1980s</option>
                 </select>
               </label>
-              <label>Colours you know (optional)
-                <input type="text" name="note" maxlength="200" autocomplete="off" placeholder="For example: blue dress, brown eyes, red car">
+              <label><span data-i18n="tool.fix.colours">Colours you know (optional)</span>
+                <input type="text" name="note" maxlength="200" autocomplete="off" placeholder="For example: blue dress, brown eyes, red car" data-i18n-attr="placeholder:tool.fix.placeholder_2">
               </label>
-              <p class="small">The note can only describe colours.</p>
+              <p class="small" data-i18n="tool.fix.p_2">The note can only describe colours.</p>
             </div>
           </fieldset>
-          <button class="btn big" id="go" type="submit" disabled>Fix this photo</button>
+          <button class="btn big" id="go" type="submit" disabled data-i18n="tool.fix.button_1">Fix this photo</button>
           <p class="msg" id="go-msg" role="status" aria-live="polite"></p>
-          <p class="small">Results are made with AI. Faces and small text can come out differently, so compare before you use one. If a job fails, its credits come back.</p>
+          <p class="small" data-i18n="tool.fix.p_3">Results are made with AI. Faces and small text can come out differently, so compare before you use one. If a job fails, its credits come back.</p>
         </form>
       </div>
 
       <section class="results" aria-labelledby="h-jobs">
         <div class="results-head">
-          <h2 id="h-jobs">Recent jobs</h2>
-          <a class="link" href="#/photos">All my photos</a>
+          <h2 id="h-jobs" data-i18n="tool.fix.h2_1">Recent jobs</h2>
+          <a class="link" href="#/photos" data-i18n="tool.fix.a_2">All my photos</a>
         </div>
-        <p class="small" id="jobs-empty">Photos you fix appear here while they are made.</p>
-        <p class="msg" id="jobs-msg" role="status" aria-live="polite"></p><ol class="jobs" id="jobs"></ol><p class="small"><a href="/help/guides/jobs">Help with jobs</a> · <a href="/help/guides/downloads">Help with downloads</a></p>
+        <p class="small" id="jobs-empty" data-i18n="tool.fix.p_4">Photos you fix appear here while they are made.</p>
+        <p class="msg" id="jobs-msg" role="status" aria-live="polite"></p><ol class="jobs" id="jobs"></ol><p class="small"><a href="/help/guides/jobs" data-i18n="tool.fix.a_3">Help with jobs</a> · <a href="/help/guides/downloads" data-i18n="tool.fix.a_4">Help with downloads</a></p>
       </section>
     </div>
   </section>
@@ -148,17 +148,17 @@
   <!-- my photos -->
   <section class="view" id="v-photos" hidden aria-labelledby="h-photos">
     <div class="wrap">
-      <h1 id="h-photos">My photos</h1><p class="msg" id="photos-msg" role="status" aria-live="polite"></p><p class="small"><a href="/help/guides/downloads">Help with downloads</a></p>
+      <h1 id="h-photos" data-i18n="tool.top.a_3">My photos</h1><p class="msg" id="photos-msg" role="status" aria-live="polite"></p><p class="small"><a href="/help/guides/downloads" data-i18n="tool.fix.a_4">Help with downloads</a></p>
       <section aria-labelledby="h-res" class="block">
-        <div class="results-head"><h2 id="h-res">Fixed photos</h2><span class="small" id="res-count"></span></div>
-        <p class="small" id="res-empty" hidden>Nothing fixed yet. <a href="#/fix">Fix your first photo</a>.</p>
+        <div class="results-head"><h2 id="h-res" data-i18n="tool.photos.h2_1">Fixed photos</h2><span class="small" id="res-count"></span></div>
+        <p class="small" id="res-empty" hidden data-i18n-html="tool.photos.empty">Nothing fixed yet. <a href="#/fix">Fix your first photo</a>.</p>
         <ul class="gallery" id="gallery"></ul>
-        <button class="btn ghost" id="res-more" type="button" hidden>Show more</button>
+        <button class="btn ghost" id="res-more" type="button" hidden data-i18n="tool.photos.button_1">Show more</button>
       </section>
       <section aria-labelledby="h-ups" class="block">
-        <div class="results-head"><h2 id="h-ups">Uploads</h2><button class="link danger" id="ups-clear" type="button" hidden>Delete all uploads</button></div>
-        <p class="small">The originals you uploaded. Deleting one doesn't delete what was made from it.</p>
-        <p class="small" id="ups-empty" hidden>No uploads.</p>
+        <div class="results-head"><h2 id="h-ups" data-i18n="tool.photos.h2_2">Uploads</h2><button class="link danger" id="ups-clear" type="button" hidden data-i18n="tool.photos.button_2">Delete all uploads</button></div>
+        <p class="small" data-i18n="tool.photos.p_1">The originals you uploaded. Deleting one doesn't delete what was made from it.</p>
+        <p class="small" id="ups-empty" hidden data-i18n="tool.photos.p_2">No uploads.</p>
         <ul class="gallery small-tiles" id="uploads"></ul>
       </section>
     </div>
@@ -167,61 +167,61 @@
   <!-- account -->
   <section class="view" id="v-account" hidden aria-labelledby="h-account">
     <div class="wrap narrow-wide">
-      <h1 id="h-account">Account</h1>
+      <h1 id="h-account" data-i18n="tool.top.a_4">Account</h1>
       <div class="panel">
         <dl class="facts">
-          <div><dt>Email</dt><dd id="a-email"></dd></div>
-          <div><dt>Credits</dt><dd><b id="a-credits">0</b></dd></div>
+          <div><dt data-i18n="tool.account.dt_1">Email</dt><dd id="a-email"></dd></div>
+          <div><dt data-i18n="tool.account.dt_2">Credits</dt><dd><b id="a-credits">0</b></dd></div>
         </dl>
         <p class="small" id="a-prices"></p>
-        <p><a class="btn" href="/billing/checkout">Buy credits</a> <a href="/billing/history">Purchase history</a></p>
-        <p class="row"><button class="btn ghost" id="signout" type="button">Sign out</button></p>
+        <p><a class="btn" href="/billing/checkout" data-i18n="tool.account.a_1">Buy credits</a> <a href="/billing/history" data-i18n="tool.account.a_2">Purchase history</a></p>
+        <p class="row"><button class="btn ghost" id="signout" type="button" data-i18n="tool.migration.button_3">Sign out</button></p>
       </div>
 
       <div class="panel">
-        <h2>Credit history</h2><p class="msg" id="credits-msg" role="status" aria-live="polite"></p><p class="small"><a href="/help/guides/credits">Help with credits</a></p>
-        <p class="small" id="hist-empty" hidden>No credit changes yet.</p>
+        <h2 data-i18n="tool.account.h2_1">Credit history</h2><p class="msg" id="credits-msg" role="status" aria-live="polite"></p><p class="small"><a href="/help/guides/credits" data-i18n="tool.account.a_3">Help with credits</a></p>
+        <p class="small" id="hist-empty" hidden data-i18n="tool.account.p_1">No credit changes yet.</p>
         <div class="scroll"><table class="hist" id="hist" hidden>
-          <thead><tr><th scope="col">Date</th><th scope="col">What</th><th scope="col" class="num">Credits</th></tr></thead>
+          <thead><tr><th scope="col" data-i18n="tool.account.th_1">Date</th><th scope="col" data-i18n="tool.account.th_2">What</th><th scope="col" class="num" data-i18n="tool.account.dt_2">Credits</th></tr></thead>
           <tbody></tbody>
         </table></div>
       </div>
 
       <div class="panel">
-        <h2>Your data</h2>
-        <p>Your uploads and results are private to your account. You can delete them at any time.</p>
-        <p class="row"><button class="btn ghost danger" id="del-photos" type="button">Delete all my WeFix photos</button></p>
-        <p class="small">Deletes every upload and result in WeFix. Your account and credits stay.</p>
-        <p class="row"><button class="btn ghost danger" id="del-account" type="button" disabled>Delete my account</button></p>
-        <p class="small">Self-service account deletion is not available in this migration candidate.</p>
+        <h2 data-i18n="tool.account.h2_2">Your data</h2>
+        <p data-i18n="tool.account.p_2">Your uploads and results are private to your account. You can delete them at any time.</p>
+        <p class="row"><button class="btn ghost danger" id="del-photos" type="button" data-i18n="tool.account.button_1">Delete all my WeFix photos</button></p>
+        <p class="small" data-i18n="tool.account.p_3">Deletes every upload and result in WeFix. Your account and credits stay.</p>
+        <p class="row"><button class="btn ghost danger" id="del-account" type="button" disabled data-i18n="tool.account.button_2">Delete my account</button></p>
+        <p class="small" data-i18n="tool.account.p_4">Self-service account deletion is not available in this migration candidate.</p>
         <p class="msg" id="data-msg" role="status" aria-live="polite"></p>
       </div>
 
-      <p class="small"><a href="https://wefix.pics/terms.html" target="_blank" rel="noopener">Terms</a> · <a href="https://wefix.pics/privacy.html" target="_blank" rel="noopener">Privacy</a></p>
+      <p class="small"><a href="https://wefix.pics/terms.html" target="_blank" rel="noopener" data-i18n="tool.account.a_4">Terms</a> · <a href="https://wefix.pics/privacy.html" target="_blank" rel="noopener" data-i18n="tool.account.a_5">Privacy</a></p>
     </div>
   </section>
 </main>
 
 <!-- one photo -->
 <dialog id="viewer" aria-labelledby="vw-title">
-  <div class="vw-head"><h2 id="vw-title">Photo</h2><button class="link" id="vw-close" type="button">Close</button></div>
+  <div class="vw-head"><h2 id="vw-title" data-i18n="tool.viewer.h2_1">Photo</h2><button class="link" id="vw-close" type="button" data-i18n="tool.viewer.button_1">Close</button></div>
   <div id="vw-body"></div>
   <p class="small" id="vw-meta"></p>
   <p class="row">
-    <a class="btn" id="vw-dl" download>Download</a>
-    <button class="btn ghost" id="vw-again" type="button">Fix this again</button>
-    <button class="btn ghost" id="vw-report" type="button">Report a problem</button>
-    <button class="btn ghost danger" id="vw-del" type="button">Delete</button>
+    <a class="btn" id="vw-dl" download data-i18n="tool.viewer.a_1">Download</a>
+    <button class="btn ghost" id="vw-again" type="button" data-i18n="tool.viewer.button_2">Fix this again</button>
+    <button class="btn ghost" id="vw-report" type="button" data-i18n="tool.viewer.button_3">Report a problem</button>
+    <button class="btn ghost danger" id="vw-del" type="button" data-i18n="tool.viewer.button_4">Delete</button>
   </p>
-  <p class="msg" id="vw-msg" role="status" aria-live="polite"></p><p class="small"><a href="/help/guides/downloads" target="_blank" rel="noopener noreferrer">Help with downloads (opens in a new tab)</a></p>
+  <p class="msg" id="vw-msg" role="status" aria-live="polite"></p><p class="small"><a href="/help/guides/downloads" target="_blank" rel="noopener noreferrer" data-i18n="tool.viewer.a_2">Help with downloads (opens in a new tab)</a></p>
 </dialog>
 
 <dialog id="consent" aria-labelledby="c-title">
   <form method="dialog">
-    <h2 id="c-title">Before you upload</h2>
+    <h2 id="c-title" data-i18n="tool.consent.h2_1">Before you upload</h2>
     <p id="c-text"></p>
-    <p class="small">WeFix does not create explicit images of real people.</p>
-    <p class="row"><button class="btn" value="yes">I agree</button><button class="btn ghost" value="no">Cancel</button></p>
+    <p class="small" data-i18n="tool.consent.p_1">WeFix does not create explicit images of real people.</p>
+    <p class="row"><button class="btn" value="yes" data-i18n="tool.consent.button_1">I agree</button><button class="btn ghost" value="no" data-i18n="tool.consent.button_2">Cancel</button></p>
   </form>
 </dialog>
 
@@ -230,7 +230,7 @@
     <h2 id="cf-title"></h2>
     <p id="cf-text"></p>
     <label class="cf-field" id="cf-field" hidden><span id="cf-label"></span><input id="cf-input" autocomplete="off"></label>
-    <p class="row"><button class="btn danger-fill" value="yes" id="cf-ok"></button><button class="btn ghost" value="no">Cancel</button></p>
+    <p class="row"><button class="btn danger-fill" value="yes" id="cf-ok"></button><button class="btn ghost" value="no" data-i18n="tool.consent.button_2">Cancel</button></p>
   </form>
 </dialog>
 

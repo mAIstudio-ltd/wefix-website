@@ -1,4 +1,5 @@
 import {loadStripeJs,appearance} from "./stripe-checkout.js";
+import {tr,intlLocale} from "./i18n-strings.js";
 const idValid=(id,prefix)=>typeof id==="string"&&id.length<=255&&new RegExp("^"+prefix+"_[A-Za-z0-9]+$").exec(id)?.[0]===id;
 export function validateSetup(data){
   if(!idValid(data?.setupIntentId,"seti")||!/^pk_test_[A-Za-z0-9]+$/.test(data.publishableKey)||
@@ -19,9 +20,9 @@ export function validateCards(data){
 }
 export async function confirmCardSetup(stripe,elements,id,origin){
   const submitted=await elements.submit();
-  if(submitted?.error)throw Error("Check your card details");
+  if(submitted?.error)throw Error(tr("cards.checkDetails","Check your card details"));
   const result=await stripe.confirmSetup({elements,redirect:"if_required",confirmParams:{return_url:origin+"/billing/cards/return"}});
-  if(result?.error||result?.setupIntent?.id!==id||result.setupIntent.status!=="succeeded")throw Error("Card could not be verified");
+  if(result?.error||result?.setupIntent?.id!==id||result.setupIntent.status!=="succeeded")throw Error(tr("cards.notVerified","Card could not be verified"));
   return id;
 }
 export function mountCardManager(doc,win){
@@ -32,7 +33,7 @@ export function mountCardManager(doc,win){
   async function api(path,body){
     const res=await win.fetch("/api/billing/payment-methods"+path,{credentials:"same-origin",cache:"no-store",
       ...(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})});
-    if(!res.ok)throw Error("Card request unavailable");
+    if(!res.ok)throw Error(tr("cards.unavailable","Card request unavailable"));
     return res.json();
   }
   function button(label,fn){
@@ -41,21 +42,21 @@ export function mountCardManager(doc,win){
   function masked(card){return card.brand.replaceAll("_"," ").toUpperCase()+" •••• "+card.last4;}
   function brand(node,card){
     node.dataset.brand=card.brand;
-    node.textContent=({visa:"VISA",mastercard:"Mastercard",amex:"AMEX",discover:"Discover",jcb:"JCB",diners:"Diners Club",unionpay:"UnionPay"})[card.brand]||"Card";
+    node.textContent=({visa:"VISA",mastercard:"Mastercard",amex:"AMEX",discover:"Discover",jcb:"JCB",diners:"Diners Club",unionpay:"UnionPay"})[card.brand]||tr("cards.card","Card");
   }
   function render(data){
     loaded=validateCards(data);
     list.replaceChildren(...loaded.map(card=>{
       const li=doc.createElement("li"),info=doc.createElement("div"),name=doc.createElement("strong"),expiry=doc.createElement("p"),actions=doc.createElement("div");
       name.textContent=masked(card)+(card.isDefault?" — Default":"");expiry.className="small";
-      expiry.textContent="Expires "+String(card.expMonth).padStart(2,"0")+"/"+card.expYear;
+      expiry.textContent=tr("cards.expires","Expires {date}",{date:String(card.expMonth).padStart(2,"0")+"/"+card.expYear});
       const mark=doc.createElement("span");mark.className="wefix-card-brand";brand(mark,card);mark.setAttribute("aria-hidden","true");info.className="wefix-card-identity";const details=doc.createElement("div");details.append(name,expiry);info.append(mark,details);actions.className="wefix-card-actions";
-      if(!card.isDefault&&Date.UTC(card.expYear,card.expMonth,1)>Date.now())actions.append(button("Make default",()=>change({id:card.id,operation:"default"})));
-      actions.append(button("Edit",()=>edit(card)),button("Remove",()=>{
-        if(!busy&&win.confirm("Remove "+masked(card)+" from WeFix?"))change({id:card.id,operation:"remove"});
+      if(!card.isDefault&&Date.UTC(card.expYear,card.expMonth,1)>Date.now())actions.append(button(tr("cards.makeDefault","Make default"),()=>change({id:card.id,operation:"default"})));
+      actions.append(button(tr("cards.edit","Edit"),()=>edit(card)),button(tr("cards.remove","Remove"),()=>{
+        if(!busy&&win.confirm(tr("cards.confirmRemove","Remove {card} from WeFix?",{card:masked(card)})))change({id:card.id,operation:"remove"});
       }));li.append(info,actions);return li;
     }));
-    listStatus.textContent=loaded.length?"":"No saved cards yet.";
+    listStatus.textContent=loaded.length?"":tr("cards.none","No saved cards yet.");
   }
   function setBusy(value){
     busy=value;add.disabled=value||!setupForm.hidden||!editForm.hidden;
@@ -71,31 +72,31 @@ export function mountCardManager(doc,win){
   function closeEdit(){editing=null;editForm.hidden=true;}
   async function read(){
     if(!onCards()||busy)return;
-    setBusy(true);listStatus.textContent="Loading payment methods…";
+    setBusy(true);listStatus.textContent=tr("cards.loading","Loading payment methods…");
     try{render(await api(""));}
-    catch{loaded=[];list.replaceChildren();listStatus.textContent="Unable to load cards. Reopen Payment methods to try again.";}
+    catch{loaded=[];list.replaceChildren();listStatus.textContent=tr("cards.loadFailed","Unable to load cards. Reopen Payment methods to try again.");}
     finally{setBusy(false);}
   }
   add.onclick=async()=>{
     if(busy||!setupForm.hidden||!editForm.hidden)return;
-    setBusy(true);status.textContent="Loading secure card form…";
+    setBusy(true);status.textContent=tr("cards.loadingForm","Loading secure card form…");
     try{
       setup=validateSetup(await api("/setup",{attempt:win.crypto.randomUUID()}));
       const factory=await loadStripeJs();stripe=factory(setup.publishableKey);
       elements=stripe.elements({clientSecret:setup.clientSecret,appearance:appearance(name=>win.getComputedStyle(doc.documentElement).getPropertyValue(name))});
       element=elements.create("payment",{layout:"tabs",wallets:{applePay:"never",googlePay:"never",link:"never"}});
       setupForm.hidden=false;element.mount($("card-payment-element"));status.textContent="";
-    }catch{closeSetup();status.textContent="Unable to load the secure card form.";}
+    }catch{closeSetup();status.textContent=tr("cards.formFailed","Unable to load the secure card form.");}
     finally{setBusy(false);}
   };
   $("cancel-card").onclick=()=>{if(!busy){closeSetup();status.textContent="";setBusy(false);}};
   setupForm.onsubmit=async event=>{
     event.preventDefault();if(busy||!setup||!elements)return;
-    setBusy(true);status.textContent="Saving card…";
+    setBusy(true);status.textContent=tr("cards.saving","Saving card…");
     try{
       if(!confirmedSetup)confirmedSetup=await confirmCardSetup(stripe,elements,setup.setupIntentId,win.location.origin);
-      render(await api("/confirm",{setupIntentId:confirmedSetup}));closeSetup();status.textContent="Card saved.";
-    }catch{status.textContent=confirmedSetup?"Card details accepted. Select Save card again to finish verification.":"Card could not be verified. Check your details before trying again.";}
+      render(await api("/confirm",{setupIntentId:confirmedSetup}));closeSetup();status.textContent=tr("cards.saved","Card saved.");
+    }catch{status.textContent=confirmedSetup?tr("cards.acceptedAgain","Card details accepted. Select Save card again to finish verification."):tr("cards.verifyDetails","Card could not be verified. Check your details before trying again.");}
     finally{setBusy(false);}
   };
   function edit(card){
@@ -103,7 +104,7 @@ export function mountCardManager(doc,win){
     editing=card.id;$("card-edit-label").textContent=masked(card);brand($("card-edit-brand"),card);
     const month=$("card-exp-month"),year=$("card-exp-year");
     const option=(value,label)=>{const o=doc.createElement("option");o.value=value;o.textContent=label;return o;};
-    month.replaceChildren(...Array.from({length:12},(_,i)=>option(i+1,new Intl.DateTimeFormat(undefined,{month:"long",timeZone:"UTC"}).format(new Date(Date.UTC(2020,i,1)))+" ("+String(i+1).padStart(2,"0")+")")));
+    month.replaceChildren(...Array.from({length:12},(_,i)=>option(i+1,new Intl.DateTimeFormat(intlLocale(),{month:"long",timeZone:"UTC"}).format(new Date(Date.UTC(2020,i,1)))+" ("+String(i+1).padStart(2,"0")+")")));
     const current=new Date().getFullYear(),years=[...new Set([card.expYear,...Array.from({length:21},(_,i)=>current+i)])].sort((a,b)=>a-b);
     year.replaceChildren(...years.map(y=>option(y,String(y))));month.value=card.expMonth;year.value=card.expYear;
     editForm.hidden=false;status.textContent="";setBusy(false);
@@ -114,14 +115,14 @@ export function mountCardManager(doc,win){
     change({id:editing,operation:"edit",expMonth:Number($("card-exp-month").value),expYear:Number($("card-exp-year").value)});
   };
   async function change(body){
-    if(busy)return;setBusy(true);status.textContent="Updating card…";
-    try{render(await api("/change",body));closeEdit();status.textContent=body.operation==="remove"?"Card removed.":"Card updated.";}
+    if(busy)return;setBusy(true);status.textContent=tr("cards.updating","Updating card…");
+    try{render(await api("/change",body));closeEdit();status.textContent=body.operation==="remove"?tr("cards.removed","Card removed."):tr("cards.updated","Card updated.");}
     catch{
       // The provider may have accepted the mutation even if the response
       // was lost. Re-read before exposing further row actions.
       closeEdit();list.replaceChildren();loaded=[];
-      try{render(await api(""));}catch{listStatus.textContent="Unable to load payment methods.";}
-      status.textContent="Unable to confirm the change. Check your card list.";
+      try{render(await api(""));}catch{listStatus.textContent=tr("cards.listFailed","Unable to load payment methods.");}
+      status.textContent=tr("cards.changeUnconfirmed","Unable to confirm the change. Check your card list.");
     }finally{setBusy(false);}
   }
   async function init(){
@@ -132,8 +133,8 @@ export function mountCardManager(doc,win){
       setBusy(true);
       try{
         if(!idValid(id,"seti")||returnError)throw Error();
-        render(await api("/confirm",{setupIntentId:id}));status.textContent="Card saved.";
-      }catch{status.textContent="Unable to verify the card. Check your saved cards.";}
+        render(await api("/confirm",{setupIntentId:id}));status.textContent=tr("cards.saved","Card saved.");
+      }catch{status.textContent=tr("cards.verifyFailed","Unable to verify the card. Check your saved cards.");}
       finally{setBusy(false);}
     }
     await read();
