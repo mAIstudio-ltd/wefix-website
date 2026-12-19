@@ -39,7 +39,7 @@ export function registerBillingPreview(app,{user,sameOrigin,noStore,config,servi
   const checkoutPage=async(_req,res)=>{
     noStore(res);
     // Scoped to the payment document; never relax the marketing/help CSP.
-    res.set("Content-Security-Policy","default-src 'self'; script-src 'self' https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://js.stripe.com https://stripe.com; font-src 'self'; connect-src 'self' https://api.stripe.com https://r.stripe.com https://m.stripe.network; frame-src https://js.stripe.com https://hooks.stripe.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
+    res.set("Content-Security-Policy","default-src 'self'; script-src 'self' https://js.stripe.com https://*.js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://js.stripe.com https://*.stripe.com https://stripe.com https://*.link.com; font-src 'self'; connect-src 'self' https://api.stripe.com https://r.stripe.com https://m.stripe.network https://link.com https://*.link.com; frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://link.com https://*.link.com; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'");
     const html=await readFile(fileURLToPath(new URL("./checkout.html",import.meta.url)),"utf8");
     res.type("html").send(accountPage(html,"buy"));
   };

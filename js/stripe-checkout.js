@@ -42,7 +42,7 @@ export async function initialise(factory,quote,style){
   const result=await checkout.loadActions();
   if(result.type!=="success")throw Error(tr("stripe.unavailable","Payment form unavailable"));
   const total=verifiedTotal(result.actions,quote);
-  const element=checkout.createPaymentElement({layout:"tabs",wallets:{applePay:"never",googlePay:"never",link:"never"}});
+  const element=checkout.createPaymentElement({layout:"tabs",wallets:{applePay:"auto",googlePay:"auto",link:"auto"}});
   return {actions:result.actions,element,total};
 }
 export async function confirmPayment(actions,quote){

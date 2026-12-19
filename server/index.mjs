@@ -284,10 +284,10 @@ app.get("/sign-in",async(req,res)=>{
 // The native page is session-gated; the processing APIs remain unmounted.
 app.get("/app",user,async(req,res)=>{
   if(billing.config.mode==="test")res.set("Content-Security-Policy",websiteCsp("/app",{load:false})
-    .replace("script-src 'self'","script-src 'self' https://js.stripe.com")
-    .replace("img-src 'self'","img-src 'self' https://js.stripe.com https://stripe.com")
-    .replace("connect-src 'self'","connect-src 'self' https://api.stripe.com https://r.stripe.com https://m.stripe.network")
-    .replace("form-action","frame-src https://js.stripe.com https://hooks.stripe.com; form-action"));
+    .replace("script-src 'self'","script-src 'self' https://js.stripe.com https://*.js.stripe.com")
+    .replace("img-src 'self'","img-src 'self' https://js.stripe.com https://*.stripe.com https://stripe.com https://*.link.com")
+    .replace("connect-src 'self'","connect-src 'self' https://api.stripe.com https://r.stripe.com https://m.stripe.network https://link.com https://*.link.com")
+    .replace("form-action","frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://link.com https://*.link.com; form-action"));
   const html=await readFile(path.join(root,"server","photo-tool.html"),"utf8");
   res.type("html").send(photoToolPreview(html,req.user,billing.config.mode,hidden(req.user)));
 });

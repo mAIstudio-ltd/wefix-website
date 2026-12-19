@@ -25,6 +25,11 @@ async function boundedResponse(response){
     reader.releaseLock();
   }
 }
+// Dynamic payment methods: the Stripe Dashboard decides which methods show
+// (cards, Apple Pay, Google Pay, Link, iDEAL, Bancontact, Bizum, Klarna...).
+// Exclude methods that settle days later or stay reversible for weeks
+// (bank debits, bank transfers, vouchers): a poor fit for instant credits.
+export const EXCLUDED_PAYMENT_METHODS=Object.freeze(["sepa_debit","bacs_debit","us_bank_account","acss_debit","au_becs_debit","customer_balance","boleto","oxxo","konbini","multibanco"]);
 export function paymentConfig(env=process.env){
   const mode=env.STRIPE_MODE;
   if(!["test","live"].includes(mode)||!matches(new RegExp("^(sk|rk)_"+mode+"_[A-Za-z0-9]+$"),env.STRIPE_SECRET_KEY)||
@@ -82,7 +87,8 @@ export function stripeClient(config,fetchImpl=fetch){
       return request("/customers/search",{params:{query:'metadata["wefix_customer_ref"]:"'+reference+'"',limit:2}});
     },
     create:async(p,origin)=>request("/checkout/sessions",{method:"POST",key:"wefix-purchase-"+p.id,params:{
-      mode:"payment",ui_mode:"elements","payment_method_types[0]":"card",
+      mode:"payment",ui_mode:"elements",
+      ...Object.fromEntries(EXCLUDED_PAYMENT_METHODS.map((type,i)=>["excluded_payment_method_types["+i+"]",type])),
       "line_items[0][price]":p.price_id,"line_items[0][quantity]":1,
       ...(p.stripe_customer_id?{customer:p.stripe_customer_id}:{customer_email:p.email}),client_reference_id:p.id,"metadata[wefix_purchase_id]":p.id,
       "payment_intent_data[metadata][wefix_purchase_id]":p.id,
