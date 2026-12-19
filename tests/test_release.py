@@ -351,3 +351,35 @@ class SigninProviders(unittest.TestCase):
                 self.assertIn(key + ": ${{ vars." + key + " }}", text)
             for key in ("APPLE_PRIVATE_KEY", "MICROSOFT_CLIENT_SECRET"):
                 self.assertIn(key + ": ${{ secrets." + key + " }}", text)
+
+
+SES = {"SES_REGION": "eu-west-1", "SES_ACCESS_KEY_ID": "AKIAIOSFODNN7EXAMPLE",
+       "SES_SECRET_ACCESS_KEY": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", "EMAIL_FROM": "no-reply@wefix.pics"}
+
+
+class AccountEmail(unittest.TestCase):
+    def test_email_is_optional_and_all_or_nothing(self):
+        release.validate_config({**fixture(), **SES})
+        out = release.render_config({**fixture(), **SES})
+        self.assertIn("SES_SECRET_ACCESS_KEY=" + SES["SES_SECRET_ACCESS_KEY"] + "\n", out["website.env"])
+        self.assertNotIn("SES_SECRET_ACCESS_KEY", out["observability.env"] + out["logs.env"])
+        for key in SES:
+            with self.assertRaises(release.Hold):
+                release.validate_config({**fixture(), **{k: v for k, v in SES.items() if k != key}})
+
+    def test_email_values_are_checked(self):
+        for bad in ({"SES_REGION": "ireland"}, {"SES_ACCESS_KEY_ID": "nope"}, {"SES_SECRET_ACCESS_KEY": "short"},
+                    {"EMAIL_FROM": "no-reply@hokime.app"}, {"EMAIL_FROM": "no-reply@wefix.pics.evil.com"}):
+            with self.assertRaises(release.Hold):
+                release.validate_config({**fixture(), **SES, **bad})
+
+    def test_unset_email_is_not_sent_to_an_older_receiver(self):
+        config = release.runtime_config({**fixture(), **{k: "" for k in SES}})
+        self.assertFalse(set(SES) & set(config))
+
+    def test_workflows_pass_email_settings(self):
+        for name in ("deploy-uat.yml", "deploy-production.yml"):
+            text = (ROOT/".github/workflows"/name).read_text()
+            for key in ("SES_REGION", "SES_ACCESS_KEY_ID", "EMAIL_FROM"):
+                self.assertIn(key + ": ${{ vars." + key + " }}", text)
+            self.assertIn("SES_SECRET_ACCESS_KEY: ${{ secrets.SES_SECRET_ACCESS_KEY }}", text)

@@ -772,5 +772,30 @@
     "jobsEmpty": "Recent jobs will appear here when photo processing is connected.",
     "libraryNotConnected": "Your photo library is not connected yet.",
     "uploadsNote": "Your uploaded originals will appear here when photo processing is connected."
+  },
+  "email": {
+    "footer": "WeFix · wefix.pics",
+    "ignore": "If you didn't ask for this, you can ignore this email.",
+    "signin": {
+      "subject": "Your WeFix sign-in link",
+      "heading": "Sign in to WeFix",
+      "body": "Use the button below to sign in. The link works once and expires in 15 minutes.",
+      "button": "Sign in to WeFix",
+      "fallback": "If the button doesn't work, copy this link into your browser:"
+    },
+    "welcome": {
+      "subject": "Welcome to WeFix",
+      "heading": "Welcome to WeFix",
+      "body": "Your account is ready. Upload a small or damaged photo and WeFix will enlarge it or repair scratches, fading and blur.",
+      "button": "Open WeFix",
+      "help": "Questions? Visit the Help Centre at {help}."
+    },
+    "deletion": {
+      "subject": "We're deleting your WeFix account",
+      "heading": "Your account is being deleted",
+      "body": "We received your request to delete your WeFix account. You have been signed out, and we are deleting your photos, results, support messages and account details. This normally takes a few minutes and always finishes within 30 days.",
+      "after": "Once it is done you can sign up again with the same email if you want to.",
+      "notYou": "If you didn't ask for this, contact us right away at {help}."
+    }
   }
 }

@@ -5,7 +5,8 @@ import { randomUUID,randomBytes } from "node:crypto";
 import {deletionPending} from "./account-deletion.mjs";
 import {magicLink} from "better-auth/plugins";
 import {engineConfigured} from "./engine.mjs";
-import {transactionalEmailAvailable,sendSigninLink} from "./transactional-email.mjs";
+import {transactionalEmailAvailable,sendSigninLink,sendWelcome} from "./transactional-email.mjs";
+import {currentLocale} from "./i18n.mjs";
 import { origin, required, isProduction, validateEnvironment } from "./config.mjs";
 import {signinProviders} from "./signin-providers.mjs";
 validateEnvironment();
@@ -15,7 +16,10 @@ export const enabledProviders=signin.enabled;
 export const pool = new pg.Pool({connectionString: required("DATABASE_URL"), max: 10,connectionTimeoutMillis:3000,statement_timeout:5000,query_timeout:6000});
 export const nativeEmailEnabled=transactionalEmailAvailable()&&engineConfigured();
 export const auth = betterAuth({
-  plugins:nativeEmailEnabled?[magicLink({expiresIn:900,storeToken:"hashed",generateToken:()=>randomBytes(32).toString("base64url"),sendMagicLink:async({email,token})=>{await sendSigninLink(email,token);}})]:[],
+  plugins:nativeEmailEnabled?[magicLink({expiresIn:900,storeToken:"hashed",generateToken:()=>randomBytes(32).toString("base64url"),sendMagicLink:async({email,token})=>{await sendSigninLink(email,token,currentLocale());}})]:[],
+  // Welcome email for every new account, in the language of the request
+  // that created it. It never blocks or fails sign-up.
+  databaseHooks: {user: {create: {after: async user=>{if(transactionalEmailAvailable()&&user?.email)void sendWelcome(user.email,currentLocale());}}}},
   appName: "WeFix",
   baseURL: origin,
   basePath: "/api/auth",

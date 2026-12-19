@@ -16,6 +16,7 @@ import {validSupportReference,ticketPath,ticketSignInPath,ticketMessage} from ".
 import {Unavailable,NotFound,validId,slugOK} from "./provider.mjs";
 import {esc,page,signIn,contactNote,publicHelpPage,photoToolPreview,accountDeletedPage,supportForm as renderSupportForm,newTicketForm} from "./ui.mjs";
 import {requestDeletion,advanceDeletions} from "./account-deletion.mjs";
+import {sendDeletionNotice} from "./transactional-email.mjs";
 import {engineConfigured} from "./engine.mjs";
 import {erasureConfigured,eraseRemote} from "./account-erasure.mjs";
 import {Telemetry,authorized,logsConfigured} from "./telemetry.mjs";
@@ -71,6 +72,21 @@ app.use((req,res,next)=>{
   };
   withLocale(locale,next);
 });
+// Language for an email sent from an API or form POST, whose path has no
+// language prefix: the page it came from, then the browser's languages.
+function requestLocale(req){
+  const fromPath=req.res?.locals?.locale;
+  if(fromPath&&fromPath!==DEFAULT_LOCALE)return fromPath;
+  try{
+    const from=new URL(req.get("referer")||"");
+    if(from.origin===origin){const {locale}=splitLocale(from.pathname);if(locale!==DEFAULT_LOCALE)return locale;}
+  }catch{}
+  for(const part of String(req.get("accept-language")||"").split(",")){
+    const code=part.trim().split(";")[0].slice(0,2).toLowerCase();
+    if(LOCALES.includes(code))return code;
+  }
+  return DEFAULT_LOCALE;
+}
 const routeGroup=p=>p.startsWith("/api/auth/")?"auth":p.startsWith("/help/conversations")?"support":p.startsWith("/help")?"help":(p.startsWith("/api/wefix/")||p.startsWith("/api/wefix-media/"))?"processing":p.startsWith("/api/waitlist")?"waitlist":p.startsWith("/app")?"app":"website";
 app.use((req,res,next)=>{
   const started=performance.now(),group=routeGroup(req.path);
@@ -120,7 +136,7 @@ app.all("/api/auth/*splat",(req,res,next)=>{
   noStore(res);
   if(authRoutes.get(req.path)!==req.method)return res.sendStatus(404);
   if(req.method==="POST"&&req.get("origin")!==origin)return res.sendStatus(403);
-  return authHandler(req,res);
+  return withLocale(requestLocale(req),()=>authHandler(req,res));
 });
 app.use(express.urlencoded({extended:false,limit:"64kb",parameterLimit:16}));
 if(nativeEmailEnabled){
@@ -129,7 +145,7 @@ if(nativeEmailEnabled){
     if(req.get("origin")!==origin||!req.is("application/json"))return res.sendStatus(403);
     const email=req.body?.email;
     if(typeof email!=="string"||email.length>254||! /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return res.sendStatus(400);
-    try{await auth.api.signInMagicLink({headers:fromNodeHeaders(req.headers),body:{email:email.trim().toLowerCase(),callbackURL:"/app"}});}catch{return res.status(503).json({error:"Unable to send sign-in link. Try again later."});}
+    try{await withLocale(requestLocale(req),()=>auth.api.signInMagicLink({headers:fromNodeHeaders(req.headers),body:{email:email.trim().toLowerCase(),callbackURL:"/app"}}));}catch{return res.status(503).json({error:"Unable to send sign-in link. Try again later."});}
     res.json({ok:true});
   });
   app.get("/sign-in/confirm",async(_req,res)=>{
@@ -313,6 +329,7 @@ app.post("/account/delete",user,verifyForm,async(req,res)=>{
   try{
     const receipt=await requestDeletion(pool,req.user);
     console.log(JSON.stringify({event:"account_deletion_requested",state:receipt.state}));
+    void sendDeletionNotice(req.user.email,requestLocale(req));
   }catch{
     console.error(JSON.stringify({event:"account_deletion_request_error"}));
     return res.status(503).send(page(t("deletion.unavailableTitle"),"<h1>"+t("deletion.unavailableHeading")+"</h1><p>"+t("deletion.unavailableBody")+"</p>",{privatePage:true}));
