@@ -1,0 +1,201 @@
+{
+  "locale": {
+    "name": "English",
+    "htmlLang": "en",
+    "ogLocale": "en_GB"
+  },
+  "nav": {
+    "label": "Main",
+    "home": "WeFix home",
+    "skip": "Skip to content",
+    "what": "What it does",
+    "examples": "Examples",
+    "how": "How it works",
+    "pricing": "Pricing",
+    "earlyBird": "Early bird",
+    "questions": "Questions",
+    "help": "Help Centre",
+    "upload": "Upload a photo"
+  },
+  "footer": {
+    "label": "Footer",
+    "legal": "© WeFix. Company details to be added before launch.",
+    "privacy": "Privacy",
+    "terms": "Terms"
+  },
+  "language": {
+    "label": "Language",
+    "switchTo": "Switch to {language}"
+  },
+  "consent": {
+    "label": "Cookie settings",
+    "title": "Analytics cookies",
+    "body": "Optional analytics helps us understand how WeFix is used. We use Google Analytics for this purpose. You can accept or reject analytics and change your choice at any time. Essential website functions remain available.",
+    "privacy": "Privacy policy",
+    "cookies": "Cookie policy",
+    "accept": "Accept analytics",
+    "reject": "Reject analytics",
+    "accepted": "Analytics accepted.",
+    "rejected": "Analytics rejected.",
+    "none": "No preference saved.",
+    "settings": "Cookie settings"
+  },
+  "home": {
+    "meta": {
+      "title": "WeFix: upscale small photos, restore old ones",
+      "description": "WeFix enlarges low-resolution photos and repairs scratches, fading, stains and blur in old prints. One upload, one tool.",
+      "ogDescription": "Enlarge low-resolution photos and repair scratches, fading, stains and blur in old prints. One upload, one tool.",
+      "ogImageAlt": "WeFix: every pixel, back in place. A before and after split of a lakeside cabin photo."
+    },
+    "hero": {
+      "tablist": "Choose a demo",
+      "h1_1": "Every pixel, back in place.",
+      "p_1": "WeFix enlarges low-resolution photos and repairs scratches, fading and stains in old prints. One upload, one tool.",
+      "a_1": "See pricing",
+      "button_1": "Upscale",
+      "button_2": "Restore",
+      "alt_1": "A lakeside cabin at dusk between pine trees, shown sharp with every window pane and plank visible.",
+      "arialabel_1": "Compare the original with the WeFix result",
+      "p_2": "Sample illustration. The original is 96 pixels wide, shown enlarged. The result is 1440 pixels wide. Drag the handle or use the arrow keys.",
+      "alt_2": "The same lakeside scene restored: clean colour, no scratches, stains or dust.",
+      "arialabel_2": "Compare the damaged original with the restored result",
+      "p_3": "Sample illustration. The original is faded, creased, scratched and stained. Drag the handle or use the arrow keys."
+    },
+    "compare": {
+      "original": "Original"
+    },
+    "waitlist": {
+      "h2_1": "Early birds get two 4K upscales free.",
+      "p_1": "Join the waitlist and your two 4K upscales are waiting for you when WeFix launches. Launch date to be announced.",
+      "label_1": "Email address",
+      "button_1": "Join the waitlist",
+      "consent": "I agree to be emailed about the WeFix launch and my free upscales.",
+      "note": "One offer per person. See the <a href=\"/terms.html\">draft terms</a> and <a href=\"/privacy.html\">privacy policy</a>."
+    },
+    "what": {
+      "h2_1": "Two jobs, one upload.",
+      "h3_1": "Upscale",
+      "p_1": "Make a small photo big enough to print or crop. WeFix adds the detail the camera never recorded instead of stretching what is there.",
+      "li_1": "Phone photos and old digital camera files",
+      "li_2": "Screenshots and web images you need larger",
+      "li_3": "Sharper edges without halos or a plastic look",
+      "h3_2": "Restore",
+      "p_2": "Repair the damage in scanned prints and negatives, and bring back the colour and contrast that time took.",
+      "li_4": "Scratches, creases, dust and stains",
+      "li_5": "Faded colour and washed-out contrast",
+      "li_6": "Blur and grain in family photos"
+    },
+    "examples": {
+      "h2_1": "Four kinds of damage, four fixes.",
+      "p_1": "Most old prints fail in one of these ways. Drag each handle to compare.",
+      "alt_1": "The lakeside cabin scene, clean and free of scratches and dust.",
+      "arialabel_1": "Compare the original with the WeFix result: scratches and dust",
+      "alt_2": "The lakeside cabin scene with full colour and contrast restored.",
+      "arialabel_2": "Compare the original with the WeFix result: faded colour",
+      "alt_3": "The lakeside cabin scene with no stains, fold lines or torn corners.",
+      "arialabel_3": "Compare the original with the WeFix result: stains, creases and tears",
+      "alt_4": "The lakeside cabin scene, sharp and with fine grain.",
+      "arialabel_4": "Compare the original with the WeFix result: blur and grain",
+      "p_2": "Sample illustrations made for this page. Real before and after pairs will replace them before launch.",
+      "caption_1": "<strong>Scratches and dust</strong> White lines, hairs and specks from years in an album or a drawer.",
+      "caption_2": "<strong>Faded colour</strong> Washed-out contrast and a yellow cast from light and age.",
+      "caption_3": "<strong>Stains, creases and tears</strong> Water rings, fold lines and missing corners filled in.",
+      "caption_4": "<strong>Blur and grain</strong> Soft focus and film grain on family snapshots."
+    },
+    "how": {
+      "h2_1": "Upload, choose, download.",
+      "h3_1": "Upload",
+      "p_1": "Drop in a scan or a photo from your phone.",
+      "h3_2": "Choose",
+      "p_2": "Pick upscale, restore, or both. When you pick both, damage is repaired first and then the photo is enlarged.",
+      "h3_3": "Download",
+      "p_3": "Compare the result with your original, then download the full-resolution file."
+    },
+    "who": {
+      "h2_1": "Made for the box in the cupboard.",
+      "h3_1": "Family albums",
+      "p_1": "Scan the prints your family kept, repair them, and make copies large enough to frame or share.",
+      "h3_2": "Photographers and print shops",
+      "p_2": "Enlarge client files for print and repair scanned originals, with batches handled in one go.",
+      "h3_3": "Archives and genealogists",
+      "p_3": "Make historical and family records readable again. Keep your original scan next to the result."
+    },
+    "trust": {
+      "h2_1": "Your photos, your call.",
+      "h3_1": "Rules for use",
+      "li_1": "Upload only photos you own or have permission to edit.",
+      "li_2": "WeFix does not create explicit images of real people.",
+      "li_3": "Results are made with AI. Fine detail such as faces and small text can differ from the original, so compare before you download.",
+      "h3_2": "Privacy",
+      "li_4": "How long photos are kept, and who can see them, will be set out in the privacy policy before launch.",
+      "li_5": "Your original file is never replaced. You download the result as a new file.",
+      "a_1": "Read the draft privacy policy"
+    },
+    "pricing": {
+      "h2_1": "Pay for what you use.",
+      "h3_1": "Preview",
+      "p_1": "See the result at low resolution before you spend anything.",
+      "div_1": "Free",
+      "h3_2": "Credit packs",
+      "p_2": "Buy credits and spend them on upscaling, restoration or both.",
+      "h3_3": "Studios and archives",
+      "p_3": "Large batches for photographers, print shops and family archives, with support for your workflow.",
+      "div_2": "Talk to us",
+      "h3_4": "Credit packs",
+      "li_1": "Every result can be compared with your original before you pay to download it.",
+      "li_2": "Upscaling, restoration and both together use the same credits. Exact amounts will be listed here.",
+      "li_3": "Photos that fail to process are not charged.",
+      "p_4": "Prices and terms are placeholders until launch.",
+      "from": "€ — <small>per photo</small>"
+    },
+    "faq": {
+      "h2_1": "Questions.",
+      "summary_1": "Can I upscale and restore in one go?",
+      "p_1": "Yes. Choose both and WeFix repairs the damage first, then enlarges the photo.",
+      "summary_2": "How large can I make a photo?",
+      "p_2": "Output size limits will be listed here before launch.",
+      "summary_3": "Which file types can I upload?",
+      "p_3": "Supported file types and the maximum file size will be listed here before launch.",
+      "summary_4": "How should I scan an old print?",
+      "p_4": "Scan in colour at 600 dpi or higher, even for black and white prints, with the print flat on the glass. If you use a phone, shoot in even light without glare or shadows. The cleaner the scan, the better the result.",
+      "summary_5": "Will it change how people look?",
+      "p_5": "WeFix aims to keep faces and details true to the original, but AI results can differ from the source, especially in very small or very damaged areas. Always compare with your original before you download.",
+      "summary_6": "Can it fix a torn or missing corner?",
+      "p_6": "It can fill small gaps and torn edges by inferring what was there. The larger the missing area, the less reliable the fill, so treat large repairs as a good starting point.",
+      "summary_7": "What happens to my photos after I upload them?",
+      "p_7": "How long photos are kept, and who can see them, will be published in the privacy policy before launch.",
+      "summary_8": "Whose photos can I upload?",
+      "p_8": "Only photos you own or have permission to edit. WeFix does not create explicit images of real people."
+    },
+    "cta": {
+      "h2_1": "Start with one photo.",
+      "p_1": "Upload it, see the result, and decide from there."
+    }
+  },
+  "client": {
+    "consent": {
+      "stuck": "Analytics is stopped in this tab, but your browser still reports an accepted preference. Please allow cookie changes and reject analytics again.",
+      "saveFailed": "Your preference could not be saved. Analytics is stopped on this page. Please check your browser's cookie settings."
+    },
+    "waitlist": {
+      "openingSoon": "Opening soon",
+      "opensShortly": "The waitlist opens shortly. Check back soon.",
+      "invalidEmail": "Enter a valid email address.",
+      "consentRequired": "Tick the box to agree to be emailed.",
+      "joined": "You're on the list. We'll email you at launch.",
+      "failed": "That didn't go through. Check your connection and try again."
+    },
+    "pricing": {
+      "loading": "Loading current prices…",
+      "credit": "{count} credit",
+      "credits": "{count} credits",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "perCredit": "per credit",
+      "from": "from {price}",
+      "sameCredits": "Upscaling, restoration and both together use the same credits.",
+      "checkoutPrices": "Pack prices are the ones charged at checkout."
+    }
+  }
+}

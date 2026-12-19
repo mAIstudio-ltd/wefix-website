@@ -29,8 +29,11 @@ export const trackedHost=value=>hosts.has(value)?value:"wefix.pics";
 export function cleanLanding(location,host="wefix.pics") {
   if(location.protocol!=="https:"||location.hostname!==trackedHost(host)||
     !["","443"].includes(location.port)||location.search)return false;
-  if(["/","/index.html"].includes(location.pathname))return publicAnchors.has(location.hash);
-  return (location.pathname==="/help"||helpPage.test(location.pathname))&&["","#main"].includes(location.hash);
+  // Translated pages live under a language prefix such as /es/; the same
+  // public pages are tracked in every language.
+  const pathname=location.pathname.replace(/^\/[a-z]{2}(?=\/)/,"");
+  if(["/","/index.html"].includes(pathname))return publicAnchors.has(location.hash);
+  return (pathname==="/help"||helpPage.test(pathname))&&["","#main"].includes(location.hash);
 }
 // Report the canonical page address only: never the query, fragment or referrer.
 export function pageLocation(location,host="wefix.pics") {
@@ -105,11 +108,13 @@ export function init(win,doc) {
     }
     clearAnalyticsCookies(doc);
   };
+  // Page language strings (js/i18n.js); English when unavailable.
+  const say=(key,fallback)=>win.wefixI18n?win.wefixI18n.t(key,undefined,fallback):fallback;
   const failedWithdrawal=()=>{
     withdrawalUnpersisted=true;
     stop();
     show(true);
-    status.textContent="Analytics is stopped in this tab, but your browser still reports an accepted preference. Please allow cookie changes and reject analytics again.";
+    status.textContent=say("consent.stuck","Analytics is stopped in this tab, but your browser still reports an accepted preference. Please allow cookie changes and reject analytics again.");
   };
   const reconcile=()=>{
     const choice=browserPreference(doc);
@@ -163,7 +168,7 @@ export function init(win,doc) {
         }
         stop();
         show(true);
-        status.textContent="Your preference could not be saved. Analytics is stopped on this page. Please check your browser's cookie settings.";
+        status.textContent=say("consent.saveFailed","Your preference could not be saved. Analytics is stopped on this page. Please check your browser's cookie settings.");
         if(saved!==initial)channel?.postMessage("changed");
         // When deletion succeeded, reload under denied CSP.
         if(choice==="rejected"&&saved!=="accepted"&&initial==="accepted")win.location.reload();

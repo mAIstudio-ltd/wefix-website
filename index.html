@@ -3,41 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>WeFix: upscale small photos, restore old ones</title>
+  <title data-i18n="home.meta.title">WeFix: upscale small photos, restore old ones</title>
   <meta name="claude:search" content="Marketing landing page for WeFix, a photo upscaling and old-photo restoration product. A before/after slider shows a pixelated original resolving into a sharp image, with tabs for Upscale and Restore. Light mist background, ink type, indigo buttons and aqua accents; sections on what it does, four repair examples with their own sliders, how it works, who it is for, privacy and rights, placeholder pricing and questions. Draft concept page with sample illustrations.">
 
-  <meta name="description" content="WeFix enlarges low-resolution photos and repairs scratches, fading, stains and blur in old prints. One upload, one tool.">
+  <meta name="description" content="WeFix enlarges low-resolution photos and repairs scratches, fading, stains and blur in old prints. One upload, one tool." data-i18n-attr="content:home.meta.description">
   <meta name="theme-color" content="#f4f6fb">
   <link rel="canonical" href="https://wefix.pics/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="WeFix">
-  <meta property="og:title" content="WeFix: upscale small photos, restore old ones">
-  <meta property="og:description" content="Enlarge low-resolution photos and repair scratches, fading, stains and blur in old prints. One upload, one tool.">
+  <meta property="og:title" content="WeFix: upscale small photos, restore old ones" data-i18n-attr="content:home.meta.title">
+  <meta property="og:description" content="Enlarge low-resolution photos and repair scratches, fading, stains and blur in old prints. One upload, one tool." data-i18n-attr="content:home.meta.ogDescription">
   <meta property="og:url" content="https://wefix.pics/">
   <meta property="og:image" content="https://wefix.pics/assets/img/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="WeFix: every pixel, back in place. A before and after split of a lakeside cabin photo.">
+  <meta property="og:image:alt" content="WeFix: every pixel, back in place. A before and after split of a lakeside cabin photo." data-i18n-attr="content:home.meta.ogImageAlt">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main" data-i18n="nav.skip">Skip to content</a>
 
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="#top" aria-label="WeFix home"><img src="assets/wordmark.svg" width="106" height="40" alt="WeFix"></a>
-      <nav class="nav" aria-label="Main">
-        <a href="#what">What it does</a>
-        <a href="#examples">Examples</a>
-        <a href="#how">How it works</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#waitlist">Early bird</a>
-        <a href="#faq">Questions</a>
-        <a class="help-entry" href="/help">Help Centre</a>
-        <a class="btn" href="/app" data-app-link>Upload a photo</a>
+      <a class="brand" href="#top" aria-label="WeFix home" data-i18n-attr="aria-label:nav.home"><img src="assets/wordmark.svg" width="106" height="40" alt="WeFix"></a>
+      <nav class="nav" aria-label="Main" data-i18n-attr="aria-label:nav.label">
+        <a href="#what" data-i18n="nav.what">What it does</a>
+        <a href="#examples" data-i18n="nav.examples">Examples</a>
+        <a href="#how" data-i18n="nav.how">How it works</a>
+        <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+        <a href="#waitlist" data-i18n="nav.earlyBird">Early bird</a>
+        <a href="#faq" data-i18n="nav.questions">Questions</a>
+        <a class="help-entry" href="/help" data-i18n="nav.help">Help Centre</a>
+        <a class="btn" href="/app" data-app-link data-i18n="nav.upload">Upload a photo</a>
+        <!--wefix:lang-switch-->
       </nav>
     </div>
   </header>
@@ -46,44 +47,44 @@
     <div id="top" class="hero">
       <div class="wrap">
         <div class="hero-top">
-          <h1>Every pixel, back in place.</h1>
+          <h1 data-i18n="home.hero.h1_1">Every pixel, back in place.</h1>
           <div class="hero-lede">
-            <p>WeFix enlarges low-resolution photos and repairs scratches, fading and stains in old prints. One upload, one tool.</p>
+            <p data-i18n="home.hero.p_1">WeFix enlarges low-resolution photos and repairs scratches, fading and stains in old prints. One upload, one tool.</p>
             <div class="hero-actions">
-              <a class="btn" href="/app" data-app-link>Upload a photo</a>
-              <a class="btn quiet" href="#pricing">See pricing</a>
+              <a class="btn" href="/app" data-app-link data-i18n="nav.upload">Upload a photo</a>
+              <a class="btn quiet" href="#pricing" data-i18n="home.hero.a_1">See pricing</a>
             </div>
           </div>
         </div>
 
         <div class="demo">
-          <div class="demo-tabs" role="tablist" aria-label="Choose a demo">
-            <button role="tab" id="tab-upscale" aria-selected="true" aria-controls="panel-upscale">Upscale</button>
-            <button role="tab" id="tab-restore" aria-selected="false" aria-controls="panel-restore" tabindex="-1">Restore</button>
+          <div class="demo-tabs" role="tablist" aria-label="Choose a demo" data-i18n-attr="aria-label:home.hero.tablist">
+            <button role="tab" id="tab-upscale" aria-selected="true" aria-controls="panel-upscale" data-i18n="home.hero.button_1">Upscale</button>
+            <button role="tab" id="tab-restore" aria-selected="false" aria-controls="panel-restore" tabindex="-1" data-i18n="home.hero.button_2">Restore</button>
           </div>
 
           <div role="tabpanel" id="panel-upscale" aria-labelledby="tab-upscale">
             <div class="compare">
-              <img src="assets/img/scene-sharp.jpg" width="1440" height="960" alt="A lakeside cabin at dusk between pine trees, shown sharp with every window pane and plank visible.">
+              <img src="assets/img/scene-sharp.jpg" width="1440" height="960" alt="A lakeside cabin at dusk between pine trees, shown sharp with every window pane and plank visible." data-i18n-attr="alt:home.hero.alt_1">
               <img class="before pixelated" src="assets/img/scene-tiny.png" width="96" height="64" alt="">
               <div class="handle"></div>
-              <span class="tag left">Original</span>
+              <span class="tag left" data-i18n="home.compare.original">Original</span>
               <span class="tag right">WeFix</span>
-              <input type="range" min="0" max="100" value="50" aria-label="Compare the original with the WeFix result">
+              <input type="range" min="0" max="100" value="50" aria-label="Compare the original with the WeFix result" data-i18n-attr="aria-label:home.hero.arialabel_1">
             </div>
-            <p class="demo-note">Sample illustration. The original is 96 pixels wide, shown enlarged. The result is 1440 pixels wide. Drag the handle or use the arrow keys.</p>
+            <p class="demo-note" data-i18n="home.hero.p_2">Sample illustration. The original is 96 pixels wide, shown enlarged. The result is 1440 pixels wide. Drag the handle or use the arrow keys.</p>
           </div>
 
           <div role="tabpanel" id="panel-restore" aria-labelledby="tab-restore" hidden>
             <div class="compare">
-              <img src="assets/img/scene-sharp.jpg" width="1440" height="960" alt="The same lakeside scene restored: clean colour, no scratches, stains or dust.">
+              <img src="assets/img/scene-sharp.jpg" width="1440" height="960" alt="The same lakeside scene restored: clean colour, no scratches, stains or dust." data-i18n-attr="alt:home.hero.alt_2">
               <img class="before" src="assets/img/scene-damaged.jpg" width="1440" height="960" alt="">
               <div class="handle"></div>
-              <span class="tag left">Original</span>
+              <span class="tag left" data-i18n="home.compare.original">Original</span>
               <span class="tag right">WeFix</span>
-              <input type="range" min="0" max="100" value="50" aria-label="Compare the damaged original with the restored result">
+              <input type="range" min="0" max="100" value="50" aria-label="Compare the damaged original with the restored result" data-i18n-attr="aria-label:home.hero.arialabel_2">
             </div>
-            <p class="demo-note">Sample illustration. The original is faded, creased, scratched and stained. Drag the handle or use the arrow keys.</p>
+            <p class="demo-note" data-i18n="home.hero.p_3">Sample illustration. The original is faded, creased, scratched and stained. Drag the handle or use the arrow keys.</p>
           </div>
         </div>
       </div>
@@ -93,19 +94,19 @@
       <div class="wrap">
         <div class="waitlist-grid">
           <div>
-            <h2 id="waitlist-title">Early birds get two 4K upscales free.</h2>
-            <p>Join the waitlist and your two 4K upscales are waiting for you when WeFix launches. Launch date to be announced.</p>
+            <h2 id="waitlist-title" data-i18n="home.waitlist.h2_1">Early birds get two 4K upscales free.</h2>
+            <p data-i18n="home.waitlist.p_1">Join the waitlist and your two 4K upscales are waiting for you when WeFix launches. Launch date to be announced.</p>
           </div>
           <form id="waitlist-form" novalidate>
-            <label for="wl-email">Email address</label>
+            <label for="wl-email" data-i18n="home.waitlist.label_1">Email address</label>
             <div class="wl-row">
               <input id="wl-email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
-              <button class="btn" type="submit" data-label="Join the waitlist">Join the waitlist</button>
+              <button class="btn" type="submit" data-label="Join the waitlist" data-i18n="home.waitlist.button_1" data-i18n-attr="data-label:home.waitlist.button_1">Join the waitlist</button>
             </div>
             <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <label class="check"><input type="checkbox" name="consent" required> I agree to be emailed about the WeFix launch and my free upscales.</label>
+            <label class="check"><input type="checkbox" name="consent" required> <span data-i18n="home.waitlist.consent">I agree to be emailed about the WeFix launch and my free upscales.</span></label>
             <p class="wl-status" role="status" aria-live="polite"></p>
-            <p class="placeholder-note">One offer per person. See the <a href="terms.html">draft terms</a> and <a href="privacy.html">privacy policy</a>.</p>
+            <p class="placeholder-note" data-i18n-html="home.waitlist.note">One offer per person. See the <a href="terms.html">draft terms</a> and <a href="privacy.html">privacy policy</a>.</p>
           </form>
         </div>
       </div>
@@ -113,24 +114,24 @@
 
     <section id="what">
       <div class="wrap">
-        <h2>Two jobs, one upload.</h2>
+        <h2 data-i18n="home.what.h2_1">Two jobs, one upload.</h2>
         <div class="two-up">
           <div>
-            <h3>Upscale</h3>
-            <p>Make a small photo big enough to print or crop. WeFix adds the detail the camera never recorded instead of stretching what is there.</p>
+            <h3 data-i18n="home.what.h3_1">Upscale</h3>
+            <p data-i18n="home.what.p_1">Make a small photo big enough to print or crop. WeFix adds the detail the camera never recorded instead of stretching what is there.</p>
             <ul class="plain-list">
-              <li>Phone photos and old digital camera files</li>
-              <li>Screenshots and web images you need larger</li>
-              <li>Sharper edges without halos or a plastic look</li>
+              <li data-i18n="home.what.li_1">Phone photos and old digital camera files</li>
+              <li data-i18n="home.what.li_2">Screenshots and web images you need larger</li>
+              <li data-i18n="home.what.li_3">Sharper edges without halos or a plastic look</li>
             </ul>
           </div>
           <div>
-            <h3>Restore</h3>
-            <p>Repair the damage in scanned prints and negatives, and bring back the colour and contrast that time took.</p>
+            <h3 data-i18n="home.what.h3_2">Restore</h3>
+            <p data-i18n="home.what.p_2">Repair the damage in scanned prints and negatives, and bring back the colour and contrast that time took.</p>
             <ul class="plain-list">
-              <li>Scratches, creases, dust and stains</li>
-              <li>Faded colour and washed-out contrast</li>
-              <li>Blur and grain in family photos</li>
+              <li data-i18n="home.what.li_4">Scratches, creases, dust and stains</li>
+              <li data-i18n="home.what.li_5">Faded colour and washed-out contrast</li>
+              <li data-i18n="home.what.li_6">Blur and grain in family photos</li>
             </ul>
           </div>
         </div>
@@ -139,73 +140,73 @@
 
     <section id="examples" class="examples">
       <div class="wrap">
-        <h2>Four kinds of damage, four fixes.</h2>
-        <p class="lead">Most old prints fail in one of these ways. Drag each handle to compare.</p>
+        <h2 data-i18n="home.examples.h2_1">Four kinds of damage, four fixes.</h2>
+        <p class="lead" data-i18n="home.examples.p_1">Most old prints fail in one of these ways. Drag each handle to compare.</p>
         <div class="example-grid">
           <figure class="example">
             <div class="compare small">
-              <img src="assets/img/scene-960.jpg" width="960" height="640" loading="lazy" alt="The lakeside cabin scene, clean and free of scratches and dust.">
+              <img src="assets/img/scene-960.jpg" width="960" height="640" loading="lazy" alt="The lakeside cabin scene, clean and free of scratches and dust." data-i18n-attr="alt:home.examples.alt_1">
               <img class="before" src="assets/img/repair-scratches.jpg" width="960" height="640" loading="lazy" alt="">
               <div class="handle"></div>
-              <span class="tag left">Original</span>
+              <span class="tag left" data-i18n="home.compare.original">Original</span>
               <span class="tag right">WeFix</span>
-              <input type="range" min="0" max="100" value="50" aria-label="Compare the original with the WeFix result: scratches and dust">
+              <input type="range" min="0" max="100" value="50" aria-label="Compare the original with the WeFix result: scratches and dust" data-i18n-attr="aria-label:home.examples.arialabel_1">
             </div>
-            <figcaption><strong>Scratches and dust</strong> White lines, hairs and specks from years in an album or a drawer.</figcaption>
+            <figcaption data-i18n-html="home.examples.caption_1"><strong>Scratches and dust</strong> White lines, hairs and specks from years in an album or a drawer.</figcaption>
           </figure>
           <figure class="example">
             <div class="compare small">
-              <img src="assets/img/scene-960.jpg" width="960" height="640" loading="lazy" alt="The lakeside cabin scene with full colour and contrast restored.">
+              <img src="assets/img/scene-960.jpg" width="960" height="640" loading="lazy" alt="The lakeside cabin scene with full colour and contrast restored." data-i18n-attr="alt:home.examples.alt_2">
               <img class="before" src="assets/img/repair-fading.jpg" width="960" height="640" loading="lazy" alt="">
               <div class="handle"></div>
-              <span class="tag left">Original</span>
+              <span class="tag left" data-i18n="home.compare.original">Original</span>
               <span class="tag right">WeFix</span>
-              <input type="range" min="0" max="100" value="50" aria-label="Compare the original with the WeFix result: faded colour">
+              <input type="range" min="0" max="100" value="50" aria-label="Compare the original with the WeFix result: faded colour" data-i18n-attr="aria-label:home.examples.arialabel_2">
             </div>
-            <figcaption><strong>Faded colour</strong> Washed-out contrast and a yellow cast from light and age.</figcaption>
+            <figcaption data-i18n-html="home.examples.caption_2"><strong>Faded colour</strong> Washed-out contrast and a yellow cast from light and age.</figcaption>
           </figure>
           <figure class="example">
             <div class="compare small">
-              <img src="assets/img/scene-960.jpg" width="960" height="640" loading="lazy" alt="The lakeside cabin scene with no stains, fold lines or torn corners.">
+              <img src="assets/img/scene-960.jpg" width="960" height="640" loading="lazy" alt="The lakeside cabin scene with no stains, fold lines or torn corners." data-i18n-attr="alt:home.examples.alt_3">
               <img class="before" src="assets/img/repair-stains.jpg" width="960" height="640" loading="lazy" alt="">
               <div class="handle"></div>
-              <span class="tag left">Original</span>
+              <span class="tag left" data-i18n="home.compare.original">Original</span>
               <span class="tag right">WeFix</span>
-              <input type="range" min="0" max="100" value="50" aria-label="Compare the original with the WeFix result: stains, creases and tears">
+              <input type="range" min="0" max="100" value="50" aria-label="Compare the original with the WeFix result: stains, creases and tears" data-i18n-attr="aria-label:home.examples.arialabel_3">
             </div>
-            <figcaption><strong>Stains, creases and tears</strong> Water rings, fold lines and missing corners filled in.</figcaption>
+            <figcaption data-i18n-html="home.examples.caption_3"><strong>Stains, creases and tears</strong> Water rings, fold lines and missing corners filled in.</figcaption>
           </figure>
           <figure class="example">
             <div class="compare small">
-              <img src="assets/img/scene-960.jpg" width="960" height="640" loading="lazy" alt="The lakeside cabin scene, sharp and with fine grain.">
+              <img src="assets/img/scene-960.jpg" width="960" height="640" loading="lazy" alt="The lakeside cabin scene, sharp and with fine grain." data-i18n-attr="alt:home.examples.alt_4">
               <img class="before" src="assets/img/repair-blur.jpg" width="960" height="640" loading="lazy" alt="">
               <div class="handle"></div>
-              <span class="tag left">Original</span>
+              <span class="tag left" data-i18n="home.compare.original">Original</span>
               <span class="tag right">WeFix</span>
-              <input type="range" min="0" max="100" value="50" aria-label="Compare the original with the WeFix result: blur and grain">
+              <input type="range" min="0" max="100" value="50" aria-label="Compare the original with the WeFix result: blur and grain" data-i18n-attr="aria-label:home.examples.arialabel_4">
             </div>
-            <figcaption><strong>Blur and grain</strong> Soft focus and film grain on family snapshots.</figcaption>
+            <figcaption data-i18n-html="home.examples.caption_4"><strong>Blur and grain</strong> Soft focus and film grain on family snapshots.</figcaption>
           </figure>
         </div>
-        <p class="demo-note">Sample illustrations made for this page. Real before and after pairs will replace them before launch.</p>
+        <p class="demo-note" data-i18n="home.examples.p_2">Sample illustrations made for this page. Real before and after pairs will replace them before launch.</p>
       </div>
     </section>
 
     <section id="how">
       <div class="wrap">
-        <h2>Upload, choose, download.</h2>
+        <h2 data-i18n="home.how.h2_1">Upload, choose, download.</h2>
         <ol class="steps">
           <li>
-            <h3>Upload</h3>
-            <p>Drop in a scan or a photo from your phone.</p>
+            <h3 data-i18n="home.how.h3_1">Upload</h3>
+            <p data-i18n="home.how.p_1">Drop in a scan or a photo from your phone.</p>
           </li>
           <li>
-            <h3>Choose</h3>
-            <p>Pick upscale, restore, or both. When you pick both, damage is repaired first and then the photo is enlarged.</p>
+            <h3 data-i18n="home.how.h3_2">Choose</h3>
+            <p data-i18n="home.how.p_2">Pick upscale, restore, or both. When you pick both, damage is repaired first and then the photo is enlarged.</p>
           </li>
           <li>
-            <h3>Download</h3>
-            <p>Compare the result with your original, then download the full-resolution file.</p>
+            <h3 data-i18n="home.how.h3_3">Download</h3>
+            <p data-i18n="home.how.p_3">Compare the result with your original, then download the full-resolution file.</p>
           </li>
         </ol>
       </div>
@@ -213,19 +214,19 @@
 
     <section id="who" class="who">
       <div class="wrap">
-        <h2>Made for the box in the cupboard.</h2>
+        <h2 data-i18n="home.who.h2_1">Made for the box in the cupboard.</h2>
         <div class="use-rows">
           <div class="use-row">
-            <h3>Family albums</h3>
-            <p>Scan the prints your family kept, repair them, and make copies large enough to frame or share.</p>
+            <h3 data-i18n="home.who.h3_1">Family albums</h3>
+            <p data-i18n="home.who.p_1">Scan the prints your family kept, repair them, and make copies large enough to frame or share.</p>
           </div>
           <div class="use-row">
-            <h3>Photographers and print shops</h3>
-            <p>Enlarge client files for print and repair scanned originals, with batches handled in one go.</p>
+            <h3 data-i18n="home.who.h3_2">Photographers and print shops</h3>
+            <p data-i18n="home.who.p_2">Enlarge client files for print and repair scanned originals, with batches handled in one go.</p>
           </div>
           <div class="use-row">
-            <h3>Archives and genealogists</h3>
-            <p>Make historical and family records readable again. Keep your original scan next to the result.</p>
+            <h3 data-i18n="home.who.h3_3">Archives and genealogists</h3>
+            <p data-i18n="home.who.p_3">Make historical and family records readable again. Keep your original scan next to the result.</p>
           </div>
         </div>
       </div>
@@ -233,23 +234,23 @@
 
     <section id="trust" class="trust">
       <div class="wrap">
-        <h2>Your photos, your call.</h2>
+        <h2 data-i18n="home.trust.h2_1">Your photos, your call.</h2>
         <div class="two-up">
           <div>
-            <h3>Rules for use</h3>
+            <h3 data-i18n="home.trust.h3_1">Rules for use</h3>
             <ul class="plain-list">
-              <li>Upload only photos you own or have permission to edit.</li>
-              <li>WeFix does not create explicit images of real people.</li>
-              <li>Results are made with AI. Fine detail such as faces and small text can differ from the original, so compare before you download.</li>
+              <li data-i18n="home.trust.li_1">Upload only photos you own or have permission to edit.</li>
+              <li data-i18n="home.trust.li_2">WeFix does not create explicit images of real people.</li>
+              <li data-i18n="home.trust.li_3">Results are made with AI. Fine detail such as faces and small text can differ from the original, so compare before you download.</li>
             </ul>
           </div>
           <div>
-            <h3>Privacy</h3>
+            <h3 data-i18n="home.trust.h3_2">Privacy</h3>
             <ul class="plain-list">
-              <li>How long photos are kept, and who can see them, will be set out in the privacy policy before launch.</li>
-              <li>Your original file is never replaced. You download the result as a new file.</li>
+              <li data-i18n="home.trust.li_4">How long photos are kept, and who can see them, will be set out in the privacy policy before launch.</li>
+              <li data-i18n="home.trust.li_5">Your original file is never replaced. You download the result as a new file.</li>
             </ul>
-            <p class="placeholder-note"><a href="privacy.html">Read the draft privacy policy</a></p>
+            <p class="placeholder-note"><a href="privacy.html" data-i18n="home.trust.a_1">Read the draft privacy policy</a></p>
           </div>
         </div>
       </div>
@@ -257,74 +258,74 @@
 
     <section id="pricing" class="pricing">
       <div class="wrap">
-        <h2>Pay for what you use.</h2>
+        <h2 data-i18n="home.pricing.h2_1">Pay for what you use.</h2>
         <div class="price-rows">
           <div class="price-row">
-            <h3>Preview</h3>
-            <p>See the result at low resolution before you spend anything.</p>
-            <div class="price">Free</div>
+            <h3 data-i18n="home.pricing.h3_1">Preview</h3>
+            <p data-i18n="home.pricing.p_1">See the result at low resolution before you spend anything.</p>
+            <div class="price" data-i18n="home.pricing.div_1">Free</div>
           </div>
           <div class="price-row">
-            <h3>Credit packs</h3>
-            <p>Buy credits and spend them on upscaling, restoration or both.</p>
-            <div class="price" id="pack-from">€ — <small>per photo</small></div>
+            <h3 data-i18n="home.pricing.h3_2">Credit packs</h3>
+            <p data-i18n="home.pricing.p_2">Buy credits and spend them on upscaling, restoration or both.</p>
+            <div class="price" id="pack-from" data-i18n-html="home.pricing.from">€ — <small>per photo</small></div>
           </div>
           <div class="price-row">
-            <h3>Studios and archives</h3>
-            <p>Large batches for photographers, print shops and family archives, with support for your workflow.</p>
-            <div class="price">Talk to us</div>
+            <h3 data-i18n="home.pricing.h3_3">Studios and archives</h3>
+            <p data-i18n="home.pricing.p_3">Large batches for photographers, print shops and family archives, with support for your workflow.</p>
+            <div class="price" data-i18n="home.pricing.div_2">Talk to us</div>
           </div>
         </div>
         <p id="pack-status" class="pack-status" role="status" aria-live="polite" hidden></p>
         <div id="pack-live" class="pack-live" hidden>
-          <h3>Credit packs</h3>
+          <h3 data-i18n="home.pricing.h3_4">Credit packs</h3>
           <div class="pack-grid" id="pack-grid"></div>
           <p class="pack-costs" id="pack-costs"></p>
         </div>
         <ul class="plain-list included">
-          <li>Every result can be compared with your original before you pay to download it.</li>
-          <li id="pack-note">Upscaling, restoration and both together use the same credits. Exact amounts will be listed here.</li>
-          <li>Photos that fail to process are not charged.</li>
+          <li data-i18n="home.pricing.li_1">Every result can be compared with your original before you pay to download it.</li>
+          <li id="pack-note" data-i18n="home.pricing.li_2">Upscaling, restoration and both together use the same credits. Exact amounts will be listed here.</li>
+          <li data-i18n="home.pricing.li_3">Photos that fail to process are not charged.</li>
         </ul>
-        <p class="placeholder-note" id="pack-launch-note">Prices and terms are placeholders until launch.</p>
+        <p class="placeholder-note" id="pack-launch-note" data-i18n="home.pricing.p_4">Prices and terms are placeholders until launch.</p>
       </div>
     </section>
 
     <section id="faq">
       <div class="wrap">
-        <h2>Questions.</h2>
+        <h2 data-i18n="home.faq.h2_1">Questions.</h2>
         <div class="faq">
           <details>
-            <summary>Can I upscale and restore in one go?</summary>
-            <p>Yes. Choose both and WeFix repairs the damage first, then enlarges the photo.</p>
+            <summary data-i18n="home.faq.summary_1">Can I upscale and restore in one go?</summary>
+            <p data-i18n="home.faq.p_1">Yes. Choose both and WeFix repairs the damage first, then enlarges the photo.</p>
           </details>
           <details>
-            <summary>How large can I make a photo?</summary>
-            <p>Output size limits will be listed here before launch.</p>
+            <summary data-i18n="home.faq.summary_2">How large can I make a photo?</summary>
+            <p data-i18n="home.faq.p_2">Output size limits will be listed here before launch.</p>
           </details>
           <details>
-            <summary>Which file types can I upload?</summary>
-            <p>Supported file types and the maximum file size will be listed here before launch.</p>
+            <summary data-i18n="home.faq.summary_3">Which file types can I upload?</summary>
+            <p data-i18n="home.faq.p_3">Supported file types and the maximum file size will be listed here before launch.</p>
           </details>
           <details>
-            <summary>How should I scan an old print?</summary>
-            <p>Scan in colour at 600 dpi or higher, even for black and white prints, with the print flat on the glass. If you use a phone, shoot in even light without glare or shadows. The cleaner the scan, the better the result.</p>
+            <summary data-i18n="home.faq.summary_4">How should I scan an old print?</summary>
+            <p data-i18n="home.faq.p_4">Scan in colour at 600 dpi or higher, even for black and white prints, with the print flat on the glass. If you use a phone, shoot in even light without glare or shadows. The cleaner the scan, the better the result.</p>
           </details>
           <details>
-            <summary>Will it change how people look?</summary>
-            <p>WeFix aims to keep faces and details true to the original, but AI results can differ from the source, especially in very small or very damaged areas. Always compare with your original before you download.</p>
+            <summary data-i18n="home.faq.summary_5">Will it change how people look?</summary>
+            <p data-i18n="home.faq.p_5">WeFix aims to keep faces and details true to the original, but AI results can differ from the source, especially in very small or very damaged areas. Always compare with your original before you download.</p>
           </details>
           <details>
-            <summary>Can it fix a torn or missing corner?</summary>
-            <p>It can fill small gaps and torn edges by inferring what was there. The larger the missing area, the less reliable the fill, so treat large repairs as a good starting point.</p>
+            <summary data-i18n="home.faq.summary_6">Can it fix a torn or missing corner?</summary>
+            <p data-i18n="home.faq.p_6">It can fill small gaps and torn edges by inferring what was there. The larger the missing area, the less reliable the fill, so treat large repairs as a good starting point.</p>
           </details>
           <details>
-            <summary>What happens to my photos after I upload them?</summary>
-            <p>How long photos are kept, and who can see them, will be published in the privacy policy before launch.</p>
+            <summary data-i18n="home.faq.summary_7">What happens to my photos after I upload them?</summary>
+            <p data-i18n="home.faq.p_7">How long photos are kept, and who can see them, will be published in the privacy policy before launch.</p>
           </details>
           <details>
-            <summary>Whose photos can I upload?</summary>
-            <p>Only photos you own or have permission to edit. WeFix does not create explicit images of real people.</p>
+            <summary data-i18n="home.faq.summary_8">Whose photos can I upload?</summary>
+            <p data-i18n="home.faq.p_8">Only photos you own or have permission to edit. WeFix does not create explicit images of real people.</p>
           </details>
         </div>
       </div>
@@ -332,24 +333,25 @@
 
     <section class="band" aria-labelledby="cta-title">
       <div class="wrap">
-        <h2 id="cta-title">Start with one photo.</h2>
-        <p>Upload it, see the result, and decide from there.</p>
-        <a class="btn" href="/app" data-app-link>Upload a photo</a>
+        <h2 id="cta-title" data-i18n="home.cta.h2_1">Start with one photo.</h2>
+        <p data-i18n="home.cta.p_1">Upload it, see the result, and decide from there.</p>
+        <a class="btn" href="/app" data-app-link data-i18n="nav.upload">Upload a photo</a>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="wrap">
-      <p class="legal">© WeFix. Company details to be added before launch.</p>
-      <nav aria-label="Footer">
-        <a href="#what">What it does</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#faq">Questions</a>
-        <a href="/help">Help Centre</a>
-        <a href="privacy.html">Privacy</a>
-        <a href="terms.html">Terms</a>
+      <p class="legal" data-i18n="footer.legal">© WeFix. Company details to be added before launch.</p>
+      <nav aria-label="Footer" data-i18n-attr="aria-label:footer.label">
+        <a href="#what" data-i18n="nav.what">What it does</a>
+        <a href="#pricing" data-i18n="nav.pricing">Pricing</a>
+        <a href="#faq" data-i18n="nav.questions">Questions</a>
+        <a href="/help" data-i18n="nav.help">Help Centre</a>
+        <a href="privacy.html" data-i18n="footer.privacy">Privacy</a>
+        <a href="terms.html" data-i18n="footer.terms">Terms</a>
       </nav>
+      <!--wefix:lang-switch:footer-->
     </div>
   </footer>
 
