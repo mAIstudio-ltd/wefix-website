@@ -59,13 +59,18 @@ WEBSITE = (
     "GTM_CONTAINER_ID",
     "APPLE_CLIENT_ID", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY",
     "MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET",
+    "SES_REGION", "SES_ACCESS_KEY_ID", "SES_SECRET_ACCESS_KEY", "EMAIL_FROM",
+    "SES_EVENTS_TOPIC_ARN",
 )
 # Extra sign-in providers are optional, but each is all-or-nothing.
 SIGNIN_GROUPS = (
     ("APPLE_CLIENT_ID", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY"),
     ("MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET"),
 )
-OPTIONAL = ("GTM_CONTAINER_ID",) + SIGNIN_GROUPS[0] + SIGNIN_GROUPS[1]
+# Account email through Amazon SES is optional and all-or-nothing too.
+EMAIL_GROUP = ("SES_REGION", "SES_ACCESS_KEY_ID", "SES_SECRET_ACCESS_KEY", "EMAIL_FROM")
+GROUPS = SIGNIN_GROUPS + (EMAIL_GROUP,)
+OPTIONAL = ("GTM_CONTAINER_ID", "SES_EVENTS_TOPIC_ARN") + sum(GROUPS, ())
 METRICS = (
     "MAI_METRICS_TOKEN", "MAI_OBSERVABILITY_HOST", "MAI_OBSERVABILITY_ENVIRONMENT",
     "MAI_REMOTE_WRITE_URL", "MAI_GRAFANA_METRICS_USER", "MAI_GRAFANA_METRICS_TOKEN",
@@ -151,7 +156,7 @@ def validate_config(c, *, scope="production"):
     require(isinstance(c, dict), "Unexpected runtime key inventory")
     absent = KEYS - set(c)
     require(set(c) <= KEYS and absent <= set(OPTIONAL), "Unexpected runtime key inventory")
-    for keys in SIGNIN_GROUPS:
+    for keys in GROUPS:
         require(set(keys) <= absent or not set(keys) & absent, "Unexpected runtime key inventory")
     # Old UAT configurations with both support fields empty remain valid for rollback.
     # Any enabled configuration must pass exactly the same credential admission as production.
@@ -209,7 +214,15 @@ def validate_config(c, *, scope="production"):
     if "MICROSOFT_CLIENT_ID" in c:
         require(matches(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", c["MICROSOFT_CLIENT_ID"]), "Invalid Microsoft client ID")
         require(16 <= len(c["MICROSOFT_CLIENT_SECRET"]) <= 512, "Invalid secret length: MICROSOFT_CLIENT_SECRET")
-    secrets = [k for k in SECRETS + ("APPLE_PRIVATE_KEY", "MICROSOFT_CLIENT_SECRET") if k in c]
+    if "SES_REGION" in c:
+        require(matches(r"[a-z]{2}(?:-[a-z]+)+-[0-9]", c["SES_REGION"]), "Invalid SES region")
+        require(matches(r"(?:AKIA|ASIA)[A-Z0-9]{16}", c["SES_ACCESS_KEY_ID"]), "Invalid SES access key ID")
+        require(matches(r"[A-Za-z0-9/+=]{40}", c["SES_SECRET_ACCESS_KEY"]), "Invalid SES secret access key")
+        require(matches(r"[^@\s]+@(?:[a-z0-9-]+\.)*wefix\.pics", c["EMAIL_FROM"]), "Invalid email sender")
+    if "SES_EVENTS_TOPIC_ARN" in c:
+        require("SES_REGION" in c, "SES events need account email settings")
+        require(matches(r"arn:aws:sns:[a-z]{2}(?:-[a-z]+)+-[0-9]:[0-9]{12}:[A-Za-z0-9_-]{1,256}", c["SES_EVENTS_TOPIC_ARN"]), "Invalid SES events topic")
+    secrets = [k for k in SECRETS + ("APPLE_PRIVATE_KEY", "MICROSOFT_CLIENT_SECRET", "SES_SECRET_ACCESS_KEY") if k in c]
     require(len({c[k] for k in secrets}) == len(secrets), "Runtime credentials must be independent")
     if not support_disabled:
         require(hmac.compare_digest(c["MAI_SUPPORT_CREDENTIAL_ADMISSION"], admission(c["CHATWOOT_API_ACCESS_TOKEN"])),

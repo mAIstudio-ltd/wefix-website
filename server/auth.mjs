@@ -5,7 +5,9 @@ import { randomUUID,randomBytes } from "node:crypto";
 import {deletionPending} from "./account-deletion.mjs";
 import {magicLink} from "better-auth/plugins";
 import {engineConfigured} from "./engine.mjs";
-import {transactionalEmailAvailable,sendSigninLink} from "./transactional-email.mjs";
+import {transactionalEmailAvailable,sendSigninLink,sendWelcome,sendLinkedAlert,useSuppressionCheck} from "./transactional-email.mjs";
+import {suppressionReason} from "./email-suppression.mjs";
+import {currentLocale} from "./i18n.mjs";
 import { origin, required, isProduction, validateEnvironment } from "./config.mjs";
 import {signinProviders} from "./signin-providers.mjs";
 validateEnvironment();
@@ -13,9 +15,17 @@ const signin=signinProviders();
 // Providers shown on the sign-in page, in display order.
 export const enabledProviders=signin.enabled;
 export const pool = new pg.Pool({connectionString: required("DATABASE_URL"), max: 10,connectionTimeoutMillis:3000,statement_timeout:5000,query_timeout:6000});
+useSuppressionCheck(email=>suppressionReason(pool,email));
 export const nativeEmailEnabled=transactionalEmailAvailable()&&engineConfigured();
 export const auth = betterAuth({
-  plugins:nativeEmailEnabled?[magicLink({expiresIn:900,storeToken:"hashed",generateToken:()=>randomBytes(32).toString("base64url"),sendMagicLink:async({email,token})=>{await sendSigninLink(email,token);}})]:[],
+  plugins:nativeEmailEnabled?[magicLink({expiresIn:900,storeToken:"hashed",generateToken:()=>randomBytes(32).toString("base64url"),sendMagicLink:async({email,token})=>{await sendSigninLink(email,token,currentLocale());}})]:[],
+  // Welcome email for every new account, in the language of the request
+  // that created it. It never blocks or fails sign-up.
+  databaseHooks: {
+    user: {create: {after: async user=>{if(transactionalEmailAvailable()&&user?.email)void sendWelcome(user.email,currentLocale());}}},
+    // Security alert when a sign-in method joins an existing account.
+    account: {create: {after: async account=>{if(transactionalEmailAvailable())void linkedAlert(pool,account,currentLocale());}}},
+  },
   appName: "WeFix",
   baseURL: origin,
   basePath: "/api/auth",
@@ -40,6 +50,21 @@ export const auth = betterAuth({
   logger: {disabled: true},
   onAPIError: {errorURL: "/sign-in?next=tickets&error=1"},
 });
+// An account row created during sign-up is the person's first sign-in method,
+// not a new one. It counts as added later when the person already had another
+// sign-in method, or when their WeFix account is more than 5 minutes old
+// (email sign-in creates no account row of its own).
+export async function linkedAlert(db,account,locale,send=sendLinkedAlert){
+  try{
+    if(!account?.userId||typeof account.providerId!=="string")return false;
+    const user=(await db.query('SELECT email,"createdAt" FROM "user" WHERE id=$1',[account.userId])).rows[0];
+    if(!user?.email)return false;
+    const others=(await db.query('SELECT count(*)::int AS n FROM "account" WHERE "userId"=$1 AND id<>$2',[account.userId,account.id])).rows[0].n;
+    if(!others&&Date.now()-new Date(user.createdAt).getTime()<5*60000)return false;
+    await send(user.email,locale,account.providerId);
+    return true;
+  }catch{console.error(JSON.stringify({event:"email_send_failed",kind:"linked"}));return false;}
+}
 export async function identity(req) {
   const session = await auth.api.getSession({headers: fromNodeHeaders(req.headers), query: {disableCookieCache:true}});
   const user = session?.user;

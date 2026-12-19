@@ -377,4 +377,12 @@ test("customer identity survives lost response and is reused for subsequent purc
   row={...row,id:next,session_id:null,stripe_customer_id:null};
   assert.equal((await svc.start(user,"small",next)).sessionId,"cs_test_session2");
   assert.equal(creates,2);assert.equal(reads,1);
+  // Receipt language follows the purchase page; a failed update never blocks checkout.
+  const locales=[];
+  stripe.setPreferredLocale=async(customer,locale)=>{locales.push([customer,locale]);if(locales.length===2)throw Error("down");};
+  for(const [n,purchase] of [["3","5f0e6a3e-93a4-4b0e-9d8e-2a1a4c1f7b01"],["4","5f0e6a3e-93a4-4b0e-9d8e-2a1a4c1f7b02"]]){
+    row={...row,id:purchase,session_id:null};
+    assert.equal((await svc.start(user,"small",purchase,"es")).sessionId,"cs_test_session"+n);
+  }
+  assert.deepEqual(locales,[["cus_example","es"],["cus_example","es"]]);
 });

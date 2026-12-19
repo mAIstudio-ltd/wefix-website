@@ -118,7 +118,7 @@ $("#email-signin-form").addEventListener("submit",async e=>{
   e.preventDefault();
   const button=$("#email-signin-send");if(button.disabled)return;button.disabled=true;
   try{
-    const r=await fetch("/api/email-signin/start",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("#email-signin-address").value.trim()})});
+    const r=await fetch("/api/email-signin/start",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json","X-WeFix-Locale":typeof wefixI18n!=="undefined"?wefixI18n.locale:"en"},body:JSON.stringify({email:$("#email-signin-address").value.trim()})});
     if(!r.ok)throw Error();
     say($("#email-signin-msg"),L("emailSent","Check your email for a sign-in link."));
   }catch{say($("#email-signin-msg"),L("emailFailed","Unable to send a link. Please try again later."),true);}
