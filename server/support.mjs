@@ -52,6 +52,24 @@ export class SupportClient {
     if(!contactMatches(found[0],user,this.environment)) throw new Unavailable();
     return found[0];
   }
+  // Account deletion: remove this site's help desk contact for the user (the
+  // identifier is unique to our user id), which also removes their
+  // conversations. Confirms by searching again rather than trusting the reply.
+  async contactsFor(userId) {
+    const id=identifier({id:userId},this.environment);
+    const raw=await this.request("/contacts/search?q="+encodeURIComponent(id)+"&page=1");
+    const found=items(raw,15).filter(c=>c?.identifier===id);
+    if(!found.length && raw?.meta?.has_more) throw new Unavailable();
+    if(found.some(c=>!validId(c.id))) throw new Unavailable();
+    return found;
+  }
+  async eraseContact(userId) {
+    const found=await this.contactsFor(userId);
+    if(!found.length) return "no_data_verified";
+    for(const c of found){try{await this.request("/contacts/"+c.id,"DELETE");}catch{/* verified below */}}
+    if((await this.contactsFor(userId)).length) throw new Unavailable();
+    return "erased";
+  }
   source(contact) {
     if(!Array.isArray(contact.contact_inboxes)) throw new Unavailable();
     const found=contact.contact_inboxes.filter(b=>b?.inbox?.id===INBOX);

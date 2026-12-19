@@ -47,7 +47,7 @@ export function deleteAccountPanel(fields){
     '<form method="post" action="/account/delete" class="stack">'+fields+'<label class="check"><input type="checkbox" name="confirm" value="yes" required> I understand that deleting my account can\'t be undone.</label><button class="btn danger-fill" type="submit">Delete my account</button></form></div>';
 }
 export function accountDeletedPage(){
-  return '<h1>Your account is being deleted</h1><p>You have been signed out and can no longer sign in to this account. We are deleting your photos, results and account details. This normally finishes within a few days and always within 30 days.</p><p>If you change your mind or have a question, <a href="/help">visit the Help Centre</a>.</p>';
+  return '<h1>Your account is being deleted</h1><p>You have been signed out and can no longer sign in to this account. We are deleting your photos, results, support messages and account details. This normally takes a few minutes, and always finishes within 30 days. Once it is done you can sign up again with the same email if you want to.</p><p>If you change your mind or have a question, <a href="/help">visit the Help Centre</a>.</p>';
 }
 export function photoToolPreview(html,user={},mode="test",deleteFields=""){
   return html.replace(/<header class="top">[\s\S]*?<\/header>/,accountHeader("fix",true))

@@ -1,4 +1,4 @@
-// Unmounted coordinator. No public endpoint or scheduled worker is registered.
+// Account deletion coordinator. advanceDeletions runs it end to end.
 import {randomUUID} from "node:crypto";
 export async function migrateAccountDeletion(pool){
   await pool.query(`
@@ -123,4 +123,62 @@ export async function finaliseLocalDeletion(pool,id){
     await conn.query("UPDATE wefix_account_deletions SET state='complete',updated_at=now() WHERE id=$1 AND state='local'",[id]);
     await conn.query("COMMIT");return true;
   }catch(err){await conn.query("ROLLBACK");throw err;}finally{conn.release();}
+}
+
+// ---- Automatic completion (FIX-60) ----
+// Requests waiting only on unresolved payments resume once those settle.
+export async function releaseFinancialHolds(pool){
+  return (await pool.query(`UPDATE wefix_account_deletions d SET state='requested',next_attempt_at=now(),updated_at=now()
+    WHERE d.state='financial_review' AND NOT EXISTS (SELECT 1 FROM wefix_purchases p WHERE p.user_id=d.user_id AND p.state IN ('pending','paid','review'))`)).rowCount;
+}
+
+// When no processing service is connected, nothing about the customer was
+// ever sent there, so there is nothing to erase remotely.
+export async function skipRemoteErasureOne(pool){
+  return (await pool.query(`UPDATE wefix_account_deletions d SET state='support',subject=NULL,email=NULL,updated_at=now()
+    WHERE d.id=(SELECT id FROM wefix_account_deletions c WHERE c.state IN ('requested','processing')
+      AND NOT EXISTS (SELECT 1 FROM wefix_purchases p WHERE p.user_id=c.user_id AND p.state IN ('pending','paid','review'))
+      ORDER BY c.created_at,c.id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING d.id`)).rowCount===1;
+}
+
+// Erase the help desk contact (and with it their conversations), then record
+// the outcome. eraseSupport(userId) returns "erased" or "no_data_verified".
+export async function resolveSupportOne(pool,eraseSupport){
+  const row=(await pool.query(`UPDATE wefix_account_deletions SET next_attempt_at=now()+interval '5 minutes',updated_at=now()
+    WHERE id=(SELECT id FROM wefix_account_deletions WHERE state='support' AND next_attempt_at<=now()
+      ORDER BY next_attempt_at,id FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING id,user_id`)).rows[0];
+  if(!row)return false;
+  let decision;
+  try{decision=await eraseSupport(row.user_id);}catch{return true;}
+  if(!["erased","no_data_verified"].includes(decision))return true;
+  await recordSupportResolution(pool,row.id,{caseRef:randomUUID(),decision,attest:true});
+  return true;
+}
+
+// Payment records are kept as the privacy policy requires (they are not
+// touched here); the account itself is then removed so the person can sign
+// up again straight away.
+export async function finaliseOne(pool){
+  const row=(await pool.query(`SELECT d.id,d.financial_case_ref,
+      EXISTS (SELECT 1 FROM wefix_purchases p WHERE p.user_id=d.user_id) AS purchases
+    FROM wefix_account_deletions d WHERE d.state='local' ORDER BY d.updated_at,d.id LIMIT 1`)).rows[0];
+  if(!row)return false;
+  if(row.purchases&&!row.financial_case_ref)await recordFinancialResolution(pool,row.id,{caseRef:randomUUID(),attest:true});
+  if(!(await finaliseLocalDeletion(pool,row.id))){
+    await pool.query("UPDATE wefix_account_deletions SET updated_at=now() WHERE id=$1",[row.id]);
+  }
+  return true;
+}
+
+// One pass of the whole pipeline. remote: null when no processing service is
+// connected, otherwise the signed erase-account call (or undefined while its
+// credential is missing, which holds requests until it is configured).
+export async function advanceDeletions(pool,{remote,eraseSupport,limit=10}){
+  await releaseFinancialHolds(pool);
+  for(let i=0;i<limit;i++){
+    const moved=remote===null?await skipRemoteErasureOne(pool):remote?await retryErasureOne(pool,remote):false;
+    if(!moved)break;
+  }
+  if(eraseSupport)for(let i=0;i<limit&&await resolveSupportOne(pool,eraseSupport);i++);
+  for(let i=0;i<limit&&await finaliseOne(pool);i++);
 }

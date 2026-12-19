@@ -15,7 +15,8 @@ import {SupportClient,topics,admitted} from "./support.mjs";
 import {validSupportReference,ticketPath,ticketSignInPath,ticketMessage} from "./support-reference.mjs";
 import {Unavailable,NotFound,validId,slugOK} from "./provider.mjs";
 import {esc,page,signIn,contactNote,publicHelpPage,photoToolPreview,accountDeletedPage,supportForm as renderSupportForm,newTicketForm} from "./ui.mjs";
-import {requestDeletion,retryErasureOne} from "./account-deletion.mjs";
+import {requestDeletion,advanceDeletions} from "./account-deletion.mjs";
+import {engineConfigured} from "./engine.mjs";
 import {erasureConfigured,eraseRemote} from "./account-erasure.mjs";
 import {Telemetry,authorized,logsConfigured} from "./telemetry.mjs";
 import {isIndexableOrigin,isDraftLegalHtml,robotsTxt,sitemapXml,headMeta,breadcrumbs,articleLd} from "./seo.mjs";
@@ -275,14 +276,21 @@ app.post("/account/delete",user,verifyForm,async(req,res)=>{
   res.redirect(303,"/account/deleted");
 });
 app.get("/account/deleted",(_req,res)=>{noStore(res);res.send(page("Account deleted",accountDeletedPage(),{privatePage:true}));});
-if(erasureConfigured()){
-  let erasing=false;
-  setInterval(async()=>{
-    if(erasing)return;erasing=true;
-    try{for(let i=0;i<10&&await retryErasureOne(pool,r=>eraseRemote(r));i++);}
-    catch{console.error(JSON.stringify({event:"account_erasure_worker_error"}));}
-    finally{erasing=false;}
-  },60000).unref();
+// Runs the whole deletion pipeline every minute so a deleted customer can
+// sign up again as soon as their data is gone. Without a connected
+// processing service there is no remote data; with one, requests wait for
+// its erasure credential.
+{
+  let deleting=false;
+  const remote=!engineConfigured()?null:erasureConfigured()?r=>eraseRemote(r):undefined;
+  const eraseSupport=admitted()?userId=>new SupportClient().eraseContact(userId):undefined;
+  const tick=async()=>{
+    if(deleting)return;deleting=true;
+    try{await advanceDeletions(pool,{remote,eraseSupport});}
+    catch{console.error(JSON.stringify({event:"account_deletion_worker_error"}));}
+    finally{deleting=false;}
+  };
+  setInterval(tick,60000).unref();
 }
 registerWaitlist(app,{pool,origin,noStore,onError:()=>console.error(JSON.stringify({event:"waitlist_store_error"}))});
 app.use(["/api/wefix","/api/wefix-media","/api/waitlist"],(_req,res)=>{
