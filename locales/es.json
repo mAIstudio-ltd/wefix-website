@@ -772,5 +772,37 @@
     "jobsEmpty": "Los trabajos recientes aparecerán aquí cuando el procesamiento de fotos esté conectado.",
     "libraryNotConnected": "Tu biblioteca de fotos todavía no está conectada.",
     "uploadsNote": "Los originales que subas aparecerán aquí cuando el procesamiento de fotos esté conectado."
+  },
+  "email": {
+    "footer": "WeFix · wefix.pics",
+    "ignore": "Si no lo has solicitado, puedes ignorar este correo.",
+    "signin": {
+      "subject": "Tu enlace para iniciar sesión en WeFix",
+      "heading": "Inicia sesión en WeFix",
+      "body": "Usa el botón de abajo para iniciar sesión. El enlace solo funciona una vez y caduca en 15 minutos.",
+      "button": "Iniciar sesión en WeFix",
+      "fallback": "Si el botón no funciona, copia este enlace en tu navegador:"
+    },
+    "welcome": {
+      "subject": "Te damos la bienvenida a WeFix",
+      "heading": "Te damos la bienvenida a WeFix",
+      "body": "Tu cuenta ya está lista. Sube una foto pequeña o dañada y WeFix la ampliará o reparará arañazos, decoloración y desenfoque.",
+      "button": "Abrir WeFix",
+      "help": "¿Tienes preguntas? Visita el Centro de ayuda en {help}."
+    },
+    "deletion": {
+      "subject": "Estamos eliminando tu cuenta de WeFix",
+      "heading": "Tu cuenta se está eliminando",
+      "body": "Hemos recibido tu solicitud para eliminar tu cuenta de WeFix. Se ha cerrado tu sesión y estamos eliminando tus fotos, resultados, mensajes de soporte y datos de la cuenta. Normalmente tarda unos minutos y siempre termina en un plazo de 30 días.",
+      "after": "Cuando termine, podrás volver a registrarte con el mismo correo si lo deseas.",
+      "notYou": "Si no lo has solicitado, ponte en contacto con nosotros de inmediato en {help}."
+    },
+    "linked": {
+      "subject": "Nuevo método de inicio de sesión en tu cuenta de WeFix",
+      "heading": "Nuevo método de inicio de sesión",
+      "body": "Se acaba de añadir {provider} como forma de iniciar sesión en tu cuenta de WeFix ({email}).",
+      "ok": "Si has sido tú, no tienes que hacer nada más.",
+      "notYou": "Si no has sido tú, ponte en contacto con nosotros de inmediato en {help} para que podamos proteger tu cuenta."
+    }
   }
 }

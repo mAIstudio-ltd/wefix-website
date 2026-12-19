@@ -211,13 +211,23 @@ class ReleaseContract(unittest.TestCase):
         self.assertIn("name: Deploy Production\n",deploy)
         self.assertIn("on:\n  workflow_dispatch:",deploy)
         self.assertNotIn("\n  push:",deploy)
-        self.assertIn("required-gate-name: CI",deploy)
+        self.assertIn("WEFIX_REQUIRED_GATE_NAME: CI",deploy)
+        self.assertIn("python3 -I deploy/website/reviewed_release.py",deploy)
+        # Production steps live in this repository; no external action repositories.
+        self.assertNotIn("rogueterrapin-ci-workflows",deploy)
+        self.assertNotIn("maistudio-ci-workflows",deploy)
+        for line in deploy.splitlines():
+            if "uses:" in line:
+                self.assertRegex(line.split("uses:",1)[1].strip(), r"^(actions|docker)/[a-z-]+@[0-9a-f]{40}$")
+        self.assertIn('test "$DEPLOY_HOST" = 145.225.71.20',deploy)
+        self.assertNotIn("145.225.86.36",deploy)
+        self.assertIn("ssh-keygen -F",deploy)
         self.assertIn("StrictHostKeyChecking=yes",deploy)
         self.assertNotIn("ssh-keyscan",deploy)
         self.assertNotIn("environment:\n",deploy.split("\n  deploy:",1)[0])
         self.assertIn("environment:\n      name: production",deploy)
         self.assertIn("persist-credentials: false",deploy)
-        self.assertEqual(deploy.count(release.REPOSITORY), 4)
+        self.assertEqual(deploy.count(release.REPOSITORY), 3)
         self.assertIn("org.opencontainers.image.source="+release.SOURCE, deploy)
         self.assertNotIn(release.LEGACY_REPOSITORY, deploy)
 
@@ -351,3 +361,43 @@ class SigninProviders(unittest.TestCase):
                 self.assertIn(key + ": ${{ vars." + key + " }}", text)
             for key in ("APPLE_PRIVATE_KEY", "MICROSOFT_CLIENT_SECRET"):
                 self.assertIn(key + ": ${{ secrets." + key + " }}", text)
+
+
+SES = {"SES_REGION": "eu-west-1", "SES_ACCESS_KEY_ID": "AKIAIOSFODNN7EXAMPLE",
+       "SES_SECRET_ACCESS_KEY": "wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY", "EMAIL_FROM": "no-reply@wefix.pics"}
+
+
+class AccountEmail(unittest.TestCase):
+    def test_email_is_optional_and_all_or_nothing(self):
+        release.validate_config({**fixture(), **SES})
+        out = release.render_config({**fixture(), **SES})
+        self.assertIn("SES_SECRET_ACCESS_KEY=" + SES["SES_SECRET_ACCESS_KEY"] + "\n", out["website.env"])
+        self.assertNotIn("SES_SECRET_ACCESS_KEY", out["observability.env"] + out["logs.env"])
+        for key in SES:
+            with self.assertRaises(release.Hold):
+                release.validate_config({**fixture(), **{k: v for k, v in SES.items() if k != key}})
+
+    def test_email_values_are_checked(self):
+        for bad in ({"SES_REGION": "ireland"}, {"SES_ACCESS_KEY_ID": "nope"}, {"SES_SECRET_ACCESS_KEY": "short"},
+                    {"EMAIL_FROM": "no-reply@hokime.app"}, {"EMAIL_FROM": "no-reply@wefix.pics.evil.com"}):
+            with self.assertRaises(release.Hold):
+                release.validate_config({**fixture(), **SES, **bad})
+
+    def test_unset_email_is_not_sent_to_an_older_receiver(self):
+        config = release.runtime_config({**fixture(), **{k: "" for k in SES}})
+        self.assertFalse(set(SES) & set(config))
+
+    def test_workflows_pass_email_settings(self):
+        for name in ("deploy-uat.yml", "deploy-production.yml"):
+            text = (ROOT/".github/workflows"/name).read_text()
+            for key in ("SES_REGION", "SES_ACCESS_KEY_ID", "EMAIL_FROM"):
+                self.assertIn(key + ": ${{ vars." + key + " }}", text)
+            self.assertIn("SES_SECRET_ACCESS_KEY: ${{ secrets.SES_SECRET_ACCESS_KEY }}", text)
+
+    def test_events_topic_is_optional_and_checked(self):
+        arn = "arn:aws:sns:eu-west-1:123456789012:wefix-ses-events"
+        release.validate_config({**fixture(), **SES, "SES_EVENTS_TOPIC_ARN": arn})
+        for bad in ({**SES, "SES_EVENTS_TOPIC_ARN": "not-an-arn"}, {"SES_EVENTS_TOPIC_ARN": arn}):
+            with self.assertRaises(release.Hold):
+                release.validate_config({**fixture(), **bad})
+        self.assertNotIn("SES_EVENTS_TOPIC_ARN", release.runtime_config({**fixture(), "SES_EVENTS_TOPIC_ARN": ""}))

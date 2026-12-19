@@ -1,5 +1,5 @@
 import {validSupportReference,ticketPath} from "./support-reference.mjs";
-import {t} from "./i18n.mjs";
+import {t,currentLocale} from "./i18n.mjs";
 import {topicLabel} from "./guidance.mjs";
 export const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 // Match the existing marketing website chrome; regression tests compare links
@@ -59,7 +59,7 @@ export function publicHelpPage(title,body,signedIn=false,head=""){
 // blocks sign-in; erasure downstream follows the privacy policy's timetable.
 export function deleteAccountPanel(fields){
   return '<div class="panel wefix-delete-account"><h2>'+t("account.deleteTitle")+'</h2><p>'+t("account.deleteBody")+'</p>'+
-    '<form method="post" action="/account/delete" class="stack">'+fields+'<label class="check"><input type="checkbox" name="confirm" value="yes" required> '+t("account.deleteConfirm")+'</label><button class="btn danger-fill" type="submit">'+t("tool.account.button_2")+'</button></form></div>';
+    '<form method="post" action="/account/delete" class="stack">'+fields+'<input type="hidden" name="locale" value="'+currentLocale()+'">'+'<label class="check"><input type="checkbox" name="confirm" value="yes" required> '+t("account.deleteConfirm")+'</label><button class="btn danger-fill" type="submit">'+t("tool.account.button_2")+'</button></form></div>';
 }
 export function accountDeletedPage(){
   return '<h1>'+t("deletion.deletedHeading")+'</h1><p>'+t("deletion.deletedBody")+'</p><p>'+t("deletion.deletedHelp")+'</p>';

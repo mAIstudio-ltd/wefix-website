@@ -75,6 +75,10 @@ export function stripeClient(config,fetchImpl=fetch){
     createCustomer:row=>request("/customers",{method:"POST",key:"wefix-customer-"+row.reference,params:{
       email:row.email,"metadata[wefix_customer_ref]":row.reference}}),
     customer:id=>request("/customers/"+encodeURIComponent(id)),
+    setPreferredLocale:(id,locale)=>{
+      if(!matches(/^cus_[A-Za-z0-9]+$/,id,255)||!/^[a-z]{2}$/.test(locale))throw fail();
+      return request("/customers/"+encodeURIComponent(id),{method:"POST",params:{"preferred_locales[0]":locale}});
+    },
     cardMethods:customer=>request("/payment_methods",{params:{customer,type:"card",limit:100}}),
     createCardSetup:(customer,key)=>request("/setup_intents",{method:"POST",key,params:{customer,usage:"on_session","payment_method_types[0]":"card","metadata[wefix_card_setup]":"v1"}}),
     cardSetup:id=>request("/setup_intents/"+encodeURIComponent(id)),

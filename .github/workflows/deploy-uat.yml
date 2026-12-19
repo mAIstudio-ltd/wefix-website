@@ -167,6 +167,12 @@ jobs:
           APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
           MICROSOFT_CLIENT_ID: ${{ vars.MICROSOFT_CLIENT_ID }}
           MICROSOFT_CLIENT_SECRET: ${{ secrets.MICROSOFT_CLIENT_SECRET }}
+          # Optional account email through Amazon SES: leave all four unset to turn it off.
+          SES_REGION: ${{ vars.SES_REGION }}
+          SES_ACCESS_KEY_ID: ${{ vars.SES_ACCESS_KEY_ID }}
+          SES_SECRET_ACCESS_KEY: ${{ secrets.SES_SECRET_ACCESS_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          SES_EVENTS_TOPIC_ARN: ${{ vars.SES_EVENTS_TOPIC_ARN }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           CHATWOOT_BASE_URL: https://support.rogueterrapin.io

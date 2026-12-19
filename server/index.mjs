@@ -17,6 +17,8 @@ import {validSupportReference,ticketPath,ticketSignInPath,ticketMessage} from ".
 import {Unavailable,NotFound,validId,slugOK} from "./provider.mjs";
 import {esc,page,signIn,contactNote,publicHelpPage,photoToolPreview,accountDeletedPage,supportForm as renderSupportForm,newTicketForm} from "./ui.mjs";
 import {requestDeletion,advanceDeletions} from "./account-deletion.mjs";
+import {sendDeletionNotice} from "./transactional-email.mjs";
+import {registerSesEvents,validTopicArn} from "./email-suppression.mjs";
 import {engineConfigured} from "./engine.mjs";
 import {erasureConfigured,eraseRemote} from "./account-erasure.mjs";
 import {Telemetry,authorized,logsConfigured} from "./telemetry.mjs";
@@ -25,7 +27,7 @@ import {websiteBilling,registerBillingPreview} from "./billing-preview.mjs";
 import {billingWorker} from "./billing-worker.mjs";
 import {stripeClient} from "./stripe.mjs";
 import {registerWaitlist} from "./waitlist.mjs";
-import {DEFAULT_LOCALE,LOCALES,splitLocale,isLocalizedPath,localizedPath,localizeHtml,translatedPaths,withLocale,t} from "./i18n.mjs";
+import {DEFAULT_LOCALE,LOCALES,splitLocale,isLocalizedPath,localizedPath,localizeHtml,translatedPaths,withLocale,requestLocale,t} from "./i18n.mjs";
 const billing=websiteBilling(pool,origin);
 // Do not accept checkout traffic until the configured account and Prices are verified.
 const provider=stripeClient(billing.config);
@@ -122,8 +124,14 @@ app.all("/api/auth/*splat",(req,res,next)=>{
   noStore(res);
   if(authRoutes.get(req.path)!==req.method)return res.sendStatus(404);
   if(req.method==="POST"&&req.get("origin")!==origin)return res.sendStatus(403);
-  return authHandler(req,res);
+  return withLocale(requestLocale(req),()=>authHandler(req,res));
 });
+// SES bounce and complaint events, delivered by SNS (docs/transactional-email.md).
+const sesEventsTopic=process.env.SES_EVENTS_TOPIC_ARN?.trim();
+if(sesEventsTopic){
+  if(!validTopicArn(sesEventsTopic))throw new Error("Invalid SES_EVENTS_TOPIC_ARN");
+  registerSesEvents(app,{express,pool,topicArn:sesEventsTopic});
+}
 app.use(express.urlencoded({extended:false,limit:"64kb",parameterLimit:16}));
 if(nativeEmailEnabled){
   app.post("/api/email-signin/start",express.json({limit:"2kb"}),async(req,res)=>{
@@ -131,7 +139,7 @@ if(nativeEmailEnabled){
     if(req.get("origin")!==origin||!req.is("application/json"))return res.sendStatus(403);
     const email=req.body?.email;
     if(typeof email!=="string"||email.length>254||! /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return res.sendStatus(400);
-    try{await auth.api.signInMagicLink({headers:fromNodeHeaders(req.headers),body:{email:email.trim().toLowerCase(),callbackURL:"/app"}});}catch{return res.status(503).json({error:"Unable to send sign-in link. Try again later."});}
+    try{await withLocale(requestLocale(req),()=>auth.api.signInMagicLink({headers:fromNodeHeaders(req.headers),body:{email:email.trim().toLowerCase(),callbackURL:"/app"}}));}catch{return res.status(503).json({error:"Unable to send sign-in link. Try again later."});}
     res.json({ok:true});
   });
   app.get("/sign-in/confirm",async(_req,res)=>{
@@ -323,6 +331,7 @@ app.post("/account/delete",user,verifyForm,async(req,res)=>{
     const receipt=await requestDeletion(pool,req.user);
     console.log(JSON.stringify({event:"account_deletion_requested",state:receipt.state}));
     productMetrics.event("account_deletion_requested");
+    void sendDeletionNotice(req.user.email,requestLocale(req));
   }catch{
     console.error(JSON.stringify({event:"account_deletion_request_error"}));
     return res.status(503).send(page(t("deletion.unavailableTitle"),"<h1>"+t("deletion.unavailableHeading")+"</h1><p>"+t("deletion.unavailableBody")+"</p>",{privatePage:true}));

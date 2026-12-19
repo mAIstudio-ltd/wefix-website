@@ -10,6 +10,7 @@ import {accountHeader,accountSubnav,footer} from "./ui.mjs";
 import {sandboxCredits} from "./sandbox-credit-ledger.mjs";
 import {allocateCredits} from "./credit-allocation.mjs";
 import {engine,engineConfigured} from "./engine.mjs";
+import {requestLocale} from "./i18n.mjs";
 const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
 const fail=status=>Object.assign(new Error("Payment service unavailable"),{status});
 export function billingCandidate(pool,origin,env=process.env,fetchImpl=fetch){
@@ -115,7 +116,7 @@ export function registerBillingPreview(app,{user,sameOrigin,noStore,config,servi
     if(!exact(req.body,["packageId","purchaseId"])||typeof req.body.packageId!=="string"||
       !/^[a-z][a-z0-9_-]{0,39}$/.test(req.body.packageId)||typeof req.body.purchaseId!=="string"||
       !uuid.test(req.body.purchaseId)||req.body.purchaseId==="00000000-0000-0000-0000-000000000000")throw fail(400);
-    return service.start(req.user,req.body.packageId,req.body.purchaseId);
+    return service.start(req.user,req.body.packageId,req.body.purchaseId,requestLocale(req));
   },"checkout"));
   app.post("/api/billing/return",sameOrigin,user,json,route(async req=>{
     requireJson(req);

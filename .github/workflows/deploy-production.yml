@@ -33,11 +33,14 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - id: release
-        uses: shtu84/rogueterrapin-ci-workflows/actions/resolve-reviewed-release@a5d22e1c45bc7850460ea91e4eb9d495a1e6e565
-        with:
-          github-token: ${{ github.token }}
-          release-tag: ${{ github.ref_name }}
-          required-gate-name: CI
+        name: Resolve reviewed release (tag, main, merged PR, CI gate)
+        env:
+          WEFIX_GITHUB_TOKEN: ${{ github.token }}
+          WEFIX_RELEASE_TAG: ${{ github.ref_name }}
+          WEFIX_DEFAULT_BRANCH: main
+          WEFIX_CI_WORKFLOW_FILE: ci.yml
+          WEFIX_REQUIRED_GATE_NAME: CI
+        run: python3 -I deploy/website/reviewed_release.py
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ steps.release.outputs.release_sha }}
@@ -81,12 +84,26 @@ jobs:
           provenance: true
           sbom: true
       - id: image
-        uses: shtu84/rogueterrapin-ci-workflows/actions/verify-immutable-image@573f7f411fd64262e0fe952b7ed3a00d93364b1d
-        with:
-          image-tag: ghcr.io/maistudio-ltd/wefix-website:${{ steps.release.outputs.release_sha }}
-          expected-repository: ghcr.io/maistudio-ltd/wefix-website
-          expected-revision: ${{ steps.release.outputs.release_sha }}
-          expected-version: ${{ steps.release.outputs.release_tag }}
+        name: Resolve and verify immutable website image
+        env:
+          SHA: ${{ steps.release.outputs.release_sha }}
+          TAG: ${{ steps.release.outputs.release_tag }}
+        run: |
+          set -Eeuo pipefail
+          repo=ghcr.io/maistudio-ltd/wefix-website
+          [[ "$SHA" =~ ^[a-f0-9]{40}$ ]]
+          [[ "$TAG" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]
+          ref="$repo:$SHA"
+          docker pull "$ref"
+          digests="$(docker image inspect "$ref" --format '{{range .RepoDigests}}{{println .}}{{end}}')"
+          mapfile -t matching < <(printf '%s\n' "$digests" | grep -F "$repo@" | sort -u)
+          test "${#matching[@]}" -eq 1
+          immutable="${matching[0]}"
+          [[ "$immutable" =~ ^ghcr\.io/maistudio-ltd/wefix-website@sha256:[a-f0-9]{64}$ ]]
+          test "$(docker image inspect "$immutable" --format '{{index .Config.Labels "org.opencontainers.image.source"}}')" = "https://github.com/mAIstudio-ltd/wefix-website"
+          test "$(docker image inspect "$immutable" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$SHA"
+          test "$(docker image inspect "$immutable" --format '{{index .Config.Labels "org.opencontainers.image.version"}}')" = "$TAG"
+          printf 'immutable-image=%s\n' "$immutable" >> "$GITHUB_OUTPUT"
 
   deploy:
     name: Deploy reviewed website release
@@ -104,15 +121,10 @@ jobs:
         with:
           ref: ${{ needs.prepare.outputs.sha }}
           persist-credentials: false
-      - id: ssh
-        uses: shtu84/rogueterrapin-ci-workflows/actions/configure-pinned-ssh@ded44d5a8592653a42f2118a9a71028b250f9f13
-        with:
-          host: ${{ vars.DEPLOY_HOST }}
-          user: ${{ vars.DEPLOY_USER }}
-          port: ${{ vars.DEPLOY_PORT }}
-          private-key: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
-          known-hosts: ${{ vars.DEPLOY_SSH_KNOWN_HOSTS }}
-          expected-user: wefix-deploy
+      - name: Verify production destination
+        env:
+          DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
+        run: test "$DEPLOY_HOST" = 145.225.71.20
       - name: Stream protected configuration and deploy exact digest
         shell: bash
         env:
@@ -122,8 +134,8 @@ jobs:
           DEPLOY_HOST: ${{ vars.DEPLOY_HOST }}
           DEPLOY_USER: ${{ vars.DEPLOY_USER }}
           DEPLOY_PORT: ${{ vars.DEPLOY_PORT }}
-          IDENTITY_FILE: ${{ steps.ssh.outputs.identity-file }}
-          KNOWN_HOSTS_FILE: ${{ steps.ssh.outputs.known-hosts-file }}
+          DEPLOY_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ vars.DEPLOY_SSH_KNOWN_HOSTS }}
           REGISTRY_USER: ${{ github.actor }}
           REGISTRY_TOKEN: ${{ github.token }}
           GTM_CONTAINER_ID: ${{ vars.GTM_CONTAINER_ID }}
@@ -144,6 +156,12 @@ jobs:
           APPLE_PRIVATE_KEY: ${{ secrets.APPLE_PRIVATE_KEY }}
           MICROSOFT_CLIENT_ID: ${{ vars.MICROSOFT_CLIENT_ID }}
           MICROSOFT_CLIENT_SECRET: ${{ secrets.MICROSOFT_CLIENT_SECRET }}
+          # Optional account email through Amazon SES: leave all four unset to turn it off.
+          SES_REGION: ${{ vars.SES_REGION }}
+          SES_ACCESS_KEY_ID: ${{ vars.SES_ACCESS_KEY_ID }}
+          SES_SECRET_ACCESS_KEY: ${{ secrets.SES_SECRET_ACCESS_KEY }}
+          EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          SES_EVENTS_TOPIC_ARN: ${{ vars.SES_EVENTS_TOPIC_ARN }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           CHATWOOT_BASE_URL: ${{ vars.CHATWOOT_BASE_URL }}
@@ -167,9 +185,27 @@ jobs:
         run: |
           set -Eeuo pipefail
           umask 077
-          test -n "$DEPLOY_PORT"
-          [[ "$DEPLOY_HOST" =~ ^[A-Za-z0-9][A-Za-z0-9.-]*$ ]]
+          [[ "$DEPLOY_PORT" =~ ^[0-9]{1,5}$ ]]
+          test "$DEPLOY_PORT" -ge 1
+          test "$DEPLOY_PORT" -le 65535
+          test "$DEPLOY_HOST" = 145.225.71.20
           test "$DEPLOY_USER" = wefix-deploy
+          test -n "$DEPLOY_PRIVATE_KEY"
+          test -n "$DEPLOY_KNOWN_HOSTS"
+          ssh_dir="$(mktemp -d "$RUNNER_TEMP/wefix-prod-ssh.XXXXXX")"
+          trap 'rm -rf -- "$ssh_dir"' EXIT
+          IDENTITY_FILE="$ssh_dir/key"
+          KNOWN_HOSTS_FILE="$ssh_dir/known_hosts"
+          printf '%s\n' "$DEPLOY_PRIVATE_KEY" > "$IDENTITY_FILE"
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > "$KNOWN_HOSTS_FILE"
+          unset DEPLOY_PRIVATE_KEY DEPLOY_KNOWN_HOSTS
+          chmod 600 "$IDENTITY_FILE" "$KNOWN_HOSTS_FILE"
+          ssh-keygen -y -P '' -f "$IDENTITY_FILE" >/dev/null
+          # Trust only the pre-verified production host key line; never discover it here.
+          if [[ "$DEPLOY_PORT" = 22 ]]; then lookup_host="$DEPLOY_HOST"; else lookup_host="[$DEPLOY_HOST]:$DEPLOY_PORT"; fi
+          test "$(awk 'NF {n++} END {print n+0}' "$KNOWN_HOSTS_FILE")" = 1
+          ssh-keygen -lf "$KNOWN_HOSTS_FILE" >/dev/null
+          ssh-keygen -F "$lookup_host" -f "$KNOWN_HOSTS_FILE" >/dev/null
           # Never print, upload, or put the secret payload into an argv string.
           # The host command is fixed; its root helper is enrolled separately.
           python3 -I deploy/website/release.py --emit |

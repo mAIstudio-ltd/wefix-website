@@ -30,7 +30,7 @@ async function outstandingPurchase(){
   return data.purchase;
 }
 async function api(path,body,signal){
-  const res=await fetch("/api/billing/"+path,{credentials:"same-origin",cache:"no-store",signal:signal??AbortSignal.timeout(90000),...(body?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}:{})});
+  const res=await fetch("/api/billing/"+path,{credentials:"same-origin",cache:"no-store",signal:signal??AbortSignal.timeout(90000),...(body?{method:"POST",headers:{"Content-Type":"application/json","X-WeFix-Locale":typeof wefixI18n!=="undefined"?wefixI18n.locale:"en"},body:JSON.stringify(body)}:{})});
   if(!res.ok)throw Object.assign(Error(tr("billing.requestUnavailable","Payment request unavailable. Please try again or check your account.")),{status:res.status});
   return res.json();
 }
