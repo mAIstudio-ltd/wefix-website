@@ -5,7 +5,7 @@ import {fileURLToPath} from "node:url";
 import path from "node:path";
 import {readFile} from "node:fs/promises";
 import {analyticsPage,websiteCsp,renderAnalytics} from "./analytics.mjs";
-import {auth,pool,identity,nativeEmailEnabled} from "./auth.mjs";
+import {auth,pool,identity,nativeEmailEnabled,enabledProviders} from "./auth.mjs";
 import {origin,required,releaseIdentity,validateReleaseIdentity,isProduction} from "./config.mjs";
 validateReleaseIdentity();
 import {getHelp,cachedHelp,markdown} from "./help.mjs";
@@ -103,7 +103,19 @@ app.use((req,res,next)=>{
   next();
 });
 function noStore(res){res.set({"Cache-Control":"no-store","X-Robots-Tag":"noindex, nofollow"});}
-const authRoutes=new Map([["/api/auth/sign-in/social","POST"],["/api/auth/callback/google","GET"],["/api/auth/sign-out","POST"],["/api/auth/error","GET"]]);
+const authRoutes=new Map([["/api/auth/sign-in/social","POST"],["/api/auth/sign-out","POST"],["/api/auth/error","GET"],
+  ...enabledProviders.map(p=>["/api/auth/callback/"+p,"GET"])]);
+// Apple returns the person with a cross-site form POST. Only its fixed fields
+// are carried over to the normal GET callback, where the state check runs.
+if(enabledProviders.includes("apple"))app.post("/api/auth/callback/apple",express.urlencoded({extended:false,limit:"16kb",parameterLimit:8}),(req,res)=>{
+  noStore(res);
+  const params=new URLSearchParams();
+  for(const key of ["code","state","user","error"]){
+    const value=req.body?.[key];
+    if(typeof value==="string"&&value.length<=4096)params.set(key,value);
+  }
+  res.redirect(303,"/api/auth/callback/apple?"+params);
+});
 app.all("/api/auth/*splat",(req,res,next)=>{
   noStore(res);
   if(authRoutes.get(req.path)!==req.method)return res.sendStatus(404);
@@ -279,7 +291,8 @@ app.get("/sign-in",async(req,res)=>{
   const billingNext=req.query.next==="billing",upload=req.query.next==="app";
   const newTicket=req.query.next==="new-ticket",reference=validSupportReference(req.query.reference)?req.query.reference:"";
   if(await identity(req))return res.redirect(303,upload?"/app":billingNext?"/billing/checkout":newTicket?ticketPath(reference):"/help/conversations");
-  res.send(signIn(Boolean(req.query.error),billingNext,newTicket,reference,upload));
+  const errors=[].concat(req.query.error??[]);
+  res.send(signIn(errors.length?(errors.includes("account_not_linked")?"notLinked":"failed"):false,billingNext,newTicket,reference,upload,enabledProviders));
 });
 // The native page is session-gated; the processing APIs remain unmounted.
 app.get("/app",user,async(req,res)=>{

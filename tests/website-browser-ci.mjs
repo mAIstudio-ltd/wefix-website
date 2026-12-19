@@ -177,7 +177,7 @@ try {
     await page.goto(base+"/help/conversations");
     await page.waitForURL("**/sign-in?next=tickets");
     assert(await page.getByRole("button",{name:"Continue with Google"}).isVisible());
-    assert(await page.getByText("Continue securely with your Google account to view and manage your support tickets.",{exact:true}).isVisible());
+    assert(await page.getByText("Choose how to sign in to view and manage your support tickets.",{exact:true}).isVisible());
     assert.deepEqual(await page.locator("header nav a").allTextContents(),headerLabels);
     assert.equal(await page.locator("a[href='mailto:support@wefix.pics']").count(),0);
     // Exercise the shipped anonymous support continuation, including the
@@ -227,7 +227,7 @@ try {
     }
     await page.goto(base+ticket+"?reference="+reference);
     await page.waitForURL(base+login+"&reference="+reference);
-    assert(await page.getByText("Continue securely with your Google account to send your support ticket.",{exact:true}).isVisible());
+    assert(await page.getByText("Choose how to sign in to send your support ticket.",{exact:true}).isVisible());
     const signInButton=page.getByRole("button",{name:"Continue with Google"});
     assert.equal(await signInButton.getAttribute("data-support-reference"),reference);
     let oauthBody;

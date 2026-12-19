@@ -310,3 +310,44 @@ class ReleaseContract(unittest.TestCase):
         self.assertIn("secrets.POSTGRES_PASSWORD", uat)
         self.assertIn("secrets.BETTER_AUTH_SECRET", uat)
         self.assertNotIn("ssh-keyscan", uat)
+
+
+APPLE = {"APPLE_CLIENT_ID": "pics.wefix.signin", "APPLE_TEAM_ID": "ABCDE12345", "APPLE_KEY_ID": "KEY1234567",
+         "APPLE_PRIVATE_KEY": "M" * 180 + "=="}
+MICROSOFT = {"MICROSOFT_CLIENT_ID": "0f8fad5b-d9cb-469f-a165-70867728950e", "MICROSOFT_CLIENT_SECRET": "ms~secret.fixture_value"}
+
+
+class SigninProviders(unittest.TestCase):
+    def test_providers_are_optional_and_all_or_nothing(self):
+        release.validate_config(fixture())
+        release.validate_config({**fixture(), **APPLE, **MICROSOFT})
+        out = release.render_config({**fixture(), **APPLE, **MICROSOFT})
+        self.assertIn("APPLE_PRIVATE_KEY=" + APPLE["APPLE_PRIVATE_KEY"] + "\n", out["website.env"])
+        self.assertIn("MICROSOFT_CLIENT_SECRET=" + MICROSOFT["MICROSOFT_CLIENT_SECRET"] + "\n", out["website.env"])
+        self.assertNotIn("APPLE_PRIVATE_KEY", out["observability.env"] + out["logs.env"])
+        self.assertIn("APPLE_CLIENT_ID=\n", release.render_config(fixture())["website.env"])
+        for partial in ({"APPLE_CLIENT_ID": "pics.wefix.signin"}, {"MICROSOFT_CLIENT_SECRET": "x" * 20},
+                        {k: v for k, v in APPLE.items() if k != "APPLE_KEY_ID"}):
+            with self.assertRaises(release.Hold):
+                release.validate_config({**fixture(), **partial})
+
+    def test_provider_values_are_checked(self):
+        for bad in ({**APPLE, "APPLE_TEAM_ID": "abc"}, {**APPLE, "APPLE_PRIVATE_KEY": "-----BEGIN"},
+                    {**MICROSOFT, "MICROSOFT_CLIENT_ID": "not-a-guid"}, {**MICROSOFT, "MICROSOFT_CLIENT_SECRET": "short"},
+                    {**MICROSOFT, "MICROSOFT_CLIENT_SECRET": fixture()["GOOGLE_CLIENT_SECRET"]}):
+            with self.assertRaises(release.Hold):
+                release.validate_config({**fixture(), **bad})
+
+    def test_unset_providers_are_not_sent_to_an_older_receiver(self):
+        env = {**fixture(), "GTM_CONTAINER_ID": "", **{k: "" for k in APPLE}, **MICROSOFT}
+        config = release.runtime_config(env)
+        self.assertFalse(set(APPLE) & set(config))
+        self.assertTrue(set(MICROSOFT) <= set(config))
+
+    def test_workflows_pass_provider_settings(self):
+        for name in ("deploy-uat.yml", "deploy-production.yml"):
+            text = (ROOT/".github/workflows"/name).read_text()
+            for key in ("APPLE_CLIENT_ID", "APPLE_TEAM_ID", "APPLE_KEY_ID", "MICROSOFT_CLIENT_ID"):
+                self.assertIn(key + ": ${{ vars." + key + " }}", text)
+            for key in ("APPLE_PRIVATE_KEY", "MICROSOFT_CLIENT_SECRET"):
+                self.assertIn(key + ": ${{ secrets." + key + " }}", text)

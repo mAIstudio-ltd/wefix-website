@@ -562,13 +562,16 @@
     "helpEyebrow": "WeFix Help Centre",
     "heading": "Sign in",
     "body": {
-      "upload": "Continue securely with your Google account to upload a photo.",
-      "billing": "Continue securely with your Google account to buy credits.",
-      "newTicket": "Continue securely with your Google account to send your support ticket.",
-      "tickets": "Continue securely with your Google account to view and manage your support tickets."
+      "upload": "Choose how to sign in to upload a photo.",
+      "billing": "Choose how to sign in to buy credits.",
+      "newTicket": "Choose how to sign in to send your support ticket.",
+      "tickets": "Choose how to sign in to view and manage your support tickets."
     },
     "failed": "Sign-in did not complete. Please try again.",
+    "notLinked": "This email already has a WeFix account that uses a different sign-in option. Please use the option you chose before.",
     "google": "Continue with Google",
+    "apple": "Continue with Apple",
+    "microsoft": "Continue with Microsoft",
     "agree": "By continuing, you agree to the <a href=\"/terms.html\">terms</a> and <a href=\"/privacy.html\">privacy policy</a>."
   },
   "deletion": {

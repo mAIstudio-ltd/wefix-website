@@ -7,7 +7,11 @@ import {magicLink} from "better-auth/plugins";
 import {engineConfigured} from "./engine.mjs";
 import {transactionalEmailAvailable,sendSigninLink} from "./transactional-email.mjs";
 import { origin, required, isProduction, validateEnvironment } from "./config.mjs";
+import {signinProviders} from "./signin-providers.mjs";
 validateEnvironment();
+const signin=signinProviders();
+// Providers shown on the sign-in page, in display order.
+export const enabledProviders=signin.enabled;
 export const pool = new pg.Pool({connectionString: required("DATABASE_URL"), max: 10,connectionTimeoutMillis:3000,statement_timeout:5000,query_timeout:6000});
 export const nativeEmailEnabled=transactionalEmailAvailable()&&engineConfigured();
 export const auth = betterAuth({
@@ -19,13 +23,13 @@ export const auth = betterAuth({
   secret: required("BETTER_AUTH_SECRET"),
   database: pool,
   emailAndPassword: {enabled: false},
-  socialProviders: {google: {
-    clientId: required("GOOGLE_CLIENT_ID"),
-    clientSecret: required("GOOGLE_CLIENT_SECRET"),
-    prompt: "select_account",
-    disableIdTokenSignIn: true,
-  }},
-  account: {encryptOAuthTokens: true, accountLinking: {enabled: false}},
+  socialProviders: signin.providers,
+  // One WeFix account per email. A new provider joins an existing account
+  // only when both that provider and the account have verified the same
+  // address; otherwise sign-in is refused with "account_not_linked". No
+  // provider is trusted without verification, and different emails never link.
+  account: {encryptOAuthTokens: true, accountLinking: {enabled: true, trustedProviders: [], allowDifferentEmails: false,
+    requireLocalEmailVerified: true, updateUserInfoOnLink: false}},
   session: {expiresIn: 60*60*24*7, updateAge: 60*60*24, cookieCache: {enabled: false}},
   rateLimit: {enabled: true, storage: "database", window: 60, max: 60,
     customRules: {"/sign-in/social": {window:60,max:10}}},
@@ -42,9 +46,33 @@ export async function identity(req) {
   if (!user || user.emailVerified !== true || !user.id || !user.email) return null;
   if(await deletionPending(pool,user.id))return null;
   // Never accept provider identity or account ID from the browser.
-  const result = await pool.query('SELECT "accountId" FROM "account" WHERE "userId"=$1 AND "providerId"=$2 LIMIT 2', [user.id,"google"]);
-  if(result.rows.length>1)return null;
-  const subject=result.rows.length===1?result.rows[0].accountId:nativeEmailEnabled&&/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(user.id)?"email:"+user.id:null;
+  const subject=await identitySubject(pool,user.id);
   if(typeof subject!=="string"||(!/^[A-Za-z0-9_-]{1,255}$/.test(subject)&&!/^email:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(subject)))return null;
   return {id:user.id,email:user.email,name:user.name||"WeFix customer",subject,sessionId:session.session.id};
+}
+
+// The identity sent to the processing service must never change for a person,
+// even after they add another sign-in method. It is fixed the first time the
+// account is seen: the Google account ID for accounts that started with Google
+// (unchanged from before other providers existed), otherwise "email:" plus the
+// website account ID, which the service treats as a verified WeFix mailbox.
+export async function migrateIdentitySubjects(db){
+  await db.query(`CREATE TABLE IF NOT EXISTS wefix_identity_subjects (
+    user_id text PRIMARY KEY REFERENCES "user"(id) ON DELETE CASCADE,
+    subject text NOT NULL UNIQUE,
+    created_at timestamptz NOT NULL DEFAULT now())`);
+}
+const uuid=/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
+export async function identitySubject(db,userId){
+  const fixed=(await db.query("SELECT subject FROM wefix_identity_subjects WHERE user_id=$1",[userId])).rows[0];
+  if(fixed)return fixed.subject;
+  const accounts=(await db.query('SELECT "providerId","accountId" FROM "account" WHERE "userId"=$1 ORDER BY "createdAt","id"',[userId])).rows;
+  const first=accounts[0];
+  let subject;
+  if(accounts.filter(a=>a.providerId==="google").length>1)return null;
+  if(first?.providerId==="google")subject=first.accountId;
+  else if(uuid.test(userId))subject="email:"+userId;
+  else return null;
+  await db.query("INSERT INTO wefix_identity_subjects(user_id,subject) VALUES($1,$2) ON CONFLICT DO NOTHING",[userId,subject]);
+  return (await db.query("SELECT subject FROM wefix_identity_subjects WHERE user_id=$1",[userId])).rows[0]?.subject??null;
 }

@@ -562,13 +562,16 @@
     "helpEyebrow": "Centro de ayuda de WeFix",
     "heading": "Iniciar sesión",
     "body": {
-      "upload": "Continúa de forma segura con tu cuenta de Google para subir una foto.",
-      "billing": "Continúa de forma segura con tu cuenta de Google para comprar créditos.",
-      "newTicket": "Continúa de forma segura con tu cuenta de Google para enviar tu consulta de soporte.",
-      "tickets": "Continúa de forma segura con tu cuenta de Google para ver y gestionar tus consultas de soporte."
+      "upload": "Elige cómo iniciar sesión para subir una foto.",
+      "billing": "Elige cómo iniciar sesión para comprar créditos.",
+      "newTicket": "Elige cómo iniciar sesión para enviar tu consulta de soporte.",
+      "tickets": "Elige cómo iniciar sesión para ver y gestionar tus consultas de soporte."
     },
     "failed": "No se ha completado el inicio de sesión. Inténtalo de nuevo.",
+    "notLinked": "Este correo ya tiene una cuenta de WeFix que usa otra forma de iniciar sesión. Usa la opción que elegiste la primera vez.",
     "google": "Continuar con Google",
+    "apple": "Continuar con Apple",
+    "microsoft": "Continuar con Microsoft",
     "agree": "Al continuar, aceptas las <a href=\"/terms.html\">condiciones</a> y la <a href=\"/privacy.html\">política de privacidad</a>."
   },
   "deletion": {
