@@ -53,4 +53,10 @@ class MarketingParity(unittest.TestCase):
         self.assertIn(b".catch(fallback)", pricing)
         self.assertEqual(original.count(b'const APP_URL = "/app";'), 1)
         original = original.replace(b'const APP_URL = "/app";', b'const APP_URL = "https://djgl.lol/wefix";', 1)
+        # The waitlist now posts to this site's own endpoint as a urlencoded form.
+        waitlist_new = (b'// Waitlist endpoint on this site: accepts a form POST (email, consent) and returns 2xx.\n', b'const WAITLIST_URL = "/api/waitlist";', b'body: new URLSearchParams(new FormData(form)), headers')
+        waitlist_old = (b'// Waitlist endpoint: a URL that accepts a POST with form fields (email, consent) and returns 2xx.\n', b'const WAITLIST_URL = "https://djgl.lol/wefix/api/waitlist";', b'body: new FormData(form), headers')
+        for new, old in zip(waitlist_new, waitlist_old):
+            self.assertEqual(original.count(new), 1)
+            original = original.replace(new, old, 1)
         self.assertEqual(git_blob(original.replace(pricing_config, b"", 1).replace(hook, b"", 1)), "5ac1d092109658d7d9ba8286d8379129da4bdf0e")

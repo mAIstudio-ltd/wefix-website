@@ -5,7 +5,7 @@ import {once} from "node:events";
 const require=createRequire(process.env.WEFIX_BROWSER_PACKAGE);
 const {chromium}=require("playwright");
 const base="http://127.0.0.1:8082";
-const waitlist="https://djgl.lol/wefix/api/waitlist";
+const waitlist=base+"/api/waitlist";
 const pricing=base+"/api/pricing";
 const browser=await chromium.launch({headless:true});
 try {
@@ -26,11 +26,14 @@ try {
     await page.route(waitlist,async route=>{
       const req=route.request();
       assert.equal(req.method(),"POST");
-      assert.match(req.headers()["content-type"],/multipart\/form-data/);
-      assert.match(req.postData(),/parity@example\.invalid/);
-      assert.match(req.postData(),/name="consent"/);
+      assert.match(req.headers()["content-type"],/application\/x-www-form-urlencoded/);
+      assert.match(req.postData(),/parity%40example\.invalid/);
+      assert.match(req.postData(),/consent=on/);
       submissions++;
-      await route.fulfill({status:fail?503:200,headers:{"access-control-allow-origin":base},contentType:"application/json",body:JSON.stringify({ok:!fail})});
+      if(fail)return route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({ok:false})});
+      // The real endpoint stores the signup in the CI database. CI serves the
+      // site on 127.0.0.1 while its configured origin is https://wefix.pics.
+      await route.continue({headers:{...req.headers(),origin:"https://wefix.pics"}});
     });
     const assetErrors=[];
     page.on("response",response=>{if(response.url().startsWith(base+"/")&&/\/(?:assets|css|js)\//.test(response.url())&&response.status()>=400)assetErrors.push(response.url());});
@@ -101,8 +104,11 @@ try {
     assert.match(await loginPage.text(),/data-app-signin/);
     for(const route of ["/api/wefix/dashboard","/api/wefix-media/photo/00000000-0000-0000-0000-000000000000/full","/api/waitlist"]){
       assert.equal((await page.request.get(base+route)).status(),404);
-      assert.equal((await page.request.post(base+route,{data:{}})).status(),404);
+      if(route!=="/api/waitlist")assert.equal((await page.request.post(base+route,{data:{}})).status(),404);
     }
+    // Waitlist signups must come from this site's own pages.
+    assert.equal((await page.request.post(base+"/api/waitlist",{form:{email:"x@example.invalid",consent:"on"}})).status(),403);
+    assert.equal((await page.request.post(base+"/api/waitlist",{headers:{origin:"https://wefix.pics"},form:{email:"not-an-email",consent:"on"}})).status(),400);
     await page.getByRole("link",{name:"Getting started",exact:true}).click();
     await page.getByRole("link",{name:"A fixture help article",exact:true}).click();
     assert(await page.getByText("This is a published fixture.").isVisible());

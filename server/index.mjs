@@ -20,6 +20,7 @@ import {isIndexableOrigin,isDraftLegalHtml,robotsTxt,sitemapXml,headMeta,breadcr
 import {websiteBilling,registerBillingPreview} from "./billing-preview.mjs";
 import {billingWorker} from "./billing-worker.mjs";
 import {stripeClient} from "./stripe.mjs";
+import {registerWaitlist} from "./waitlist.mjs";
 const billing=websiteBilling(pool,origin);
 // Do not accept checkout traffic until the configured account and Prices are verified.
 const provider=stripeClient(billing.config);
@@ -256,6 +257,7 @@ app.get("/app",user,async(req,res)=>{
   const html=await readFile(path.join(root,"server","photo-tool.html"),"utf8");
   res.type("html").send(photoToolPreview(html,req.user,billing.config.mode));
 });
+registerWaitlist(app,{pool,origin,noStore,onError:()=>console.error(JSON.stringify({event:"waitlist_store_error"}))});
 app.use(["/api/wefix","/api/wefix-media","/api/waitlist"],(_req,res)=>{
   noStore(res);res.status(404).json({error:"Not found"});
 });
