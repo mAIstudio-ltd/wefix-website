@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {createHmac} from "node:crypto";
-import {paymentConfig,stripeClient,verifyEvent,paidSession,API_VERSION} from "../server/stripe.mjs";
+import {paymentConfig,stripeClient,verifyEvent,paidSession,API_VERSION,EXCLUDED_PAYMENT_METHODS} from "../server/stripe.mjs";
 import {allocateCredits} from "../server/credit-allocation.mjs";
 import {purchases} from "../server/purchases.mjs";
 const id="f83dd588-19e4-443f-8ab3-023a25fe1812";
@@ -34,6 +34,13 @@ test("Stripe account, Price and Checkout Session use the pinned API and stable i
   assert.equal(calls[2].opt.body.get("mode"),"payment");
   assert.equal(calls[2].opt.body.get("ui_mode"),"elements");
   assert.equal(calls[2].opt.body.get("line_items[0][price]"),pkg.price);
+  // Dynamic payment methods (wallets, Link, local methods) come from the
+  // Dashboard; slow-settling debits, transfers and vouchers are excluded.
+  assert.equal(calls[2].opt.body.has("payment_method_types[0]"),false);
+  assert.deepEqual(calls[2].opt.body.getAll("excluded_payment_method_types[0]"),["sepa_debit"]);
+  assert.deepEqual(EXCLUDED_PAYMENT_METHODS.map((_,i)=>calls[2].opt.body.get("excluded_payment_method_types["+i+"]")),[...EXCLUDED_PAYMENT_METHODS]);
+  for(const type of ["sepa_debit","bacs_debit","us_bank_account","customer_balance"])assert.ok(EXCLUDED_PAYMENT_METHODS.includes(type));
+  for(const type of ["card","link","ideal","bancontact","bizum","klarna"])assert.equal(EXCLUDED_PAYMENT_METHODS.includes(type),false);
   assert.equal(calls[2].opt.body.get("return_url"),"https://wefix.pics/billing/return?session_id={CHECKOUT_SESSION_ID}");
   await assert.rejects(stripeClient(config,async()=>Response.json({id:"acct_other"})).account());
   await assert.rejects(stripeClient(config,async()=>Response.json({id:pkg.price,unit_amount:1})).price(pkg));
@@ -172,6 +179,32 @@ test("expiry requires matching provider evidence and cannot overwrite a paid row
   assert.match(calls[1].sql,/state='expired'.*state='pending'/);
   assert.deepEqual(calls[1].args,[id,p.session_id]);
 });
+test("delayed payment stays pending while processing and closes without credits once it fails",async()=>{
+  for(const [status,closes] of [["processing",false],["succeeded",false],["requires_payment_method",true],["canceled",true]]){
+    const calls=[];
+    const pool={query:async(sql,args)=>{
+      calls.push({sql,args});
+      if(sql.startsWith("SELECT *"))return {rows:[{...p,state:"pending"}]};
+      return {rowCount:1};
+    }};
+    const stripe={account:async()=>{},session:async()=>({...s,status:"complete",payment_status:"unpaid"}),
+      paymentIntent:async i=>({id:i,status,metadata:{wefix_purchase_id:id}}),
+      items:async()=>{throw Error("must not read paid evidence");}};
+    const svc=purchases(pool,stripe,config,null,null,"https://wefix.pics");
+    assert.equal(await svc.reconcile(p.session_id),false);
+    const writes=calls.filter(c=>c.sql.startsWith("UPDATE"));
+    assert.equal(writes.length,closes?1:0,status);
+    if(closes){assert.match(writes[0].sql,/state='expired'.*state='pending'/);assert.deepEqual(writes[0].args,[id,p.session_id]);}
+    assert.equal(calls.some(c=>/state='paid'/.test(c.sql)),false);
+  }
+  // A failed intent bound to another purchase is never used to close this one.
+  const calls=[];
+  const pool={query:async(sql,args)=>{calls.push(sql);return sql.startsWith("SELECT *")?{rows:[{...p,state:"pending"}]}:{rowCount:1};}};
+  const stripe={account:async()=>{},session:async()=>({...s,status:"complete",payment_status:"unpaid"}),
+    paymentIntent:async i=>({id:i,status:"canceled",metadata:{wefix_purchase_id:"other"}})};
+  assert.equal(await purchases(pool,stripe,config,null,null,"https://wefix.pics").reconcile(p.session_id),false);
+  assert.equal(calls.some(sql=>sql.startsWith("UPDATE")),false);
+});
 
 test("receipt ownership and provider evidence are checked before exposing a hosted link",async()=>{
   const user={id:"customer",subject:"subject"},row={...p,user_id:user.id,state:"fulfilled",payment_intent:"pi_example",stripe_customer_id:"cus_example"};
@@ -243,7 +276,7 @@ test("recovery is owner scoped and permits only matching open unpaid sessions",a
       if(sql.includes("user_id=$2")&&args[1]!==user.id)return {rows:[]};
       return {rows:[row]};
     }};
-    const svc=purchases(pool,{account:async()=>{},session:async()=>{accesses++;return provider;}},config,null,null,"https://wefix.pics");
+    const svc=purchases(pool,{account:async()=>{},session:async()=>{accesses++;return provider;},paymentIntent:async i=>({id:i,status:"processing",metadata:{wefix_purchase_id:id}})},config,null,null,"https://wefix.pics");
     await assert.rejects(svc.recover(id,{...user,id:"other"}),{status:404});
     assert.equal(accesses,0);
     const result=await svc.recover(id,user);

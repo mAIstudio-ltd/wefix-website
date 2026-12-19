@@ -246,6 +246,18 @@ export function purchases(pool,stripe,config,allocate,provision,origin,observe=(
       await pool.query("UPDATE wefix_purchases SET state='expired',session_id=$2,updated_at=now() WHERE id=$1 AND state='pending' AND (session_id IS NULL OR session_id=$2)",[p.id,sessionId]);
       return false;
     }
+    if(s.status==="complete"&&s.payment_status==="unpaid"){
+      // A delayed method (e.g. a bank redirect still settling) completes the
+      // Session before funds arrive. Keep it pending while it processes; close
+      // it only once Stripe reports the attempt failed, so no credits are
+      // granted and the customer can buy again.
+      if(!checkoutMatches(p,s,config.mode)||typeof s.payment_intent!=="string"||!/^pi_[A-Za-z0-9]+$/.test(s.payment_intent))return false;
+      const intent=await stripe.paymentIntent(s.payment_intent);
+      if(intent?.id!==s.payment_intent||intent.metadata?.wefix_purchase_id!==p.id||
+        !["requires_payment_method","canceled"].includes(intent.status))return false;
+      await pool.query("UPDATE wefix_purchases SET state='expired',session_id=$2,updated_at=now() WHERE id=$1 AND state='pending' AND (session_id IS NULL OR session_id=$2)",[p.id,sessionId]);
+      return false;
+    }
     if(s.status!=="complete"||s.payment_status!=="paid")return false;
     const items=await stripe.items(sessionId);
     if(!paidSession({...p,session_id:sessionId},s,items,config.mode))throw error(409);

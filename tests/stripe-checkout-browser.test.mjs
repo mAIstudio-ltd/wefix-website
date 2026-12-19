@@ -16,7 +16,7 @@ test("initialise named Checkout SDK with wallet policy and confirm without ident
   const style=appearance(()=>"#123456");
   assert.equal((await initialise(factory,quote,style)).total,"€5.00");
   assert.deepEqual(options,{clientSecret:quote.clientSecret,elementsOptions:{appearance:style}});
-  assert.deepEqual(fields.wallets,{applePay:"never",googlePay:"never",link:"never"});
+  assert.deepEqual(fields.wallets,{applePay:"auto",googlePay:"auto",link:"auto"});
   await confirmPayment(actions,quote);
   assert.deepEqual(confirmed,{redirect:"if_required"});
   await assert.rejects(confirmPayment(actions,{...quote,amount:1}));
