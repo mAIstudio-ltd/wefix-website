@@ -10,7 +10,7 @@
 // To add a language: add locales/<code>.json and its code to LOCALES.
 import {AsyncLocalStorage} from "node:async_hooks";
 import {readFileSync} from "node:fs";
-import {ORIGIN} from "./config.mjs";
+import {ORIGIN,origin} from "./config.mjs";
 
 export const DEFAULT_LOCALE="en";
 export const LOCALES=["en","es"];
@@ -49,6 +49,24 @@ export function splitLocale(pathname){
   const match=/^\/([a-z]{2})(\/.*)?$/.exec(pathname);
   if(match&&match[1]!==DEFAULT_LOCALE&&isLocale(match[1]))return {locale:match[1],path:match[2]||"/",bare:!match[2]};
   return {locale:DEFAULT_LOCALE,path:pathname,bare:false};
+}
+// Language of a request whose path has no language prefix, such as an API
+// call or form POST: the path prefix, then the page's language sent by our
+// scripts (X-WeFix-Locale header) or forms (locale field), then the referring
+// page (rarely sent, as pages use no-referrer), then the browser's languages.
+export function requestLocale(req){
+  const fromPath=req.res?.locals?.locale;
+  if(fromPath&&fromPath!==DEFAULT_LOCALE)return fromPath;
+  for(const sent of [req.get("x-wefix-locale"),req.body?.locale])if(typeof sent==="string"&&isLocale(sent))return sent;
+  try{
+    const from=new URL(req.get("referer")||"");
+    if(from.origin===origin){const {locale}=splitLocale(from.pathname);if(locale!==DEFAULT_LOCALE)return locale;}
+  }catch{}
+  for(const part of String(req.get("accept-language")||"").split(",")){
+    const code=part.trim().split(";")[0].slice(0,2).toLowerCase();
+    if(isLocale(code))return code;
+  }
+  return DEFAULT_LOCALE;
 }
 export function localizedPath(locale,pathname){
   if(locale===DEFAULT_LOCALE||!pathname.startsWith("/")||pathname.startsWith("//")||!isLocalizedPath(pathname))return pathname;

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {emailConfig,signRequest,sendEmail,signinMessage,welcomeMessage,deletionMessage} from "../server/transactional-email.mjs";
+import {emailConfig,signRequest,sendEmail,signinMessage,welcomeMessage,deletionMessage,linkedMessage,useSuppressionCheck,sendSigninLink} from "../server/transactional-email.mjs";
 
 const ses={SES_REGION:"eu-west-1",SES_ACCESS_KEY_ID:"AKIAIOSFODNN7EXAMPLE",SES_SECRET_ACCESS_KEY:"wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY",EMAIL_FROM:"no-reply@wefix.pics"};
 const token="A".repeat(43);
@@ -53,15 +53,27 @@ test("sign-in link keeps the visitor's language and carries the token only in th
 });
 
 test("messages escape text and have plain-text and HTML parts in both languages",()=>{
-  for(const locale of ["en","es"])for(const m of [signinMessage(locale,token),welcomeMessage(locale),deletionMessage(locale)]){
+  for(const locale of ["en","es"])for(const m of [signinMessage(locale,token),welcomeMessage(locale),deletionMessage(locale),linkedMessage(locale,"apple","a<b>@example.com")]){
     assert.ok(m.subject&&m.text&&m.html);
     assert.doesNotMatch(m.subject+m.text,/email\.\w+\./,"no missing translation keys");
     assert.doesNotMatch(m.html,/<script/i);
   }
 });
 
+test("new sign-in method alert names the provider and escapes the address",()=>{
+  const m=linkedMessage("es","microsoft","a<b>@example.com");
+  assert.match(m.text,/Microsoft/);
+  assert.match(m.html,/a&lt;b&gt;@example\.com/);
+});
+
 test("both language files have the same email keys",()=>{
   const keys=(o,p="")=>Object.entries(o).flatMap(([k,v])=>typeof v==="object"?keys(v,p+k+"."):[p+k]).sort();
   const read=f=>JSON.parse(readFileSync(new URL("../locales/"+f,import.meta.url),"utf8")).email;
   assert.deepEqual(keys(read("es.json")),keys(read("en.json")));
+});
+
+test("no sign-in link goes to an address that hard-bounced",async()=>{
+  useSuppressionCheck(async()=>"bounce");
+  await assert.rejects(sendSigninLink("gone@example.com",token,"en"),/suppressed/);
+  useSuppressionCheck(async()=>null);
 });

@@ -172,6 +172,7 @@ jobs:
           SES_ACCESS_KEY_ID: ${{ vars.SES_ACCESS_KEY_ID }}
           SES_SECRET_ACCESS_KEY: ${{ secrets.SES_SECRET_ACCESS_KEY }}
           EMAIL_FROM: ${{ vars.EMAIL_FROM }}
+          SES_EVENTS_TOPIC_ARN: ${{ vars.SES_EVENTS_TOPIC_ARN }}
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
           CHATWOOT_BASE_URL: https://support.rogueterrapin.io

@@ -1,4 +1,5 @@
-// Account email (sign-in links, welcome, deletion notice) through Amazon SES.
+// Account email (sign-in links, welcome, new sign-in method alert, deletion
+// notice) through Amazon SES.
 // See docs/transactional-email.md for the AWS setup.
 //
 // Email is on only when all of SES_REGION, SES_ACCESS_KEY_ID,
@@ -94,13 +95,31 @@ export function deletionMessage(locale){
   return renderMessage(l,{subject:k("subject"),heading:k("heading"),paragraphs:[k("body"),k("after"),k("notYou",{help:link(l,"/help")})]});
 }
 
+const PROVIDERS={google:"Google",apple:"Apple",microsoft:"Microsoft"};
+export function linkedMessage(locale,provider,email){
+  const l=lang(locale),k=(key,v)=>translate(l,"email.linked."+key,v);
+  return renderMessage(l,{subject:k("subject"),heading:k("heading"),
+    paragraphs:[k("body",{provider:PROVIDERS[provider]||provider,email}),k("ok"),k("notYou",{help:link(l,"/help")})]});
+}
+
 // The sign-in link must arrive, so a failure reaches the caller. Welcome and
 // deletion notices are courtesy messages: a failure is logged, never thrown.
-export async function sendSigninLink(email,token,locale){await sendEmail({to:email,...signinMessage(locale,token)});}
+// Addresses that bounced or complained (server/email-suppression.mjs). If the
+// lookup fails the message is still sent; SES's own suppression list remains.
+let suppressionCheck=async()=>null;
+export function useSuppressionCheck(fn){suppressionCheck=fn;}
+const suppression=async email=>{try{return await suppressionCheck(email);}catch{return null;}};
+
+export async function sendSigninLink(email,token,locale){
+  if(await suppression(email)==="bounce")throw new Error("Address suppressed after a bounce");
+  await sendEmail({to:email,...signinMessage(locale,token)});
+}
 async function courtesy(kind,email,message){
   if(!config)return;
+  if(await suppression(email)){console.log(JSON.stringify({event:"email_skipped_suppressed",kind}));return;}
   try{await sendEmail({to:email,...message});}
   catch{console.error(JSON.stringify({event:"email_send_failed",kind}));}
 }
 export const sendWelcome=(email,locale)=>courtesy("welcome",email,welcomeMessage(locale));
+export const sendLinkedAlert=(email,locale,provider)=>courtesy("linked",email,linkedMessage(locale,provider,email));
 export const sendDeletionNotice=(email,locale)=>courtesy("deletion",email,deletionMessage(locale));

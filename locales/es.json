@@ -796,6 +796,13 @@
       "body": "Hemos recibido tu solicitud para eliminar tu cuenta de WeFix. Se ha cerrado tu sesión y estamos eliminando tus fotos, resultados, mensajes de soporte y datos de la cuenta. Normalmente tarda unos minutos y siempre termina en un plazo de 30 días.",
       "after": "Cuando termine, podrás volver a registrarte con el mismo correo si lo deseas.",
       "notYou": "Si no lo has solicitado, ponte en contacto con nosotros de inmediato en {help}."
+    },
+    "linked": {
+      "subject": "Nuevo método de inicio de sesión en tu cuenta de WeFix",
+      "heading": "Nuevo método de inicio de sesión",
+      "body": "Se acaba de añadir {provider} como forma de iniciar sesión en tu cuenta de WeFix ({email}).",
+      "ok": "Si has sido tú, no tienes que hacer nada más.",
+      "notYou": "Si no has sido tú, ponte en contacto con nosotros de inmediato en {help} para que podamos proteger tu cuenta."
     }
   }
 }

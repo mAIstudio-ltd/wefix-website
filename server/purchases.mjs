@@ -191,7 +191,7 @@ export function purchases(pool,stripe,config,allocate,provision,origin,observe=(
     });
     return {mode:config.mode,available:true,items,nextCursor:result.rows.length>pageSize?items.at(-1).id:null};
   }
-  async function start(user,packageId,id){
+  async function start(user,packageId,id,locale){
     if(typeof id!=="string"||!uuid.test(id))throw error(400);
     const pkg=config.packages.find(p=>p.id===packageId);if(!pkg)throw error(400);
     const conn=await pool.connect();
@@ -221,6 +221,10 @@ export function purchases(pool,stripe,config,allocate,provision,origin,observe=(
         if(p.state!=="pending"||!p.session_id)throw error(409);
       }
     }
+    // Stripe emails the receipt in the customer's preferred language, so
+    // match it to the page the purchase started from. Best effort only.
+    if(!p.session_id&&p.stripe_customer_id&&locale&&stripe.setPreferredLocale)
+      await Promise.resolve().then(()=>stripe.setPreferredLocale(p.stripe_customer_id,locale)).catch(()=>{});
     const s=p.session_id?await stripe.session(p.session_id):await stripe.create(p,origin);
     if(!checkoutMatches(p,s,config.mode)||s.payment_status!=="unpaid"||
       s.status!=="open"||typeof s.client_secret!=="string")throw error(409);

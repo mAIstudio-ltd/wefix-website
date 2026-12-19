@@ -383,3 +383,11 @@ class AccountEmail(unittest.TestCase):
             for key in ("SES_REGION", "SES_ACCESS_KEY_ID", "EMAIL_FROM"):
                 self.assertIn(key + ": ${{ vars." + key + " }}", text)
             self.assertIn("SES_SECRET_ACCESS_KEY: ${{ secrets.SES_SECRET_ACCESS_KEY }}", text)
+
+    def test_events_topic_is_optional_and_checked(self):
+        arn = "arn:aws:sns:eu-west-1:123456789012:wefix-ses-events"
+        release.validate_config({**fixture(), **SES, "SES_EVENTS_TOPIC_ARN": arn})
+        for bad in ({**SES, "SES_EVENTS_TOPIC_ARN": "not-an-arn"}, {"SES_EVENTS_TOPIC_ARN": arn}):
+            with self.assertRaises(release.Hold):
+                release.validate_config({**fixture(), **bad})
+        self.assertNotIn("SES_EVENTS_TOPIC_ARN", release.runtime_config({**fixture(), "SES_EVENTS_TOPIC_ARN": ""}))

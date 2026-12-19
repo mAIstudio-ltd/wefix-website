@@ -25,7 +25,7 @@ Approved test fixtures (not approved commercial pricing):
 | medium | 50 | EUR 5.00 | price_1UmxknPYrEcG2Oxt8WlJ0ouj |
 | large | 100 | EUR 10.00 | price_1UmxkoPYrEcG2OxtufSjrlhO |
 
-Catalogue entries have exactly the keys id, price, credits, amount and currency, with EUR amounts in minor units (100, 500, 1000), currency eur. The deployed key must permit account and Price reads; Customer create/read/search; Checkout Session create/read/list/expire and line-item reads; PaymentIntent and charge reads; refund read/list and dispute list reads. Do not grant refund/dispute mutation merely to satisfy the application. The operator's Stripe Dashboard test access is separate. A catalogue probe alone does not establish all permissions.
+Catalogue entries have exactly the keys id, price, credits, amount and currency, with EUR amounts in minor units (100, 500, 1000), currency eur. The deployed key must permit account and Price reads; Customer create/read/search/update (update sets the receipt language); Checkout Session create/read/list/expire and line-item reads; PaymentIntent and charge reads; refund read/list and dispute list reads. Do not grant refund/dispute mutation merely to satisfy the application. The operator's Stripe Dashboard test access is separate. A catalogue probe alone does not establish all permissions.
 
 Verify the existing test-only endpoint in the [WeFix Stripe Dashboard](https://dashboard.stripe.com/acct_1UmxSAPYrEcG2Oxt/test/webhooks/we_1Umy34PYrEcG2OxtO4YKbhQR):
 

@@ -17,6 +17,7 @@ import {Unavailable,NotFound,validId,slugOK} from "./provider.mjs";
 import {esc,page,signIn,contactNote,publicHelpPage,photoToolPreview,accountDeletedPage,supportForm as renderSupportForm,newTicketForm} from "./ui.mjs";
 import {requestDeletion,advanceDeletions} from "./account-deletion.mjs";
 import {sendDeletionNotice} from "./transactional-email.mjs";
+import {registerSesEvents,validTopicArn} from "./email-suppression.mjs";
 import {engineConfigured} from "./engine.mjs";
 import {erasureConfigured,eraseRemote} from "./account-erasure.mjs";
 import {Telemetry,authorized,logsConfigured} from "./telemetry.mjs";
@@ -25,7 +26,7 @@ import {websiteBilling,registerBillingPreview} from "./billing-preview.mjs";
 import {billingWorker} from "./billing-worker.mjs";
 import {stripeClient} from "./stripe.mjs";
 import {registerWaitlist} from "./waitlist.mjs";
-import {DEFAULT_LOCALE,LOCALES,splitLocale,isLocalizedPath,localizedPath,localizeHtml,translatedPaths,withLocale,t} from "./i18n.mjs";
+import {DEFAULT_LOCALE,LOCALES,splitLocale,isLocalizedPath,localizedPath,localizeHtml,translatedPaths,withLocale,requestLocale,t} from "./i18n.mjs";
 const billing=websiteBilling(pool,origin);
 // Do not accept checkout traffic until the configured account and Prices are verified.
 const provider=stripeClient(billing.config);
@@ -72,21 +73,6 @@ app.use((req,res,next)=>{
   };
   withLocale(locale,next);
 });
-// Language for an email sent from an API or form POST, whose path has no
-// language prefix: the page it came from, then the browser's languages.
-function requestLocale(req){
-  const fromPath=req.res?.locals?.locale;
-  if(fromPath&&fromPath!==DEFAULT_LOCALE)return fromPath;
-  try{
-    const from=new URL(req.get("referer")||"");
-    if(from.origin===origin){const {locale}=splitLocale(from.pathname);if(locale!==DEFAULT_LOCALE)return locale;}
-  }catch{}
-  for(const part of String(req.get("accept-language")||"").split(",")){
-    const code=part.trim().split(";")[0].slice(0,2).toLowerCase();
-    if(LOCALES.includes(code))return code;
-  }
-  return DEFAULT_LOCALE;
-}
 const routeGroup=p=>p.startsWith("/api/auth/")?"auth":p.startsWith("/help/conversations")?"support":p.startsWith("/help")?"help":(p.startsWith("/api/wefix/")||p.startsWith("/api/wefix-media/"))?"processing":p.startsWith("/api/waitlist")?"waitlist":p.startsWith("/app")?"app":"website";
 app.use((req,res,next)=>{
   const started=performance.now(),group=routeGroup(req.path);
@@ -138,6 +124,12 @@ app.all("/api/auth/*splat",(req,res,next)=>{
   if(req.method==="POST"&&req.get("origin")!==origin)return res.sendStatus(403);
   return withLocale(requestLocale(req),()=>authHandler(req,res));
 });
+// SES bounce and complaint events, delivered by SNS (docs/transactional-email.md).
+const sesEventsTopic=process.env.SES_EVENTS_TOPIC_ARN?.trim();
+if(sesEventsTopic){
+  if(!validTopicArn(sesEventsTopic))throw new Error("Invalid SES_EVENTS_TOPIC_ARN");
+  registerSesEvents(app,{express,pool,topicArn:sesEventsTopic});
+}
 app.use(express.urlencoded({extended:false,limit:"64kb",parameterLimit:16}));
 if(nativeEmailEnabled){
   app.post("/api/email-signin/start",express.json({limit:"2kb"}),async(req,res)=>{

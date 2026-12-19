@@ -5,7 +5,7 @@ import vm from "node:vm";
 import {generateKeyPairSync,createPublicKey,verify} from "node:crypto";
 import {signinProviders,appleClientSecret,applePrivateKey,MICROSOFT_CONSUMER_TENANT} from "../server/signin-providers.mjs";
 import {signIn} from "../server/ui.mjs";
-import {identitySubject} from "../server/auth.mjs";
+import {identitySubject,linkedAlert} from "../server/auth.mjs";
 
 const {privateKey}=generateKeyPairSync("ec",{namedCurve:"prime256v1"});
 const p8=privateKey.export({type:"pkcs8",format:"pem"});
@@ -111,4 +111,16 @@ test("processing identity is fixed at first visit and survives linking another p
   assert.equal(await identitySubject(fakeDb({[uid]:[{providerId:"microsoft",accountId:"m"}]}),uid),"email:"+uid);
   assert.equal(await identitySubject(fakeDb({[uid]:[{providerId:"google",accountId:"a"},{providerId:"google",accountId:"b"}]}),uid),null);
   assert.equal(await identitySubject(fakeDb({}),"not-a-uuid"),null);
+});
+
+test("a security alert goes out only when a sign-in method is added to an existing account",async()=>{
+  const db=(createdAt,others)=>({query:async sql=>sql.includes('FROM "user"')?{rows:[{email:"a@example.com",createdAt}]}:{rows:[{n:others}]}});
+  const sent=[];const send=async(...args)=>{sent.push(args);};
+  const account={id:"acc2",userId:"u1",providerId:"apple"};
+  const now=new Date(),old=new Date(Date.now()-3600000);
+  assert.equal(await linkedAlert(db(now,0),account,"en",send),false,"first method at sign-up");
+  assert.equal(await linkedAlert(db(now,1),account,"es",send),true,"second method during the same visit");
+  assert.equal(await linkedAlert(db(old,0),account,"en",send),true,"first provider on an older email-only account");
+  assert.deepEqual(sent,[["a@example.com","es","apple"],["a@example.com","en","apple"]]);
+  assert.equal(await linkedAlert({query:async()=>{throw Error("db down");}},account,"en",send),false);
 });
