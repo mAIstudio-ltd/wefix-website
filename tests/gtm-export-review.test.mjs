@@ -8,9 +8,10 @@ const source=readFileSync(new URL("../deploy/analytics/consent-template.js",impo
 function fixture(){
   const p=buildPlan(measurement);
   const triggers=p.triggers.map((t,i)=>({...t,triggerId:String(i+1)}));
-  triggers.push({name:"WF - Withdrawal",type:"CUSTOM_EVENT",triggerId:"4",customEventFilter:[{type:"EQUALS",parameter:[{type:"TEMPLATE",key:"arg0",value:"{{_event}}"},{type:"TEMPLATE",key:"arg1",value:"wefix_consent_withdrawn"}]}]});
+  triggers.push({name:"WF - Withdrawal",type:"CUSTOM_EVENT",triggerId:String(p.triggers.length+1),customEventFilter:[{type:"EQUALS",parameter:[{type:"TEMPLATE",key:"arg0",value:"{{_event}}"},{type:"TEMPLATE",key:"arg1",value:"wefix_consent_withdrawn"}]}]});
   const tags=p.tags.map((t,i)=>({...t,tagId:String(i+1),...(i?{firingTriggerId:[String(i)],setupTag:[{tagName:p.tags[0].name,stopOnSetupFailure:true}]}:{})}));
-  for(const [index,name,mode,ref] of [[5,"WF - Consent initialization","initialize","2147479572"],[6,"WF - Consent withdrawal","withdraw","4"]]){
+  const n=p.tags.length;
+  for(const [index,name,mode,ref] of [[n+1,"WF - Consent initialization","initialize","2147479572"],[n+2,"WF - Consent withdrawal","withdraw",String(p.triggers.length+1)]]){
     tags.push({name,tagId:String(index),type:"cvt_123_5",parameter:[{type:"TEMPLATE",key:"mode",value:mode}],firingTriggerId:[ref],consentSettings:{consentStatus:"NOT_NEEDED"}});
   }
   return {exportFormatVersion:2,containerVersion:{container:{publicId:expectedContainer,usageContext:["WEB"]},tag:tags,trigger:triggers,
@@ -35,7 +36,7 @@ test("rejects foreign destination, automatic events, weakened consent and extra 
     v=>v.tag[1].parameter.push({type:"TEMPLATE",key:"user_id",value:"{{Email}}"}),
     v=>v.tag[0].parameter.find(p=>p.key==="configSettingsTable").list[0].map[1].value="true",
     v=>v.variable[0].parameter[0].value="email",
-    v=>v.tag[5].firingTriggerId=["1"],
+    v=>v.tag.at(-1).firingTriggerId=["1"],
     v=>v.customTemplate[0].templateData+="\n___SANDBOXED_JS_FOR_WEB_TEMPLATE___\nmalicious",
     v=>v.customTemplate[0].templateData=v.customTemplate[0].templateData.replace("getCookieValues","sendPixel"),
     v=>v.zone=[{}],

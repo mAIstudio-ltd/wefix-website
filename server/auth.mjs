@@ -10,6 +10,7 @@ import {suppressionReason} from "./email-suppression.mjs";
 import {currentLocale} from "./i18n.mjs";
 import { origin, required, isProduction, validateEnvironment } from "./config.mjs";
 import {signinProviders} from "./signin-providers.mjs";
+import {productMetrics} from "./product-metrics.mjs";
 validateEnvironment();
 const signin=signinProviders();
 // Providers shown on the sign-in page, in display order.
@@ -46,6 +47,12 @@ export const auth = betterAuth({
   advanced: {cookiePrefix: "wefix", useSecureCookies: isProduction,
     defaultCookieAttributes: {httpOnly: true, secure: isProduction, sameSite: "lax", path: "/"},
     database: {generateId: () => randomUUID()}},
+  // Plain totals for Grafana (server/product-metrics.mjs); no identifiers.
+  databaseHooks: {
+    user: {create: {after: async () => productMetrics.event("sign_up")}},
+    session: {create: {after: async () => productMetrics.event("session_started")}},
+    account: {create: {after: async account => productMetrics.accountLinked(account?.providerId)}},
+  },
   telemetry: {enabled: false},
   logger: {disabled: true},
   onAPIError: {errorURL: "/sign-in?next=tickets&error=1"},
@@ -74,6 +81,16 @@ export async function identity(req) {
   const subject=await identitySubject(pool,user.id);
   if(typeof subject!=="string"||(!/^[A-Za-z0-9_-]{1,255}$/.test(subject)&&!/^email:[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(subject)))return null;
   return {id:user.id,email:user.email,name:user.name||"WeFix customer",subject,sessionId:session.session.id};
+}
+
+// Whether this browser session began recently, and whether that sign-in also
+// created the account. Used only to label a consented sign_up or login event.
+export async function sessionStart(db,sessionId,now=Date.now()){
+  const row=(await db.query('SELECT s."createdAt" AS session_at,u."createdAt" AS user_at FROM "session" s JOIN "user" u ON u.id=s."userId" WHERE s.id=$1',[sessionId])).rows[0];
+  if(!row)return null;
+  const session=new Date(row.session_at).getTime(),user=new Date(row.user_at).getTime();
+  if(!Number.isFinite(session)||now-session>30*60*1000)return null;
+  return Number.isFinite(user)&&Math.abs(session-user)<10*60*1000?"sign_up":"login";
 }
 
 // The identity sent to the processing service must never change for a person,

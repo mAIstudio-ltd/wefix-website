@@ -54,6 +54,19 @@ export async function billingSnapshot(pool,config){
     if(!Number.isFinite(value)||value<0)throw Error("Invalid risk snapshot");
     out.push('# TYPE wefix_billing_'+name+' gauge','wefix_billing_'+name+'{payment_mode="'+config.mode+'"} '+value);
   }
+  // Sales by package for Grafana: counts and totals in the smallest currency
+  // unit (cents). Only configured packages and currencies become labels.
+  const packages=new Set((config.packages||[]).map(p=>p.id).filter(id=>/^[a-z][a-z0-9_-]{0,39}$/.test(id)));
+  const sales=packages.size?(await pool.query(`
+    SELECT package_id,currency,count(*)::float8 AS count,coalesce(sum(amount),0)::float8 AS amount
+    FROM wefix_purchases WHERE stripe_account=$1 AND stripe_mode=$2 AND state='fulfilled' GROUP BY package_id,currency
+  `,[config.account,config.mode])).rows:[];
+  out.push("# TYPE wefix_billing_fulfilled_purchases gauge","# TYPE wefix_billing_fulfilled_amount_minor gauge");
+  for(const r of sales){
+    if(!packages.has(r.package_id)||!/^[a-z]{3}$/.test(r.currency)||!Number.isFinite(r.count)||r.count<0||!Number.isFinite(r.amount)||r.amount<0)continue;
+    const labels='{package="'+r.package_id+'",currency="'+r.currency+'",payment_mode="'+config.mode+'"}';
+    out.push("wefix_billing_fulfilled_purchases"+labels+" "+r.count,"wefix_billing_fulfilled_amount_minor"+labels+" "+r.amount);
+  }
   const events=rows.find(x=>x.state==="webhook");
   for(const [name,value] of [["webhook_pending",events?.count??0],["webhook_oldest_pending_seconds",events?.oldest_seconds??0]]){
     if(!Number.isFinite(value)||value<0)throw Error("Invalid webhook snapshot");

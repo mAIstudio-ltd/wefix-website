@@ -57,3 +57,11 @@ test("worker health distinguishes startup, completed failure and successful cycl
   assert.equal(metrics.workerStart,0);
   assert.equal(metrics.workerLast,0);
 });
+test("sales by package report only configured packages and currencies, in cents",async()=>{
+  const scoped={...config,packages:[{id:"small"},{id:"large"}]};
+  const pool={query:async sql=>({rows:sql.includes("package_id")?[{package_id:"small",currency:"eur",count:3,amount:1497},{package_id:"secret-test",currency:"eur",count:1,amount:1},{package_id:"large",currency:"EUR<x>",count:1,amount:1}]:[]})};
+  const out=await billingSnapshot(pool,scoped);
+  assert.match(out,/wefix_billing_fulfilled_purchases\{package="small",currency="eur",payment_mode="test"\} 3/);
+  assert.match(out,/wefix_billing_fulfilled_amount_minor\{package="small",currency="eur",payment_mode="test"\} 1497/);
+  assert(!out.includes("secret-test")&&!out.includes("<x>"));
+});

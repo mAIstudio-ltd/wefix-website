@@ -35,7 +35,7 @@ export async function joinWaitlist(pool,email){
     [email.toLowerCase(),email,CONSENT_TEXT]);
 }
 
-export function registerWaitlist(app,{pool,origin,noStore,allow=windowLimiter(60,60000),onError=()=>{}}){
+export function registerWaitlist(app,{pool,origin,noStore,allow=windowLimiter(60,60000),onError=()=>{},onJoined=()=>{}}){
   app.post("/api/waitlist",async(req,res)=>{
     noStore(res);
     if(req.get("origin")!==origin)return res.sendStatus(403);
@@ -46,6 +46,7 @@ export function registerWaitlist(app,{pool,origin,noStore,allow=windowLimiter(60
     if(!email||body.consent!=="on")return res.status(400).json({ok:false});
     if(!allow())return res.status(429).json({ok:false});
     try{await joinWaitlist(pool,email);}catch{onError();return res.status(503).json({ok:false});}
+    onJoined();
     res.json({ok:true});
   });
 }

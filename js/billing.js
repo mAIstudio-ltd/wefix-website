@@ -75,6 +75,13 @@ function closeElement(){
 function clearAttempt(){
   poller.stop();lastState=null;forget();attempt=null;confirmed=false;returnUnverified=false;closeElement();
 }
+// Analytics hooks (js/checkout-analytics.js). Package, price and the site's own
+// purchase ID only; never payment details or Stripe references.
+function notify(name,packageId,purchaseId){
+  const pkg=catalogue.find(p=>p.id===packageId);
+  if(!pkg)return;
+  try{document.dispatchEvent(new CustomEvent(name,{detail:{mode,packageId:pkg.id,amount:pkg.amount,currency:pkg.currency,credits:pkg.credits,purchaseId}}));}catch{}
+}
 function showPackages(message){
   clearAttempt();ready=true;$("packages").hidden=false;$("retry").hidden=true;$("buy-more").hidden=true;
   $("cancel-checkout").hidden=true;$("check-status").hidden=true;say(message);
@@ -84,6 +91,7 @@ function renderStatus(p,fromPoll=false){
   ready=true;returnUnverified=false;lastState=p.state;
   closeElement();$("packages").hidden=true;$("retry").hidden=true;$("cancel-checkout").hidden=true;$("buy-more").hidden=true;
   $("check-status").hidden=true;
+  if(p.state==="fulfilled"||p.state==="paid")notify("wefix:purchase-verified",p.packageId,p.id);
   if(p.state==="fulfilled"){showPackages(tr("billing.creditsAdded","Payment verified. Your credits have been added."));globalThis.dispatchEvent?.(new Event("wefix:credits-changed"));}
   else if(p.state==="paid"){confirmed=true;say(tr("billing.creditsAdding","Payment verified. Your credits are being added."));if(!fromPoll)poller.start(p.id);}
   else if(p.state==="review"){poller.stop();confirmed=true;say(tr("billing.review","Your payment requires review. Do not pay again."));}
@@ -128,6 +136,7 @@ async function cancelCheckout(){
   try{
     remember({...attempt,confirming:true});
     const p=await api("purchases/"+attempt.purchaseId+"/cancel",{});
+    if(p?.state==="expired")notify("wefix:checkout-cancelled",attempt.packageId,attempt.purchaseId);
     renderStatus(p);
   }catch{
     say(tr("billing.cancelUnconfirmed","Unable to confirm that this checkout was cancelled. Check payment status before paying again."));
@@ -144,6 +153,7 @@ async function start(pkg){
     quote=await api("checkout",{packageId:attempt.packageId,purchaseId:attempt.purchaseId});
     if(quote.id!==attempt.purchaseId||quote.amount!==pkg.amount||quote.currency!==pkg.currency||quote.credits!==pkg.credits||!new RegExp("^cs_"+mode+"_[A-Za-z0-9]+$").test(quote.sessionId))throw Error("Quote mismatch");
     remember({...attempt,sessionId:quote.sessionId});
+    notify("wefix:checkout-started",attempt.packageId,attempt.purchaseId);
     const sdk=await loadStripeJs(),style=getComputedStyle(document.documentElement);
     element?.destroy();
     const initialized=await initialise(sdk,quote,appearance(name=>style.getPropertyValue(name)));

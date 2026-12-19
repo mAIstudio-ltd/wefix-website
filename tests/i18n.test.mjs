@@ -105,7 +105,8 @@ test("translated landing pages stay eligible for analytics",()=>{
   const loc=pathname=>({protocol:"https:",hostname:"wefix.pics",port:"",search:"",hash:"",pathname});
   assert(cleanLanding(loc("/es/")));
   assert(cleanLanding(loc("/es/help")));
-  assert(!cleanLanding(loc("/es/app")));
+  assert(cleanLanding(loc("/es/app")));
+  assert(!cleanLanding(loc("/es/billing/checkout")));
 });
 
 test("the cookie banner follows the page language and keeps its footer button",async()=>{

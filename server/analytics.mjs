@@ -20,16 +20,35 @@ export function uatContainerId(value=process.env.GTM_CONTAINER_ID) {
   const id=containerId(value);
   return id&&id!==productionContainer?id:"";
 }
-// Tags may load only on public marketing and Help Centre pages. Never expose
-// support tickets, auth, billing, the photo tool, photo IDs or URL query
-// parameters to a tag container.
+// Tags may load on public marketing and Help Centre pages, and on the reviewed
+// signed-in pages in appPaths below. Never expose support tickets, payment
+// pages, photo IDs or URL query parameters to a tag container.
 const helpPage=/^\/help\/(?:categories|articles)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export function trackedPath(path) {
   return ["/","/index.html","/help"].includes(path)||helpPage.test(path);
 }
+// Signed-in pages with a reviewed, fixed event list (js/analytics.js). The
+// payment pages /billing/checkout and /billing/return never load tags: they
+// record checkout steps locally and the next tracked page sends them.
+// Support tickets, account deletion and email sign-in links never load tags.
+export const appPaths=Object.freeze(["/sign-in","/app","/billing/history"]);
+// The sign-in page may carry only where to go next and a fixed error flag,
+// never a support reference. Other tracked pages take no query at all.
+export function allowedSearch(path,search="") {
+  if(!search)return true;
+  if(path!=="/sign-in")return false;
+  const params=new URLSearchParams(search);
+  for(const [key,value] of params){
+    if(key==="next"&&["app","billing","tickets"].includes(value)&&params.getAll("next").length===1)continue;
+    if(key==="error"&&["1","account_not_linked"].includes(value)&&params.getAll("error").length<=2)continue;
+    return false;
+  }
+  return "?"+params.toString()===search;
+}
 export function analyticsConfig({approved=analyticsPolicyApproved, production=false, path="/", search="", id=productionContainerId()}={}) {
   const valid=containerId(id);
-  return Object.freeze({containerId: approved && production && !search && trackedPath(path) ? valid : ""});
+  const eligible=trackedPath(path)?!search:appPaths.includes(path)&&allowedSearch(path,search);
+  return Object.freeze({containerId: approved && production && eligible ? valid : ""});
 }
 
 export const consentCookie = "__Host-wefix_analytics_v1";
@@ -50,7 +69,8 @@ export function analyticsPage(options={},cookieHeader="") {
   // query pages never do. UAT shows the banner without a container so the
   // consent journey can be tested before a test container is admitted.
   const {path="/",search=""}=opts;
-  const preferences=Boolean(approved&&production&&!search&&(trackedPath(path)||legalPaths.includes(path))&&(containerId(id)||uat));
+  const eligible=(trackedPath(path)||legalPaths.includes(path))?!search:appPaths.includes(path)&&allowedSearch(path,search);
+  const preferences=Boolean(approved&&production&&eligible&&(containerId(id)||uat));
   const choice=preferences?consentChoice(cookieHeader):"";
   return Object.freeze({containerId:config.containerId,preferences,choice,load:Boolean(config.containerId&&choice==="accepted"),
     host:uat?"uat.wefix.pics":"wefix.pics"});

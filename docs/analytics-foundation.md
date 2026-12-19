@@ -16,7 +16,9 @@ A subsequent reviewed change following FIX-19 must implement consent UI,
 withdrawal, retention, narrowly scoped CSP, and the loader; use explicit
 sanitized page location/referrer and disable automatic URL/form collection.
 Do not enable GTM on support, authentication, payment or photo pages without
-a separately reviewed data minimization design. The current public landing
+a separately reviewed data minimization design (now in analytics-events.md for
+sign-in, the photo tool and purchase history; payment and support pages still
+never load tags). The current public landing
 links to the incumbent photo tool on djgl.lol; upload/processing/download
 instrumentation needs that code path or a reviewed native migration.
 Purchase is deliberately excluded from the generic browser contract:

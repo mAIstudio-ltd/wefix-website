@@ -8,11 +8,15 @@ export function mountPhotoPreview(doc, win) {
     if(preview)win.URL.revokeObjectURL(preview);
     preview=null;img.removeAttribute("src");img.hidden=true;$("pick-empty").hidden=false;
   }
+  // Only the file type and byte size are shared, for analytics bands.
+  const notify=(name,detail)=>{try{doc.dispatchEvent(new win.CustomEvent(name,{detail}));}catch{}};
   function select(photo){
     if(!photo)return;
     if(!["image/jpeg","image/png","image/webp"].includes(photo.type)||!photo.size||photo.size>25*1048576){
+      notify("wefix:photo-rejected",{reason:["image/jpeg","image/png","image/webp"].includes(photo.type)?"size":"type"});
       msg.textContent=tr("preview.badFile","Choose a JPEG, PNG or WebP photo up to 25 MB.");return;
     }
+    notify("wefix:photo-selected",{type:photo.type,size:photo.size});
     clear();
     preview=win.URL.createObjectURL(photo);
     img.src=preview;img.alt=tr("preview.chosen","The chosen photo");img.hidden=false;$("pick-empty").hidden=true;
@@ -22,7 +26,7 @@ export function mountPhotoPreview(doc, win) {
   for(const name of ["dragenter","dragover"])drop.addEventListener(name,e=>{e.preventDefault();drop.classList.add("over");});
   for(const name of ["dragleave","drop"])drop.addEventListener(name,e=>{e.preventDefault();drop.classList.remove("over");});
   drop.addEventListener("drop",e=>select(e.dataTransfer?.files[0]));
-  img.addEventListener("error",()=>{clear();msg.textContent=tr("preview.previewFailed","This photo could not be previewed.");});
+  img.addEventListener("error",()=>{clear();notify("wefix:photo-rejected",{reason:"preview"});msg.textContent=tr("preview.previewFailed","This photo could not be previewed.");});
   function options(){
     const mode=form.elements.mode.value,target=form.elements.target.value;
     $("o-size").hidden=mode==="restore";$("o-repair").hidden=mode==="upscale";

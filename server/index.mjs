@@ -5,7 +5,8 @@ import {fileURLToPath} from "node:url";
 import path from "node:path";
 import {readFile} from "node:fs/promises";
 import {analyticsPage,websiteCsp,renderAnalytics} from "./analytics.mjs";
-import {auth,pool,identity,nativeEmailEnabled,enabledProviders} from "./auth.mjs";
+import {auth,pool,identity,nativeEmailEnabled,enabledProviders,sessionStart} from "./auth.mjs";
+import {productMetrics} from "./product-metrics.mjs";
 import {origin,required,releaseIdentity,validateReleaseIdentity,isProduction} from "./config.mjs";
 validateReleaseIdentity();
 import {getHelp,cachedHelp,markdown} from "./help.mjs";
@@ -79,7 +80,7 @@ app.use((req,res,next)=>{
   const requestId=randomUUID();
   res.locals.requestId=requestId;
   res.set("X-Request-ID",requestId);
-  const analytics=analyticsPage({production:isProduction,path:req.path,search:req.originalUrl.includes("?")?"?":""},req.headers.cookie);
+  const analytics=analyticsPage({production:isProduction,path:req.path,search:req.originalUrl.includes("?")?req.originalUrl.slice(req.originalUrl.indexOf("?")):""},req.headers.cookie);
   res.locals.analytics=analytics;
   if(analytics.preferences){
     res.set("Cache-Control","private, no-store");
@@ -98,6 +99,7 @@ app.use((req,res,next)=>{
     "Content-Security-Policy":websiteCsp(req.path,analytics)});
   if(!indexable)res.set("X-Robots-Tag","noindex, nofollow");
   res.on("finish",()=>{
+    if(req.method==="GET"&&res.statusCode===200)productMetrics.view(req.path,res.locals.locale,req.headers.cookie);
     if(req.path==="/metrics"||req.path.startsWith("/metrics/")||req.path==="/healthz"||req.path==="/readyz"||req.path.startsWith("/health/"))return;
     const line=telemetry.observe(group,res.statusCode,performance.now()-started,logsConfigured(),requestId);
     if(line)console.log(line);
@@ -300,17 +302,24 @@ app.get("/sign-in",async(req,res)=>{
   const newTicket=req.query.next==="new-ticket",reference=validSupportReference(req.query.reference)?req.query.reference:"";
   if(await identity(req))return res.redirect(303,upload?"/app":billingNext?"/billing/checkout":newTicket?ticketPath(reference):"/help/conversations");
   const errors=[].concat(req.query.error??[]);
+  if(errors.length)productMetrics.event("sign_in_failed");
   res.send(signIn(errors.length?(errors.includes("account_not_linked")?"notLinked":"failed"):false,billingNext,newTicket,reference,upload,enabledProviders));
 });
 // The native page is session-gated; the processing APIs remain unmounted.
 app.get("/app",user,async(req,res)=>{
-  if(billing.config.mode==="test")res.set("Content-Security-Policy",websiteCsp("/app",{load:false})
+  if(billing.config.mode==="test")res.set("Content-Security-Policy",websiteCsp("/app",res.locals.analytics)
     .replace("script-src 'self'","script-src 'self' https://js.stripe.com https://*.js.stripe.com")
     .replace("img-src 'self'","img-src 'self' https://js.stripe.com https://*.stripe.com https://stripe.com https://*.link.com")
     .replace("connect-src 'self'","connect-src 'self' https://api.stripe.com https://r.stripe.com https://m.stripe.network https://link.com https://*.link.com")
     .replace("form-action","frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com https://link.com https://*.link.com; form-action"));
   const html=await readFile(path.join(root,"server","photo-tool.html"),"utf8");
   res.type("html").send(photoToolPreview(html,req.user,billing.config.mode,hidden(req.user)));
+});
+// Labels a consented sign_up or login analytics event (js/analytics-consent.js).
+// Answers only "sign_up", "login" or null; never an identifier.
+app.get("/api/analytics/session-start",user,async(req,res)=>{
+  try{res.json({kind:await sessionStart(pool,req.user.sessionId)});}
+  catch{res.status(503).json({kind:null});}
 });
 // Self-service account deletion (FIX-60). The request signs the customer out
 // everywhere and blocks sign-in at once. Remote erasure on the processing
@@ -321,6 +330,7 @@ app.post("/account/delete",user,verifyForm,async(req,res)=>{
   try{
     const receipt=await requestDeletion(pool,req.user);
     console.log(JSON.stringify({event:"account_deletion_requested",state:receipt.state}));
+    productMetrics.event("account_deletion_requested");
     void sendDeletionNotice(req.user.email,requestLocale(req));
   }catch{
     console.error(JSON.stringify({event:"account_deletion_request_error"}));
@@ -345,7 +355,7 @@ app.get("/account/deleted",(_req,res)=>{noStore(res);res.send(page(t("deletion.d
   };
   setInterval(tick,60000).unref();
 }
-registerWaitlist(app,{pool,origin,noStore,onError:()=>console.error(JSON.stringify({event:"waitlist_store_error"}))});
+registerWaitlist(app,{pool,origin,noStore,onJoined:()=>productMetrics.event("waitlist_joined"),onError:()=>console.error(JSON.stringify({event:"waitlist_store_error"}))});
 app.use(["/api/wefix","/api/wefix-media","/api/waitlist"],(_req,res)=>{
   noStore(res);res.status(404).json({error:"Not found"});
 });
@@ -378,7 +388,7 @@ app.get("/readyz",async(_req,res)=>{
 app.get("/metrics",async(req,res)=>{
   noStore(res);
   if(!authorized(req,"MAI_METRICS_TOKEN")||req.url.includes("?"))return res.sendStatus(404);
-  res.type("text/plain").send(telemetry.exposition()+await billing.exposition());
+  res.type("text/plain").send(telemetry.exposition()+productMetrics.exposition()+await billing.exposition());
 });
 app.post("/metrics/events",(req,res)=>{
   noStore(res);
