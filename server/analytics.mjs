@@ -81,7 +81,6 @@ export function renderAnalytics(html,page) {
 }
 
 export function websiteCsp(path,page) {
-  const waitlist=["/","/index.html"].includes(path)?" https://djgl.lol/wefix/api/waitlist":"";
   const ga=analyticsCsp(page);
-  return "default-src 'self'; script-src 'self'"+ga.script+"; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:"+ga.image+"; font-src 'self'; connect-src 'self'"+waitlist+ga.connect+"; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'";
+  return "default-src 'self'; script-src 'self'"+ga.script+"; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:"+ga.image+"; font-src 'self'; connect-src 'self'"+ga.connect+"; form-action 'self'; base-uri 'none'; frame-ancestors 'none'; object-src 'none'";
 }

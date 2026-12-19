@@ -3,9 +3,9 @@
 // Where "Upload a photo" should go once the app exists. Leave empty to keep links inert.
 const APP_URL = "/app";
 
-// Waitlist endpoint: a URL that accepts a POST with form fields (email, consent) and returns 2xx.
+// Waitlist endpoint on this site: accepts a form POST (email, consent) and returns 2xx.
 // While empty, the section is shown but the form is disabled ("Opening soon").
-const WAITLIST_URL = "https://djgl.lol/wefix/api/waitlist";
+const WAITLIST_URL = "/api/waitlist";
 
 // Public credit packs from this site (WEFIX_CREDIT_PACKAGES). If this fails, the placeholder text stays.
 const PRICING_URL = "/api/pricing";
@@ -108,7 +108,7 @@ tabs.forEach((tab, i) => {
     }
     button.disabled = true;
     try {
-      const res = await fetch(WAITLIST_URL, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } });
+      const res = await fetch(WAITLIST_URL, { method: "POST", body: new URLSearchParams(new FormData(form)), headers: { Accept: "application/json" } });
       if (!res.ok) throw new Error(res.status);
       form.reset();
       status.textContent = "You're on the list. We'll email you at launch.";
