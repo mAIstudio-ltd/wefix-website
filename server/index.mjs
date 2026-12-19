@@ -14,7 +14,9 @@ import {guides,guideArticles,relatedArticles,articleLinks,suggestedGuides,ticket
 import {SupportClient,topics,admitted} from "./support.mjs";
 import {validSupportReference,ticketPath,ticketSignInPath,ticketMessage} from "./support-reference.mjs";
 import {Unavailable,NotFound,validId,slugOK} from "./provider.mjs";
-import {esc,page,signIn,contactNote,publicHelpPage,photoToolPreview,supportForm as renderSupportForm,newTicketForm} from "./ui.mjs";
+import {esc,page,signIn,contactNote,publicHelpPage,photoToolPreview,accountDeletedPage,supportForm as renderSupportForm,newTicketForm} from "./ui.mjs";
+import {requestDeletion,retryErasureOne} from "./account-deletion.mjs";
+import {erasureConfigured,eraseRemote} from "./account-erasure.mjs";
 import {Telemetry,authorized,logsConfigured} from "./telemetry.mjs";
 import {isIndexableOrigin,isDraftLegalHtml,robotsTxt,sitemapXml,headMeta,breadcrumbs,articleLd} from "./seo.mjs";
 import {websiteBilling,registerBillingPreview} from "./billing-preview.mjs";
@@ -255,8 +257,33 @@ app.get("/app",user,async(req,res)=>{
     .replace("connect-src 'self'","connect-src 'self' https://api.stripe.com https://r.stripe.com https://m.stripe.network")
     .replace("form-action","frame-src https://js.stripe.com https://hooks.stripe.com; form-action"));
   const html=await readFile(path.join(root,"server","photo-tool.html"),"utf8");
-  res.type("html").send(photoToolPreview(html,req.user,billing.config.mode));
+  res.type("html").send(photoToolPreview(html,req.user,billing.config.mode,hidden(req.user)));
 });
+// Self-service account deletion (FIX-60). The request signs the customer out
+// everywhere and blocks sign-in at once. Remote erasure on the processing
+// service runs only once its dedicated erasure credential is configured.
+app.post("/account/delete",user,verifyForm,async(req,res)=>{
+  noStore(res);
+  if(req.body?.confirm!=="yes")return res.redirect(303,"/app#/account/settings");
+  try{
+    const receipt=await requestDeletion(pool,req.user);
+    console.log(JSON.stringify({event:"account_deletion_requested",state:receipt.state}));
+  }catch{
+    console.error(JSON.stringify({event:"account_deletion_request_error"}));
+    return res.status(503).send(page("Account deletion unavailable","<h1>We couldn't start the deletion</h1><p>Nothing has been deleted. Please try again in a few minutes, or <a href=\"/help\">contact support</a>.</p>",{privatePage:true}));
+  }
+  res.redirect(303,"/account/deleted");
+});
+app.get("/account/deleted",(_req,res)=>{noStore(res);res.send(page("Account deleted",accountDeletedPage(),{privatePage:true}));});
+if(erasureConfigured()){
+  let erasing=false;
+  setInterval(async()=>{
+    if(erasing)return;erasing=true;
+    try{for(let i=0;i<10&&await retryErasureOne(pool,r=>eraseRemote(r));i++);}
+    catch{console.error(JSON.stringify({event:"account_erasure_worker_error"}));}
+    finally{erasing=false;}
+  },60000).unref();
+}
 registerWaitlist(app,{pool,origin,noStore,onError:()=>console.error(JSON.stringify({event:"waitlist_store_error"}))});
 app.use(["/api/wefix","/api/wefix-media","/api/waitlist"],(_req,res)=>{
   noStore(res);res.status(404).json({error:"Not found"});

@@ -118,3 +118,19 @@ test("local erasure rollback and completed receipt replay",async()=>{
   assert.equal(await finaliseLocalDeletion(b.pool,deletionId),true);
   assert.ok(!b.calls.some(c=>c.sql.startsWith("DELETE")));
 });
+
+test("account settings offer a confirmed, CSRF-protected deletion form",async()=>{
+  const {photoToolPreview,deleteAccountPanel,accountDeletedPage}=await import("../server/ui.mjs");
+  const {readFile}=await import("node:fs/promises");
+  const html=await readFile(new URL("../server/photo-tool.html",import.meta.url),"utf8");
+  const user={name:"A",email:"a@example.invalid"};
+  assert.ok(!photoToolPreview(html,user,"test").includes('action="/account/delete"'));
+  const fields='<input type="hidden" name="csrf" value="token">';
+  const page=photoToolPreview(html,user,"test",fields);
+  assert.equal(page.split('action="/account/delete"').length,2);
+  const panel=deleteAccountPanel(fields);
+  assert.match(panel,/method="post" action="\/account\/delete"/);
+  assert.ok(panel.includes(fields));
+  assert.match(panel,/name="confirm" value="yes" required/);
+  assert.match(accountDeletedPage(),/signed out/);
+});
