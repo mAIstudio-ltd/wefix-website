@@ -65,7 +65,7 @@
 
           <div role="tabpanel" id="panel-upscale" aria-labelledby="tab-upscale">
             <div class="compare">
-              <img src="assets/img/scene-sharp.jpg" width="1440" height="960" alt="A lakeside cabin at dusk between pine trees, shown sharp with every window pane and plank visible." data-i18n-attr="alt:home.hero.alt_1">
+              <img src="assets/img/scene-sharp.jpg" srcset="assets/img/scene-960.jpg 960w, assets/img/scene-sharp.jpg 1440w" sizes="(max-width: 1240px) calc(100vw - 40px), 1184px" width="1440" height="960" fetchpriority="high" alt="A lakeside cabin at dusk between pine trees, shown sharp with every window pane and plank visible." data-i18n-attr="alt:home.hero.alt_1">
               <img class="before pixelated" src="assets/img/scene-tiny.png" width="96" height="64" alt="">
               <div class="handle"></div>
               <span class="tag left" data-i18n="home.compare.original">Original</span>
@@ -77,8 +77,8 @@
 
           <div role="tabpanel" id="panel-restore" aria-labelledby="tab-restore" hidden>
             <div class="compare">
-              <img src="assets/img/scene-sharp.jpg" width="1440" height="960" alt="The same lakeside scene restored: clean colour, no scratches, stains or dust." data-i18n-attr="alt:home.hero.alt_2">
-              <img class="before" src="assets/img/scene-damaged.jpg" width="1440" height="960" alt="">
+              <img src="assets/img/scene-sharp.jpg" srcset="assets/img/scene-960.jpg 960w, assets/img/scene-sharp.jpg 1440w" sizes="(max-width: 1240px) calc(100vw - 40px), 1184px" width="1440" height="960" loading="lazy" alt="The same lakeside scene restored: clean colour, no scratches, stains or dust." data-i18n-attr="alt:home.hero.alt_2">
+              <img class="before" src="assets/img/scene-damaged.jpg" width="1440" height="960" loading="lazy" alt="">
               <div class="handle"></div>
               <span class="tag left" data-i18n="home.compare.original">Original</span>
               <span class="tag right">WeFix</span>
