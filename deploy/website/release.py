@@ -57,7 +57,15 @@ WEBSITE = (
     "STRIPE_MODE", "STRIPE_ACCOUNT_ID", "STRIPE_PUBLISHABLE_KEY",
     "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET", "WEFIX_CREDIT_PACKAGES",
     "GTM_CONTAINER_ID",
+    "APPLE_CLIENT_ID", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY",
+    "MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET",
 )
+# Extra sign-in providers are optional, but each is all-or-nothing.
+SIGNIN_GROUPS = (
+    ("APPLE_CLIENT_ID", "APPLE_TEAM_ID", "APPLE_KEY_ID", "APPLE_PRIVATE_KEY"),
+    ("MICROSOFT_CLIENT_ID", "MICROSOFT_CLIENT_SECRET"),
+)
+OPTIONAL = ("GTM_CONTAINER_ID",) + SIGNIN_GROUPS[0] + SIGNIN_GROUPS[1]
 METRICS = (
     "MAI_METRICS_TOKEN", "MAI_OBSERVABILITY_HOST", "MAI_OBSERVABILITY_ENVIRONMENT",
     "MAI_REMOTE_WRITE_URL", "MAI_GRAFANA_METRICS_USER", "MAI_GRAFANA_METRICS_TOKEN",
@@ -140,7 +148,11 @@ def validate_stripe(c):
 def validate_config(c, *, scope="production"):
     require(scope in ("production", "uat"), "Unknown deployment scope")
     is_uat = scope == "uat"
-    require(isinstance(c, dict) and set(c) in (KEYS, KEYS - {"GTM_CONTAINER_ID"}), "Unexpected runtime key inventory")
+    require(isinstance(c, dict), "Unexpected runtime key inventory")
+    absent = KEYS - set(c)
+    require(set(c) <= KEYS and absent <= set(OPTIONAL), "Unexpected runtime key inventory")
+    for keys in SIGNIN_GROUPS:
+        require(set(keys) <= absent or not set(keys) & absent, "Unexpected runtime key inventory")
     # Old UAT configurations with both support fields empty remain valid for rollback.
     # Any enabled configuration must pass exactly the same credential admission as production.
     support_disabled = is_uat and c["CHATWOOT_API_ACCESS_TOKEN"] == "" and c["MAI_SUPPORT_CREDENTIAL_ADMISSION"] == ""
@@ -157,6 +169,8 @@ def validate_config(c, *, scope="production"):
                 require(gtm in ("", PRODUCTION_GTM), "GTM container is not the reviewed WeFix destination")
             continue
         if key == "WEFIX_CREDIT_PACKAGES":
+            continue
+        if key in OPTIONAL and key not in c:
             continue
         require(isinstance(c[key], str) and VALUE.fullmatch(c[key]), "Missing or unsafe setting: " + key)
     validate_stripe(c)
@@ -187,7 +201,16 @@ def validate_config(c, *, scope="production"):
         require(matches(r"[A-Za-z0-9_-]{32,128}", c[key]), "Invalid private collector token: " + key)
     for key in ("MAI_GRAFANA_METRICS_TOKEN", "MAI_GRAFANA_LOGS_TOKEN"):
         require(matches(r"glc_[A-Za-z0-9_+/=-]{32,4092}", c[key]), "Invalid Grafana write token: " + key)
-    require(len({c[k] for k in SECRETS}) == len(SECRETS), "Runtime credentials must be independent")
+    if "APPLE_CLIENT_ID" in c:
+        require(matches(r"[A-Za-z0-9][A-Za-z0-9.-]{2,154}", c["APPLE_CLIENT_ID"]), "Invalid Apple Services ID")
+        require(matches(r"[A-Z0-9]{10}", c["APPLE_TEAM_ID"]) and matches(r"[A-Z0-9]{10}", c["APPLE_KEY_ID"]), "Invalid Apple team or key ID")
+        # The .p8 key's base64 body on one line.
+        require(matches(r"[A-Za-z0-9+/]{100,400}={0,2}", c["APPLE_PRIVATE_KEY"]), "Invalid Apple private key")
+    if "MICROSOFT_CLIENT_ID" in c:
+        require(matches(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}", c["MICROSOFT_CLIENT_ID"]), "Invalid Microsoft client ID")
+        require(16 <= len(c["MICROSOFT_CLIENT_SECRET"]) <= 512, "Invalid secret length: MICROSOFT_CLIENT_SECRET")
+    secrets = [k for k in SECRETS + ("APPLE_PRIVATE_KEY", "MICROSOFT_CLIENT_SECRET") if k in c]
+    require(len({c[k] for k in secrets}) == len(secrets), "Runtime credentials must be independent")
     if not support_disabled:
         require(hmac.compare_digest(c["MAI_SUPPORT_CREDENTIAL_ADMISSION"], admission(c["CHATWOOT_API_ACCESS_TOKEN"])),
                 "Chatwoot admission does not match the WeFix credential")
@@ -248,9 +271,12 @@ def render_config(c, *, scope="production", compose_dotenv=True):
 def runtime_config(environ):
     # A blank optional GTM value needs no wire key. The legacy receiver
     # accepts its original inventory; the new receiver renders an empty ID.
+    # Unset sign-in providers are left out the same way, so this release can
+    # still deploy to a receiver installed before they existed.
     config = {k: environ.get(k, "") for k in KEYS}
-    if config["GTM_CONTAINER_ID"] == "":
-        del config["GTM_CONTAINER_ID"]
+    for key in OPTIONAL:
+        if config[key] == "":
+            del config[key]
     return config
 
 

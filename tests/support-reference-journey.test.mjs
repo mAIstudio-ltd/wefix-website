@@ -34,7 +34,7 @@ test("sign-in renders only a validated reference",()=>{
 test("Google continuation keeps the page language",async()=>{
   const code=readFileSync(new URL("../js/auth.js",import.meta.url),"utf8");
   let handler,body;
-  const button={hasAttribute:k=>k==="data-app-signin",getAttribute:()=>null};
+  const button={hasAttribute:k=>k==="data-app-signin",getAttribute:k=>k==="data-signin-provider"?"google":null};
   vm.runInNewContext(code,{window:{wefixI18n:{locale:"es",t:(k,v,f)=>f}},document:{addEventListener:(_,fn)=>handler=fn},fetch:async(_,init)=>{body=JSON.parse(init.body);return {ok:true,json:async()=>({url:"https://accounts.google.com/test"})};},URL,location:{assign:()=>{}}});
   await handler({target:{closest:()=>button}});
   assert.equal(body.callbackURL,"/es/app");
@@ -50,7 +50,7 @@ test("Google continuation uses fixed destinations and retains ticket reference",
     [{},"/help/conversations"]
   ]){
     let handler,body;
-    const button={hasAttribute:k=>Object.hasOwn(attrs,k),getAttribute:k=>attrs[k]??null};
+    const button={hasAttribute:k=>Object.hasOwn(attrs,k),getAttribute:k=>k==="data-signin-provider"?"google":attrs[k]??null};
     vm.runInNewContext(code,{document:{addEventListener:(_,fn)=>handler=fn},fetch:async(_,init)=>{body=JSON.parse(init.body);return {ok:true,json:async()=>({url:"https://accounts.google.com/test"})};},URL,location:{assign:()=>{}}});
     await handler({target:{closest:()=>button}});
     assert.equal(body.callbackURL,expected);
