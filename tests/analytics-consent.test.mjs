@@ -157,3 +157,11 @@ test("cookie settings live in the footer and the banner stays closed after a cho
     assert.match(later,/<aside id="analytics-consent"[^>]* hidden>/);assert.match(later,/aria-expanded="false">Cookie settings/);
   }
 });
+test("the banner comes straight after the skip link so it is reached first",()=>{
+  const html='<body class="x"><a class="skip" href="#main">Skip to content</a><header><a href="/">Home</a></header><footer><nav aria-label="Footer"><a href="/terms.html">Terms</a></nav></footer></body>';
+  const out=renderAnalytics(html,analyticsPage({...opts,path:"/help"},""));
+  assert.match(out,/^<body class="x"><a class="skip" href="#main">Skip to content<\/a><aside id="analytics-consent"/);
+  assert.match(out,/<script type="module" src="\/js\/analytics-consent.js"><\/script><\/body>$/);
+  const noSkip=renderAnalytics('<body><header></header></body>',analyticsPage({...opts,path:"/help"},""));
+  assert.match(noSkip,/^<body><aside id="analytics-consent"/);
+});

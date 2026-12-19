@@ -55,6 +55,15 @@ class MarketingParity(unittest.TestCase):
         current = current.replace(b'<li id="pack-note">', b'<li>', 1)
         self.assertEqual(current.count(b'<p class="placeholder-note" id="pack-launch-note">'), 1)
         current = current.replace(b'<p class="placeholder-note" id="pack-launch-note">', b'<p class="placeholder-note">', 1)
+        # FIX-18 image loading: responsive hero source and lazy hidden-panel images.
+        hero = b'srcset="assets/img/scene-960.jpg 960w, assets/img/scene-sharp.jpg 1440w" sizes="(max-width: 1240px) calc(100vw - 40px), 1184px" '
+        self.assertEqual(current.count(hero), 2)
+        current = current.replace(hero, b"")
+        self.assertEqual(current.count(b' fetchpriority="high"'), 1)
+        current = current.replace(b' fetchpriority="high"', b"", 1)
+        lazy_hero = (b'width="1440" height="960" loading="lazy" alt=', b'width="1440" height="960" alt=')
+        self.assertEqual(current.count(lazy_hero[0]), 2)
+        current = current.replace(*lazy_hero)
         self.assertEqual(current.count(b'href="/app" data-app-link'), 3)
         current = current.replace(b'href="/app" data-app-link', b'href="#" data-app-link')
         self.assertEqual(current, original)

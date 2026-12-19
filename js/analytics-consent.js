@@ -79,7 +79,9 @@ export function init(win,doc) {
   if(!panel)return;
   const settings=[...doc.querySelectorAll("[data-cookie-settings]")];
   const status=panel.querySelector("[data-consent-status]");
-  const show=visible=>{panel.hidden=!visible;for(const b of settings)b.setAttribute("aria-expanded",String(visible));};
+  // While the banner is open, keep focused and scrolled-to content clear of it.
+  const clearance=()=>{doc.documentElement.style.scrollPaddingBottom=panel.hidden?"":(panel.offsetHeight+16)+"px";};
+  const show=visible=>{panel.hidden=!visible;for(const b of settings)b.setAttribute("aria-expanded",String(visible));clearance();};
   const initial=browserPreference(doc);
   show(!initial);
   const host=trackedHost(panel.dataset.host);
