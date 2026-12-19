@@ -33,7 +33,10 @@ try {
       if(fail)return route.fulfill({status:503,contentType:"application/json",body:JSON.stringify({ok:false})});
       // The real endpoint stores the signup in the CI database. CI serves the
       // site on 127.0.0.1 while its configured origin is https://wefix.pics.
-      await route.continue({headers:{...req.headers(),origin:"https://wefix.pics"}});
+      // Chromium won't let a route rewrite Origin, so forward it ourselves.
+      const response=await route.fetch({headers:{...req.headers(),origin:"https://wefix.pics"}});
+      if(response.status()!==200)console.error("waitlist endpoint returned",response.status(),await response.text());
+      await route.fulfill({response});
     });
     const assetErrors=[];
     page.on("response",response=>{if(response.url().startsWith(base+"/")&&/\/(?:assets|css|js)\//.test(response.url())&&response.status()>=400)assetErrors.push(response.url());});
@@ -109,6 +112,8 @@ try {
     // Waitlist signups must come from this site's own pages.
     assert.equal((await page.request.post(base+"/api/waitlist",{form:{email:"x@example.invalid",consent:"on"}})).status(),403);
     assert.equal((await page.request.post(base+"/api/waitlist",{headers:{origin:"https://wefix.pics"},form:{email:"not-an-email",consent:"on"}})).status(),400);
+    const joined=await page.request.post(base+"/api/waitlist",{headers:{origin:"https://wefix.pics"},form:{email:"direct@example.invalid",consent:"on"}});
+    assert.equal(joined.status(),200,await joined.text());
     await page.getByRole("link",{name:"Getting started",exact:true}).click();
     await page.getByRole("link",{name:"A fixture help article",exact:true}).click();
     assert(await page.getByText("This is a published fixture.").isVisible());
