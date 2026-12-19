@@ -24,6 +24,7 @@ import {websiteBilling,registerBillingPreview} from "./billing-preview.mjs";
 import {billingWorker} from "./billing-worker.mjs";
 import {stripeClient} from "./stripe.mjs";
 import {registerWaitlist} from "./waitlist.mjs";
+import {DEFAULT_LOCALE,LOCALES,splitLocale,isLocalizedPath,localizedPath,localizeHtml,translatedPaths,withLocale} from "./i18n.mjs";
 const billing=websiteBilling(pool,origin);
 // Do not accept checkout traffic until the configured account and Prices are verified.
 const provider=stripeClient(billing.config);
@@ -44,6 +45,31 @@ const app=express();app.disable("x-powered-by");
 app.set("trust proxy",false);
 const authHandler=toNodeHandler(auth);
 const telemetry=new Telemetry();
+// Languages: /es/... is served by the same routes as /... with Spanish text.
+// Runs first so every later middleware and route sees the unprefixed path.
+app.use((req,res,next)=>{
+  const {locale,path:bare,bare:isBare}=splitLocale(req.path);
+  const query=req.originalUrl.includes("?")?req.originalUrl.slice(req.originalUrl.indexOf("?")):"";
+  if(locale!==DEFAULT_LOCALE&&(req.method==="GET"||req.method==="HEAD")){
+    if(isBare)return res.redirect(301,"/"+locale+"/"+query);
+    if(isLocalizedPath(bare))req.url=bare+query;
+  }
+  res.locals.locale=locale;
+  const send=res.send.bind(res);
+  res.send=body=>{
+    const type=res.get("Content-Type");
+    if(typeof body==="string"&&(!type||type.includes("html"))&&body.includes("</head>"))body=localizeHtml(body,locale,req.path);
+    return send(body);
+  };
+  // Keep visitors in their language when a route redirects within the site.
+  const redirect=res.redirect.bind(res);
+  res.redirect=(...args)=>{
+    const i=args.length-1;
+    if(typeof args[i]==="string")args[i]=localizedPath(locale,args[i]);
+    return redirect(...args);
+  };
+  withLocale(locale,next);
+});
 const routeGroup=p=>p.startsWith("/api/auth/")?"auth":p.startsWith("/help/conversations")?"support":p.startsWith("/help")?"help":(p.startsWith("/api/wefix/")||p.startsWith("/api/wefix-media/"))?"processing":p.startsWith("/api/waitlist")?"waitlist":p.startsWith("/app")?"app":"website";
 app.use((req,res,next)=>{
   const started=performance.now(),group=routeGroup(req.path);
@@ -338,14 +364,14 @@ app.get("/robots.txt",(_req,res)=>res.type("text/plain").set("Cache-Control","pu
 app.get("/sitemap.xml",async(_req,res)=>{
   let help=null;
   try{help=await getHelp();}catch(err){if(!(err instanceof Unavailable))throw err;}
-  res.type("application/xml").set("Cache-Control","public, max-age=3600").send(sitemapXml(help,indexedLegalPages));
+  res.type("application/xml").set("Cache-Control","public, max-age=3600").send(sitemapXml(help,[...LOCALES.filter(code=>code!==DEFAULT_LOCALE).flatMap(code=>translatedPaths().map(p=>localizedPath(code,p))),...indexedLegalPages]));
 });
 app.get("/404.html",(_req,res)=>res.sendFile(path.join(root,"404.html")));
 app.get(["/","/index.html","/privacy.html","/cookies.html","/terms.html","/acceptable-use.html"],async(req,res)=>{
   const page=res.locals.analytics;
   const file=req.path==="/index.html"||req.path==="/"?"index.html":req.path.slice(1);
   legalRobots(res,file);
-  if(!page.preferences)return res.sendFile(path.join(root,file));
+  // Read rather than sendFile so the page is localised and gets consent controls.
   const html=await readFile(path.join(root,file),"utf8");
   return res.type("html").send(renderAnalytics(html,page));
 });

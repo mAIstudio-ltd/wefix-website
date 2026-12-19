@@ -1,3 +1,4 @@
+import {t} from "./i18n.mjs";
 // FIX-55: infrastructure only until FIX-19 is approved in a reviewed change.
 export const analyticsPolicyApproved = false;
 export const productionContainer = "GTM-KP4VPD6Z";
@@ -64,19 +65,19 @@ export function analyticsCsp(page) {
 }
 // The banner opens on first visit; afterwards it stays closed and a
 // "Cookie settings" button in the footer reopens it.
-const footerNav=/(<nav aria-label="Footer">[\s\S]*?)(<\/nav>)/;
+const footerNav=/(<nav aria-label="Footer"[^>]*>[\s\S]*?)(<\/nav>)/;
 export function renderAnalytics(html,page) {
   if(!page.preferences)return html;
   const id=containerId(page.containerId);
   const markup='<link rel="stylesheet" href="/css/analytics-consent.css">'+
-    '<aside id="analytics-consent" class="analytics-consent" aria-label="Cookie settings" data-container="'+id+'" data-load="'+(page.load?"yes":"no")+'" data-host="'+(page.host==="uat.wefix.pics"?"uat.wefix.pics":"wefix.pics")+'"'+(page.choice?' hidden':'')+'>'+
-    '<section id="analytics-options"><h2>Analytics cookies</h2>'+
-    '<p>Optional analytics helps us understand how WeFix is used. We use Google Analytics for this purpose. You can accept or reject analytics and change your choice at any time. Essential website functions remain available.</p>'+
-    '<p><a href="/privacy.html">Privacy policy</a> · <a href="/cookies.html">Cookie policy</a></p>'+
-    '<div class="analytics-actions"><button type="button" data-choice="accepted">Accept analytics</button><button type="button" data-choice="rejected">Reject analytics</button></div>'+
-    '<p role="status" data-consent-status>'+(page.choice==="accepted"?"Analytics accepted.":page.choice==="rejected"?"Analytics rejected.":"No preference saved.")+'</p></section></aside>'+
+    '<aside id="analytics-consent" class="analytics-consent" aria-label="'+t("consent.label")+'" data-container="'+id+'" data-load="'+(page.load?"yes":"no")+'" data-host="'+(page.host==="uat.wefix.pics"?"uat.wefix.pics":"wefix.pics")+'"'+(page.choice?' hidden':'')+'>'+
+    '<section id="analytics-options"><h2>'+t("consent.title")+'</h2>'+
+    '<p>'+t("consent.body")+'</p>'+
+    '<p><a href="/privacy.html">'+t("consent.privacy")+'</a> · <a href="/cookies.html">'+t("consent.cookies")+'</a></p>'+
+    '<div class="analytics-actions"><button type="button" data-choice="accepted">'+t("consent.accept")+'</button><button type="button" data-choice="rejected">'+t("consent.reject")+'</button></div>'+
+    '<p role="status" data-consent-status>'+t(page.choice==="accepted"?"consent.accepted":page.choice==="rejected"?"consent.rejected":"consent.none")+'</p></section></aside>'+
     '<script type="module" src="/js/analytics-consent.js"></script>';
-  const settings='<button type="button" class="footer-cookie-settings" data-cookie-settings aria-controls="analytics-consent" aria-expanded="'+(page.choice?"false":"true")+'">Cookie settings</button>';
+  const settings='<button type="button" class="footer-cookie-settings" data-cookie-settings aria-controls="analytics-consent" aria-expanded="'+(page.choice?"false":"true")+'">'+t("consent.settings")+'</button>';
   return html.replace(footerNav,(_,open,close)=>open+settings+close).replace("</body>",markup+"</body>");
 }
 

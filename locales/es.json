@@ -1,0 +1,201 @@
+{
+  "locale": {
+    "name": "Español",
+    "htmlLang": "es",
+    "ogLocale": "es_ES"
+  },
+  "nav": {
+    "label": "Principal",
+    "home": "Inicio de WeFix",
+    "skip": "Saltar al contenido",
+    "what": "Qué hace",
+    "examples": "Ejemplos",
+    "how": "Cómo funciona",
+    "pricing": "Precios",
+    "earlyBird": "Lista de espera",
+    "questions": "Preguntas",
+    "help": "Ayuda",
+    "upload": "Sube una foto"
+  },
+  "footer": {
+    "label": "Pie de página",
+    "legal": "© WeFix. Los datos de la empresa se añadirán antes del lanzamiento.",
+    "privacy": "Privacidad",
+    "terms": "Condiciones"
+  },
+  "language": {
+    "label": "Idioma",
+    "switchTo": "Cambiar a {language}"
+  },
+  "consent": {
+    "label": "Configuración de cookies",
+    "title": "Cookies de analítica",
+    "body": "La analítica opcional nos ayuda a entender cómo se usa WeFix. Para ello usamos Google Analytics. Puedes aceptar o rechazar la analítica y cambiar tu elección cuando quieras. Las funciones esenciales del sitio siguen disponibles.",
+    "privacy": "Política de privacidad",
+    "cookies": "Política de cookies",
+    "accept": "Aceptar analítica",
+    "reject": "Rechazar analítica",
+    "accepted": "Analítica aceptada.",
+    "rejected": "Analítica rechazada.",
+    "none": "No se ha guardado ninguna preferencia.",
+    "settings": "Configuración de cookies"
+  },
+  "home": {
+    "meta": {
+      "title": "WeFix: amplía fotos pequeñas y restaura las antiguas",
+      "description": "WeFix amplía fotos de baja resolución y repara arañazos, decoloración, manchas y desenfoque en copias antiguas. Una subida, una herramienta.",
+      "ogDescription": "Amplía fotos de baja resolución y repara arañazos, decoloración, manchas y desenfoque en copias antiguas. Una subida, una herramienta.",
+      "ogImageAlt": "WeFix: cada píxel, de vuelta en su sitio. Comparación del antes y el después de una foto de una cabaña junto a un lago."
+    },
+    "hero": {
+      "tablist": "Elige una demostración",
+      "h1_1": "Cada píxel, de vuelta en su sitio.",
+      "p_1": "WeFix amplía fotos de baja resolución y repara arañazos, decoloración y manchas en copias antiguas. Una subida, una herramienta.",
+      "a_1": "Ver precios",
+      "button_1": "Ampliar",
+      "button_2": "Restaurar",
+      "alt_1": "Una cabaña junto a un lago al anochecer entre pinos, nítida, con cada cristal de las ventanas y cada tablón visibles.",
+      "arialabel_1": "Compara el original con el resultado de WeFix",
+      "p_2": "Ilustración de ejemplo. El original mide 96 píxeles de ancho y se muestra ampliado. El resultado mide 1440 píxeles de ancho. Arrastra el control o usa las teclas de flecha.",
+      "alt_2": "La misma escena del lago restaurada: colores limpios, sin arañazos, manchas ni polvo.",
+      "arialabel_2": "Compara el original dañado con el resultado restaurado",
+      "p_3": "Ilustración de ejemplo. El original está descolorido, doblado, arañado y manchado. Arrastra el control o usa las teclas de flecha."
+    },
+    "compare": {
+      "original": "Original"
+    },
+    "waitlist": {
+      "h2_1": "Si te apuntas pronto, tienes dos ampliaciones 4K gratis.",
+      "p_1": "Únete a la lista de espera y tus dos ampliaciones 4K te estarán esperando cuando WeFix se lance. La fecha de lanzamiento se anunciará próximamente.",
+      "label_1": "Correo electrónico",
+      "button_1": "Unirme a la lista",
+      "consent": "Acepto recibir correos sobre el lanzamiento de WeFix y mis ampliaciones gratuitas.",
+      "note": "Una oferta por persona. Consulta el <a href=\"/terms.html\">borrador de las condiciones</a> y la <a href=\"/privacy.html\">política de privacidad</a>."
+    },
+    "what": {
+      "h2_1": "Dos tareas, una sola subida.",
+      "h3_1": "Ampliar",
+      "p_1": "Haz que una foto pequeña sea lo bastante grande para imprimirla o recortarla. WeFix añade el detalle que la cámara nunca registró en lugar de estirar lo que ya hay.",
+      "li_1": "Fotos del móvil y archivos de cámaras digitales antiguas",
+      "li_2": "Capturas de pantalla e imágenes web que necesitas más grandes",
+      "li_3": "Bordes más nítidos, sin halos ni aspecto de plástico",
+      "h3_2": "Restaurar",
+      "p_2": "Repara los daños en copias y negativos escaneados, y recupera el color y el contraste que el tiempo se llevó.",
+      "li_4": "Arañazos, dobleces, polvo y manchas",
+      "li_5": "Colores apagados y contraste desvaído",
+      "li_6": "Desenfoque y grano en fotos familiares"
+    },
+    "examples": {
+      "h2_1": "Cuatro tipos de daño, cuatro soluciones.",
+      "p_1": "La mayoría de las copias antiguas se estropean de una de estas formas. Arrastra cada control para comparar.",
+      "alt_1": "La escena de la cabaña junto al lago, limpia y sin arañazos ni polvo.",
+      "arialabel_1": "Compara el original con el resultado de WeFix: arañazos y polvo",
+      "alt_2": "La escena de la cabaña junto al lago con el color y el contraste restaurados por completo.",
+      "arialabel_2": "Compara el original con el resultado de WeFix: colores apagados",
+      "alt_3": "La escena de la cabaña junto al lago sin manchas, dobleces ni esquinas rotas.",
+      "arialabel_3": "Compara el original con el resultado de WeFix: manchas, dobleces y roturas",
+      "alt_4": "La escena de la cabaña junto al lago, nítida y con un grano fino.",
+      "arialabel_4": "Compara el original con el resultado de WeFix: desenfoque y grano",
+      "p_2": "Ilustraciones de ejemplo creadas para esta página. Antes del lanzamiento las sustituiremos por pares reales de antes y después.",
+      "caption_1": "<strong>Arañazos y polvo</strong> Líneas blancas, pelos y motas de años en un álbum o un cajón.",
+      "caption_2": "<strong>Colores apagados</strong> Contraste desvaído y un tono amarillento por la luz y el paso del tiempo.",
+      "caption_3": "<strong>Manchas, dobleces y roturas</strong> Cercos de agua, marcas de pliegues y esquinas que faltan, rellenados.",
+      "caption_4": "<strong>Desenfoque y grano</strong> Foco suave y grano de película en fotos familiares."
+    },
+    "how": {
+      "h2_1": "Sube, elige y descarga.",
+      "h3_1": "Sube",
+      "p_1": "Añade un escaneo o una foto de tu móvil.",
+      "h3_2": "Elige",
+      "p_2": "Elige ampliar, restaurar o ambas cosas. Si eliges ambas, primero se reparan los daños y después se amplía la foto.",
+      "h3_3": "Descarga",
+      "p_3": "Compara el resultado con tu original y descarga el archivo a resolución completa."
+    },
+    "who": {
+      "h2_1": "Pensado para esa caja del armario.",
+      "h3_1": "Álbumes familiares",
+      "p_1": "Escanea las copias que guardó tu familia, repáralas y haz copias lo bastante grandes para enmarcarlas o compartirlas.",
+      "h3_2": "Fotógrafos y copisterías",
+      "p_2": "Amplía archivos de clientes para imprimir y repara originales escaneados, con lotes procesados de una vez.",
+      "h3_3": "Archivos y genealogistas",
+      "p_3": "Vuelve a hacer legibles los documentos históricos y familiares. Conserva tu escaneo original junto al resultado."
+    },
+    "trust": {
+      "h2_1": "Tus fotos, tu decisión.",
+      "h3_1": "Normas de uso",
+      "li_1": "Sube solo fotos que sean tuyas o que tengas permiso para editar.",
+      "li_2": "WeFix no crea imágenes explícitas de personas reales.",
+      "li_3": "Los resultados se crean con IA. Los detalles finos, como caras y textos pequeños, pueden diferir del original, así que compáralos antes de descargar.",
+      "h3_2": "Privacidad",
+      "li_4": "Cuánto tiempo se conservan las fotos y quién puede verlas se detallará en la política de privacidad antes del lanzamiento.",
+      "li_5": "Tu archivo original nunca se sustituye. Descargas el resultado como un archivo nuevo.",
+      "a_1": "Lee el borrador de la política de privacidad"
+    },
+    "pricing": {
+      "h2_1": "Paga solo por lo que usas.",
+      "h3_1": "Vista previa",
+      "p_1": "Mira el resultado en baja resolución antes de gastar nada.",
+      "div_1": "Gratis",
+      "h3_2": "Packs de créditos",
+      "p_2": "Compra créditos y úsalos para ampliar, restaurar o ambas cosas.",
+      "h3_3": "Estudios y archivos",
+      "p_3": "Grandes lotes para fotógrafos, copisterías y archivos familiares, con apoyo para tu forma de trabajar.",
+      "div_2": "Hablemos",
+      "h3_4": "Packs de créditos",
+      "li_1": "Puedes comparar cada resultado con tu original antes de pagar por descargarlo.",
+      "li_2": "Ampliar, restaurar o hacer ambas cosas usa los mismos créditos. Aquí indicaremos las cantidades exactas.",
+      "li_3": "Las fotos que no se procesan correctamente no se cobran.",
+      "p_4": "Los precios y las condiciones son provisionales hasta el lanzamiento.",
+      "from": "€ — <small>por foto</small>"
+    },
+    "faq": {
+      "h2_1": "Preguntas.",
+      "summary_1": "¿Puedo ampliar y restaurar a la vez?",
+      "p_1": "Sí. Elige ambas y WeFix primero repara los daños y después amplía la foto.",
+      "summary_2": "¿Cuánto puedo ampliar una foto?",
+      "p_2": "Antes del lanzamiento indicaremos aquí los límites de tamaño del resultado.",
+      "summary_3": "¿Qué tipos de archivo puedo subir?",
+      "p_3": "Antes del lanzamiento indicaremos aquí los tipos de archivo admitidos y el tamaño máximo.",
+      "summary_4": "¿Cómo debo escanear una copia antigua?",
+      "p_4": "Escanea en color a 600 ppp o más, incluso las copias en blanco y negro, con la foto bien plana sobre el cristal. Si usas el móvil, haz la foto con luz uniforme, sin reflejos ni sombras. Cuanto más limpio sea el escaneo, mejor será el resultado.",
+      "summary_5": "¿Cambiará el aspecto de las personas?",
+      "p_5": "WeFix intenta que las caras y los detalles se mantengan fieles al original, pero los resultados de la IA pueden diferir de la imagen de partida, sobre todo en zonas muy pequeñas o muy dañadas. Compara siempre con tu original antes de descargar.",
+      "summary_6": "¿Puede arreglar una esquina rota o que falta?",
+      "p_6": "Puede rellenar huecos pequeños y bordes rotos deduciendo lo que había. Cuanto mayor sea la zona que falta, menos fiable será el relleno, así que toma las reparaciones grandes como un buen punto de partida.",
+      "summary_7": "¿Qué pasa con mis fotos después de subirlas?",
+      "p_7": "Cuánto tiempo se conservan las fotos y quién puede verlas se publicará en la política de privacidad antes del lanzamiento.",
+      "summary_8": "¿De quién puedo subir fotos?",
+      "p_8": "Solo fotos que sean tuyas o que tengas permiso para editar. WeFix no crea imágenes explícitas de personas reales."
+    },
+    "cta": {
+      "h2_1": "Empieza con una foto.",
+      "p_1": "Súbela, mira el resultado y decide a partir de ahí."
+    }
+  },
+  "client": {
+    "consent": {
+      "stuck": "La analítica está detenida en esta pestaña, pero tu navegador sigue indicando que la aceptaste. Permite los cambios de cookies y vuelve a rechazar la analítica.",
+      "saveFailed": "No se ha podido guardar tu preferencia. La analítica está detenida en esta página. Revisa la configuración de cookies de tu navegador."
+    },
+    "waitlist": {
+      "openingSoon": "Muy pronto",
+      "opensShortly": "La lista de espera abrirá en breve. Vuelve pronto.",
+      "invalidEmail": "Introduce un correo electrónico válido.",
+      "consentRequired": "Marca la casilla para aceptar recibir correos.",
+      "joined": "Ya estás en la lista. Te escribiremos en el lanzamiento.",
+      "failed": "No se ha podido completar. Comprueba tu conexión e inténtalo de nuevo."
+    },
+    "pricing": {
+      "loading": "Cargando los precios actuales…",
+      "credit": "{count} crédito",
+      "credits": "{count} créditos",
+      "small": "Pequeño",
+      "medium": "Mediano",
+      "large": "Grande",
+      "perCredit": "por crédito",
+      "from": "desde {price}",
+      "sameCredits": "Ampliar, restaurar o hacer ambas cosas usa los mismos créditos.",
+      "checkoutPrices": "Los precios de los packs son los que se cobran al pagar."
+    }
+  }
+}

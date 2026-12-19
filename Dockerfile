@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 COPY server ./server
+COPY locales ./locales
 COPY assets ./assets
 COPY css ./css
 COPY js ./js

@@ -1,6 +1,7 @@
-"""Freeze the original marketing contract; allow reviewed Help Centre and live pricing additions."""
+"""Freeze the original marketing contract; allow reviewed Help Centre, live pricing and language additions."""
 import hashlib
 import pathlib
+import re
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -9,11 +10,31 @@ ORIGINAL_HTML = ROOT / "tests/fixtures/marketing-original.html"
 def git_blob(data):
     return hashlib.sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
 
+def without_i18n_markup(html):
+    """Remove the language markup (docs/i18n.md) so the English source can be compared."""
+    html = re.sub(rb' data-i18n(?:-html|-attr)?="[^"]*"', b"", html)
+    html = re.sub(rb"\n *<!--wefix:lang-switch(?::\w+)?-->", b"", html)
+    marked = b'<input type="checkbox" name="consent" required> <span>I agree to be emailed about the WeFix launch and my free upscales.</span></label>'
+    assert html.count(marked) == 1
+    return html.replace(marked, b'<input type="checkbox" name="consent" required> I agree to be emailed about the WeFix launch and my free upscales.</label>')
+
+def without_i18n_script(js):
+    """Turn translated strings back into their English fallbacks (js/i18n.js)."""
+    js, helpers = re.subn(rb"// Page language strings \(js/i18n.js\)[\s\S]*?const INTL = [^\n]*\n\n", b"", js)
+    assert helpers == 1
+    js = re.sub(rb'T\("[\w.]+", ("(?:[^"\\]|\\.)*")\)', rb"\1", js)
+    server_links = (b'// The server already points these links at the app in the page language.\n'
+                    b'document.querySelectorAll("[data-app-link]").forEach((a) => {\n'
+                    b'  if (!APP_URL) a.addEventListener("click", (e) => e.preventDefault());\n});')
+    assert js.count(server_links) == 1
+    return js.replace(server_links, b'document.querySelectorAll("[data-app-link]").forEach((a) => {\n'
+                      b'  if (APP_URL) a.href = APP_URL;\n  else a.addEventListener("click", (e) => e.preventDefault());\n});')
+
 class MarketingParity(unittest.TestCase):
     def test_exact_original_content_plus_help_links(self):
         original = ORIGINAL_HTML.read_bytes()
         self.assertEqual(git_blob(original), "f33320ea548c212219f10776c7f3f5e334ee05d1")
-        current = (ROOT / "index.html").read_bytes()
+        current = without_i18n_markup((ROOT / "index.html").read_bytes())
         self.assertIn(b'        <a class="help-entry" href="/help">Help Centre</a>\n', current)
         self.assertIn(b'        <a href="/help">Help Centre</a>\n', current)
         current = current.replace(b'        <a class="help-entry" href="/help">Help Centre</a>\n', b"", 1)
@@ -49,6 +70,7 @@ class MarketingParity(unittest.TestCase):
         marker = b"\n// ---------- live pricing ----------\n"
         self.assertEqual(current.count(marker), 1)
         original, pricing = current.split(marker, 1)
+        original = without_i18n_script(original)
         self.assertIn(b"fetch(PRICING_URL,", pricing)
         self.assertIn(b".catch(fallback)", pricing)
         self.assertEqual(original.count(b'const APP_URL = "/app";'), 1)
