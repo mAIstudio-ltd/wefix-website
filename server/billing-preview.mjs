@@ -33,7 +33,7 @@ export function registerBillingPreview(app,{user,sameOrigin,noStore,config,servi
   if(!["test","live"].includes(config.mode))throw fail(503);
   const accountPage=(html,active)=>html.replace(/<header class="top">[\s\S]*?<\/header>/,accountHeader("account"))
     .replace("</head>",'<link rel="stylesheet" href="/css/account-nav.css"><script src="/js/auth.js" defer></script><script type="module" src="/js/account-ui.js"></script></head>')
-    .replace("<h1>Account</h1>","<h1>Account</h1>"+accountSubnav(active))
+    .replace("<h1 data-i18n=\"tool.top.a_4\">Account</h1>",m=>m+accountSubnav(active))
     .replace("<body>",'<body class="wefix-page-shell wefix-portal-shell">')
     .replace("</body>",footer+"</body>");
   const checkoutPage=async(_req,res)=>{

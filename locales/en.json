@@ -196,6 +196,578 @@
       "from": "from {price}",
       "sameCredits": "Upscaling, restoration and both together use the same credits.",
       "checkoutPrices": "Pack prices are the ones charged at checkout."
+    },
+    "auth": {
+      "unavailable": "Sign-in is unavailable. Please try again.",
+      "signOutFailed": "Unable to sign out. Please try again."
+    },
+    "help": {
+      "oneFound": "{count} article found",
+      "manyFound": "{count} articles found",
+      "noMatches": "No matching articles. Try different or fewer keywords, browse by topic, or contact support.",
+      "enterTopic": "Enter a topic such as restore, upload or credits."
+    },
+    "emailConfirm": {
+      "incomplete": "This link is incomplete. Request a new sign-in link.",
+      "failed": "This link could not be verified. Request a new sign-in link."
+    },
+    "billing": {
+      "requestUnavailable": "Payment request unavailable. Please try again or check your account.",
+      "verifiedSignIn": "Payment verified. Sign in again to check credit allocation.",
+      "signInExisting": "Sign in again to check the existing purchase.",
+      "verifiedPending": "Payment verified. Credits are still being added automatically. You can leave this page and check your purchase history later.",
+      "notVerified": "Payment is not yet verified. You can check the existing purchase again or return to your purchase history.",
+      "creditsAdded": "Payment verified. Your credits have been added.",
+      "creditsAdding": "Payment verified. Your credits are being added.",
+      "review": "Your payment requires review. Do not pay again.",
+      "closedNoPayment": "This checkout closed without payment. You can choose another package.",
+      "continueOrChoose": "Continue your existing payment or choose a different package.",
+      "closed": "This checkout is closed to further payment. Choose a different package.",
+      "checking": "Checking your payment…",
+      "noActive": "No active purchase found. Choose a package to continue.",
+      "refreshFailed": "Payment verified. Unable to refresh credit allocation. Please check again; do not pay again.",
+      "verifyFailed": "Unable to verify payment yet. Please check again. Do not pay again.",
+      "cancelUnconfirmed": "Unable to confirm that this checkout was cancelled. Check payment status before paying again.",
+      "loadingForm": "Loading secure payment form…",
+      "tooMany": "Too many checkout attempts. Please wait a minute and check status.",
+      "openFailed": "Checkout could not be opened. Check payment status before retrying.",
+      "packageGone": "This package is no longer available. Cancel the checkout if available.",
+      "chooseAnother": "Choose another credit package.",
+      "confirmFailed": "Payment confirmation did not complete. Check payment status before retrying.",
+      "checkingExisting": "Checking for an existing purchase…",
+      "bestValue": "Best value",
+      "small": "Small",
+      "medium": "Medium",
+      "large": "Large",
+      "returnFailed": "Unable to verify the returned payment. Check your purchase history before paying again.",
+      "unavailable": "Checkout unavailable. Return to your account and try again.",
+      "pay": "Pay {amount}",
+      "credits": "{count} credits",
+      "buyFor": "Buy for {amount}"
+    },
+    "cards": {
+      "checkDetails": "Check your card details",
+      "notVerified": "Card could not be verified",
+      "unavailable": "Card request unavailable",
+      "card": "Card",
+      "makeDefault": "Make default",
+      "edit": "Edit",
+      "remove": "Remove",
+      "none": "No saved cards yet.",
+      "loading": "Loading payment methods…",
+      "loadFailed": "Unable to load cards. Reopen Payment methods to try again.",
+      "loadingForm": "Loading secure card form…",
+      "formFailed": "Unable to load the secure card form.",
+      "saving": "Saving card…",
+      "saved": "Card saved.",
+      "acceptedAgain": "Card details accepted. Select Save card again to finish verification.",
+      "verifyDetails": "Card could not be verified. Check your details before trying again.",
+      "updating": "Updating card…",
+      "removed": "Card removed.",
+      "updated": "Card updated.",
+      "listFailed": "Unable to load payment methods.",
+      "changeUnconfirmed": "Unable to confirm the change. Check your card list.",
+      "verifyFailed": "Unable to verify the card. Check your saved cards.",
+      "expires": "Expires {date}",
+      "confirmRemove": "Remove {card} from WeFix?"
+    },
+    "credits": {
+      "loading": "Loading credit history…",
+      "notConnected": "Credit history is not connected yet.",
+      "purchased": "Credits purchased",
+      "testOnly": "Test credits only. Photo-job credit changes are not connected in this environment.",
+      "none": "No credit changes yet.",
+      "failed": "Unable to load credit history. Try again.",
+      "tryAgain": "Try again"
+    },
+    "history": {
+      "notVerified": "Payment not yet verified",
+      "checkExisting": "Check the existing purchase before paying again.",
+      "received": "Payment received — adding credits",
+      "autoAllocated": "Your credits will be allocated automatically. You do not need to pay again.",
+      "added": "Credits added",
+      "addedDetail": "Payment verified and credits allocated.",
+      "expired": "Checkout expired",
+      "expiredDetail": "This checkout expired without payment.",
+      "review": "Payment under review",
+      "reviewDetail": "Do not pay again. Check your purchase status or contact support if needed.",
+      "unavailable": "Purchase information unavailable",
+      "receipt": "View Stripe receipt",
+      "loading": "Loading purchases…",
+      "caption": "Purchases are shown newest first. Only verified payments are shown.",
+      "none": "No purchases yet.",
+      "failed": "Unable to load purchase history. Please try again.",
+      "heading": "{count} credits — {amount}",
+      "reference": "Reference: {id}"
+    },
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next"
+    },
+    "account": {
+      "balanceUnavailable": "Credit balance unavailable",
+      "historyAvailable": "Your purchase history is available.",
+      "credits": "Credits",
+      "cardsFailed": "Unable to load payment methods.",
+      "historyFailed": "Unable to load credit history.",
+      "creditCount": "{count} credits"
+    },
+    "stripe": {
+      "unavailable": "Payment form unavailable",
+      "totalMismatch": "Payment total could not be verified. Reload checkout.",
+      "failed": "Payment could not be completed. Check your payment details."
+    },
+    "preview": {
+      "badFile": "Choose a JPEG, PNG or WebP photo up to 25 MB.",
+      "chosen": "The chosen photo",
+      "selected": "Photo selected. No file has been uploaded.",
+      "previewFailed": "This photo could not be previewed.",
+      "customSize": "Enter a width, a height or both (64 to 8192 pixels). The photo keeps its shape and fits inside them.",
+      "fourK": "4K makes the long side 3840 pixels. It never makes a photo smaller.",
+      "larger": "The photo is made larger while keeping its shape."
+    },
+    "tool": {
+      "errors": {
+        "upload": "We couldn't upload your photo. Check the file and try again.",
+        "createOrder": "We couldn't confirm your job started. Check Recent jobs before trying again.",
+        "cancelOrder": "We couldn't confirm the cancellation. Refresh Recent jobs to check its status.",
+        "orders": "We couldn't refresh your jobs. Your existing jobs may still be running.",
+        "photos": "We couldn't load your uploads. Please try again.",
+        "results": "We couldn't load your fixed photos. Please try again.",
+        "credits": "We couldn't refresh your credits. Please try again.",
+        "report": "We couldn't send your report. Please try again.",
+        "deletePhoto": "We couldn't confirm deletion of your upload. Refresh My photos to check.",
+        "deleteResult": "We couldn't confirm deletion of your fixed photo. Refresh My photos to check.",
+        "deleteUploads": "We couldn't confirm deletion of your uploads. Refresh My photos to check.",
+        "deletePhotos": "We couldn't confirm deletion of your photos. Refresh the page to check.",
+        "connect": "We couldn't connect to the photo service. Please try again.",
+        "signInAgain": "Please sign in again.",
+        "wait": "Please wait a moment before trying again.",
+        "tooLarge": "That photo is too large. Choose a photo up to 25 MB.",
+        "noCredits": "You don't have enough available credits for this job. Check your credit balance.",
+        "activeJobs": "Wait for active jobs or cancel them first.",
+        "notFound": "We couldn't find that photo. Choose it again or upload another.",
+        "reference": "Support reference: {reference}."
+      },
+      "contactSupport": "Contact support about this problem",
+      "emailSent": "Check your email for a sign-in link.",
+      "emailFailed": "Unable to send a link. Please try again later.",
+      "signInUnavailable": "Sign-in is unavailable. Please try again.",
+      "signOutFailed": "Unable to sign out. Please try again.",
+      "migration": {
+        "tooMany": "Too many attempts. Please try again later.",
+        "failed": "Unable to verify your account. Check the code or try again later.",
+        "sent": "If an eligible account exists, we have sent a code. Check your email."
+      },
+      "chosen": "The chosen photo",
+      "badType": "Use a JPEG, PNG or WebP photo.",
+      "uploading": "Uploading…",
+      "consentText": "I own or have permission to edit this photo and consent to processing under the WeFix privacy policy.",
+      "notUploaded": "Not uploaded.",
+      "uploadedSmall": "Uploaded. This photo is small, so upscaling will help most.",
+      "uploaded": "Uploaded.",
+      "customSize": "Enter a width, a height or both (64 to 8192 pixels). The photo keeps its shape and fits inside them. The photo is made to that size, larger or smaller.",
+      "fourK": "4K makes the long side 3840 pixels. It never makes a photo smaller.",
+      "fix": "Fix this photo",
+      "chooseFirst": "Choose a photo first.",
+      "enterSize": "Enter a width, a height or both.",
+      "starting": "Starting…",
+      "started": "Started. You can leave this page; the photo keeps being made.",
+      "fixedPhoto": "The fixed photo",
+      "compare": "Compare the original with the fixed photo",
+      "original": "Original",
+      "upscale": "Upscale",
+      "restore": "Restore",
+      "both": "Restore and upscale",
+      "fixed": "Fixed",
+      "waiting": "Waiting to start",
+      "working": "Working",
+      "done": "Done",
+      "failed": "We couldn't fix this photo. Check your credit history for returned credits.",
+      "cancelled": "Cancelled",
+      "progress": "Progress",
+      "cancel": "Cancel",
+      "download": "Download",
+      "deleteUpload": {
+        "title": "Delete this upload?",
+        "text": "Photos already made from it are kept."
+      },
+      "delete": "Delete",
+      "deleteUploads": {
+        "title": "Delete all uploads?",
+        "text": "This deletes your original uploads. Fixed photos are kept.",
+        "ok": "Delete all"
+      },
+      "originalDeleted": "The original upload was deleted.",
+      "reportPrompt": "What's wrong with this photo? (optional)",
+      "reportThanks": "Thanks. We'll look at it.",
+      "deleteResult": {
+        "title": "Delete this photo?",
+        "text": "It's deleted for good. Download it first if you want to keep it."
+      },
+      "history": {
+        "welcome": "Welcome credits",
+        "earlyBirdUpscales": "Early-bird upscales",
+        "earlyBird": "Early-bird credits",
+        "grant": "Credits added",
+        "order": "Photo fixed",
+        "refund": "Returned after a failed job",
+        "adjust": "Adjusted",
+        "purchase": "Purchased credits",
+        "reversal": "Purchase reversed"
+      },
+      "deleteAll": {
+        "title": "Delete all your WeFix photos?",
+        "text": "Every upload and fixed photo is deleted for good. Your account and credits stay.",
+        "ok": "Delete all photos",
+        "word": "DELETE"
+      },
+      "title": {
+        "fix": "Fix a photo",
+        "photos": "My photos",
+        "account": "Account"
+      },
+      "plural": {
+        "credit": {
+          "one": "{count} credit",
+          "other": "{count} credits"
+        },
+        "photo": {
+          "one": "{count} photo",
+          "other": "{count} photos"
+        },
+        "fixed_photo": {
+          "one": "{count} fixed photo",
+          "other": "{count} fixed photos"
+        },
+        "upload": {
+          "one": "{count} upload",
+          "other": "{count} uploads"
+        },
+        "4K_upscale": {
+          "one": "{count} 4K upscale",
+          "other": "{count} 4K upscales"
+        }
+      },
+      "typeToConfirm": "Type {word} to confirm",
+      "openAccount": "{credits}, open your account",
+      "useUpload": "Use the photo uploaded {when}",
+      "overSize": "That photo is over {mb} MB.",
+      "fixCost": "Fix this photo ({credits})",
+      "customSizeLabel": "custom size",
+      "deblur": "deblur",
+      "colourised": "colourised",
+      "style": {
+        "vivid": "vivid",
+        "muted": "muted",
+        "natural": "natural"
+      },
+      "ahead": "Waiting, {count} ahead of you",
+      "minutesLeft": ", about {minutes} min left",
+      "pixels": "{width} × {height} pixels",
+      "openResult": "Open {what}, {date}",
+      "fixUpload": "Fix the photo uploaded {when}",
+      "deleteUploadFrom": "Delete the upload from {when}",
+      "prices": "Prices: Upscale {upscale}, Restore {restore}, Restore and upscale {both}.",
+      "deleted": "Deleted {results} and {uploads}.",
+      "earlyBird": "Your early-bird credits are in: {credits}, enough for {upscales}."
     }
+  },
+  "help": {
+    "description": "Answers about upscaling and restoring photos with WeFix: uploads, results, credits, payments and your account.",
+    "heading": "How can we help?",
+    "home": "Home",
+    "quickHelp": "Quick help",
+    "browseByTopic": "Browse by topic",
+    "articleCount": "{count} article",
+    "articlesCount": "{count} articles",
+    "noArticles": "There are no published articles yet. You can still contact support.",
+    "searchLabel": "Search help articles",
+    "searchPlaceholder": "Try restore, upload or credits",
+    "search": "Search",
+    "clear": "Clear",
+    "browseAll": "Browse all articles",
+    "oneFound": "{count} article found",
+    "manyFound": "{count} articles found",
+    "noMatches": "No matching articles. Try different or fewer keywords, browse by topic, or contact support.",
+    "enterTopic": "Enter a topic such as restore, upload or credits.",
+    "searchResults": "Search results",
+    "allTopics": "All topics",
+    "suggested": "Suggested articles",
+    "noGuides": "There are no published guides for this topic yet.",
+    "allCategories": "All categories",
+    "backToCategory": "Back to category",
+    "related": "Related articles"
+  },
+  "guides": {
+    "getting-started": "First steps with WeFix",
+    "upload": "Uploading photos",
+    "restore": "Restoring and colourising photos",
+    "upscale": "Enlarging photos",
+    "jobs": "Job progress and cancellation",
+    "credits": "Understanding credits and payments",
+    "downloads": "Finding and downloading photos",
+    "account": "Account and sign-in",
+    "privacy": "Privacy and deleting photos",
+    "support": "Getting help"
+  },
+  "topics": {
+    "access_or_sign_in": "Account and sign-in",
+    "photos_and_quality": "Photos and quality",
+    "orders_and_credits": "Jobs and credits",
+    "privacy_or_security": "Privacy and security",
+    "feedback_or_other": "Feedback and other issues"
+  },
+  "tickets": {
+    "title": "My Tickets",
+    "intro": "View your conversations with WeFix Support.",
+    "new": "New ticket",
+    "none": "You have no support tickets yet.",
+    "newTitle": "New ticket",
+    "contact": "Contact support",
+    "warning": "Do not include passwords, payment details or sensitive photos.",
+    "checkTitle": "Check your message",
+    "completeFields": "Please complete all fields.",
+    "tryAgain": "Try again",
+    "back": "Back to My Tickets",
+    "older": "Older messages",
+    "latest": "Latest messages",
+    "you": "You",
+    "support": "WeFix Support",
+    "reply": "Reply",
+    "sendReply": "Send reply",
+    "reopen": "Reopen ticket",
+    "resolve": "Resolve ticket",
+    "subject": "Subject",
+    "topic": "Topic",
+    "chooseTopic": "Choose a topic",
+    "message": "Message",
+    "send": "Send ticket",
+    "suggestionsIntro": "Choose a topic for suggested articles. Links open in a new tab so you can keep your ticket draft. You can still send your ticket without reading them.",
+    "browseOrContinue": "You can browse help or continue with your ticket.",
+    "browseNewTab": "Browse the Help Centre (opens in a new tab)",
+    "status": {
+      "resolved": "Resolved",
+      "waitingForYou": "Waiting for you",
+      "waitingForSupport": "Waiting for support"
+    }
+  },
+  "signIn": {
+    "title": {
+      "upload": "Sign in to upload a photo",
+      "billing": "Sign in to buy credits",
+      "newTicket": "Sign in to contact support",
+      "tickets": "Sign in to My Tickets"
+    },
+    "helpEyebrow": "WeFix Help Centre",
+    "heading": "Sign in",
+    "body": {
+      "upload": "Continue securely with your Google account to upload a photo.",
+      "billing": "Continue securely with your Google account to buy credits.",
+      "newTicket": "Continue securely with your Google account to send your support ticket.",
+      "tickets": "Continue securely with your Google account to view and manage your support tickets."
+    },
+    "failed": "Sign-in did not complete. Please try again.",
+    "google": "Continue with Google",
+    "agree": "By continuing, you agree to the <a href=\"/terms.html\">terms</a> and <a href=\"/privacy.html\">privacy policy</a>."
+  },
+  "deletion": {
+    "unavailableTitle": "Account deletion unavailable",
+    "unavailableHeading": "We couldn't start the deletion",
+    "unavailableBody": "Nothing has been deleted. Please try again in a few minutes, or <a href=\"/help\">contact support</a>.",
+    "deletedTitle": "Account deleted",
+    "deletedHeading": "Your account is being deleted",
+    "deletedBody": "You have been signed out and can no longer sign in to this account. We are deleting your photos, results, support messages and account details. This normally takes a few minutes, and always finishes within 30 days. Once it is done you can sign up again with the same email if you want to.",
+    "deletedHelp": "If you change your mind or have a question, <a href=\"/help\">visit the Help Centre</a>."
+  },
+  "errors": {
+    "notFoundTitle": "Not found",
+    "notFound": "Page not found",
+    "returnHome": "Return home",
+    "unavailableTitle": "Temporarily unavailable",
+    "tryLater": "Please try again later",
+    "failed": "We could not complete that request",
+    "reference": "If you contact support, please include this reference: {reference}.",
+    "contactSupport": "Contact support about this problem",
+    "helpOrEmail": "<a href=\"/help\">Return to Help Centre</a> or email <a href=\"mailto:support@wefix.pics\">support@wefix.pics</a>."
+  },
+  "notFound": {
+    "title": "Page not found | WeFix",
+    "heading": "That page is missing.",
+    "body": "The link may be old or mistyped. <a href=\"/\">Go to the WeFix home page</a>."
+  },
+  "emailConfirm": {
+    "title": "Confirm sign-in | WeFix",
+    "heading": "Confirm sign-in",
+    "body": "Only continue if you requested this link.",
+    "button": "Sign in to WeFix",
+    "return": "Return to WeFix"
+  },
+  "account": {
+    "overview": "Overview",
+    "settings": "Settings",
+    "paymentMethods": "Payment methods",
+    "loading": "Loading…",
+    "viewPayments": "View payments and receipts.",
+    "viewPurchases": "View purchases",
+    "loadingCreditHistory": "Loading credit history…",
+    "profile": "Profile",
+    "name": "Name",
+    "identityNote": "Your sign-in details are managed by your identity provider.",
+    "privacyAndAccount": "Privacy and account",
+    "addCard": "Add card",
+    "addACard": "Add a card",
+    "cardConsent": "By saving this card, you agree to store it for future purchases you initiate on WeFix. No charge is made now.",
+    "saveCard": "Save card",
+    "updateExpiry": "Update expiry date",
+    "saveChanges": "Save changes",
+    "cardsUnavailable": "Saved payment methods are not available yet.",
+    "deleteTitle": "Delete account",
+    "sections": "Account sections",
+    "creditPages": "Credit history pages",
+    "savedCards": "Saved cards",
+    "expiryMonth": "Expiry month",
+    "expiryYear": "Expiry year",
+    "deleteBody": "This signs you out everywhere and closes your WeFix account. Your photos and results are deleted, and any unused credits are lost. We keep payment records only for as long as the law requires, as set out in the <a href=\"/privacy.html\">privacy policy</a>.",
+    "deleteConfirm": "I understand that deleting my account can't be undone."
+  },
+  "checkout": {
+    "top": {
+      "title_1": "Buy credits | WeFix",
+      "p_1": "One-time credit packages. No subscription."
+    },
+    "payment_loading": {
+      "span_1": "Loading payment options…"
+    },
+    "payment": {
+      "h2_1": "Payment details",
+      "button_1": "Pay",
+      "p_1": "Checking for an existing purchase…",
+      "button_2": "Continue payment",
+      "button_3": "Change package",
+      "button_4": "Try checking again",
+      "button_5": "Buy more credits"
+    }
+  },
+  "history": {
+    "top": {
+      "title_1": "Purchase history | WeFix",
+      "p_1": "Track your payments and credit allocation in one place."
+    },
+    "purchase_list": {
+      "p_1": "Purchases are shown newest first. Credit history in Account shows credit changes available in this environment."
+    },
+    "purchasesLabel": "Purchases",
+    "pagesLabel": "Purchase history pages"
+  },
+  "tool": {
+    "top": {
+      "a_2": "Fix a photo",
+      "a_3": "My photos",
+      "a_4": "Account",
+      "credits": "credits"
+    },
+    "signin": {
+      "h1_1": "Sign in to WeFix",
+      "p_1": "Continue securely with your WeFix account.",
+      "label_1": "Email address",
+      "button_2": "Email me a sign-in link",
+      "existing": "Already used WeFix? Sign in with your existing email to keep your photos and credits. <a href=\"/help\">Help Centre</a>"
+    },
+    "migration": {
+      "h1_1": "Connect your existing account",
+      "p_1": "If you previously used WeFix with this email, confirm ownership to keep your existing photos and credits.",
+      "button_1": "Email me a verification code",
+      "label_1": "Verification code",
+      "button_2": "Connect account",
+      "button_3": "Sign out"
+    },
+    "fix": {
+      "b_1": "Choose a photo",
+      "span_1": "JPEG, PNG or WebP, up to 25 MB",
+      "a_1": "Help with uploads",
+      "p_1": "Or one you uploaded before:",
+      "legend_1": "Job",
+      "legend_2": "Size",
+      "span_2": "Custom",
+      "placeholder_1": "auto",
+      "legend_3": "Also",
+      "legend_4": "Colour",
+      "span_3": "How strong the colours are",
+      "span_4": "Natural",
+      "span_5": "Vivid",
+      "span_6": "Muted",
+      "option_1": "Not sure",
+      "placeholder_2": "For example: blue dress, brown eyes, red car",
+      "p_2": "The note can only describe colours.",
+      "button_1": "Fix this photo",
+      "p_3": "Results are made with AI. Faces and small text can come out differently, so compare before you use one. If a job fails, its credits come back.",
+      "h2_1": "Recent jobs",
+      "a_2": "All my photos",
+      "p_4": "Photos you fix appear here while they are made.",
+      "a_3": "Help with jobs",
+      "a_4": "Help with downloads",
+      "step2": "Choose what to fix",
+      "drop": "<b>Choose a photo</b> or drop it here",
+      "choice_2": "<b>Restore</b>Repair scratches, fading, stains and tears.",
+      "choice_3": "<b>Upscale</b>Make it larger and sharper.",
+      "choice_4": "<b>Both</b>Repair first, then enlarge.",
+      "width": "Width (px)",
+      "height": "Height (px)",
+      "sizeNote": "4K makes the long side 3840 pixels. It never makes a photo smaller.",
+      "deblur": "Remove blur and camera shake",
+      "colorize": "Colourise a black and white photo",
+      "era": "Period of the photo",
+      "colours": "Colours you know (optional)"
+    },
+    "photos": {
+      "h2_1": "Fixed photos",
+      "button_1": "Show more",
+      "h2_2": "Uploads",
+      "button_2": "Delete all uploads",
+      "p_1": "The originals you uploaded. Deleting one doesn't delete what was made from it.",
+      "p_2": "No uploads.",
+      "empty": "Nothing fixed yet. <a href=\"#/fix\">Fix your first photo</a>."
+    },
+    "account": {
+      "dt_1": "Email",
+      "dt_2": "Credits",
+      "a_1": "Buy credits",
+      "a_2": "Purchase history",
+      "h2_1": "Credit history",
+      "a_3": "Help with credits",
+      "p_1": "No credit changes yet.",
+      "th_1": "Date",
+      "th_2": "What",
+      "h2_2": "Your data",
+      "p_2": "Your uploads and results are private to your account. You can delete them at any time.",
+      "button_1": "Delete all my WeFix photos",
+      "p_3": "Deletes every upload and result in WeFix. Your account and credits stay.",
+      "button_2": "Delete my account",
+      "p_4": "Self-service account deletion is not available in this migration candidate.",
+      "a_4": "Terms",
+      "a_5": "Privacy"
+    },
+    "viewer": {
+      "h2_1": "Photo",
+      "button_1": "Close",
+      "a_1": "Download",
+      "button_2": "Fix this again",
+      "button_3": "Report a problem",
+      "button_4": "Delete",
+      "a_2": "Help with downloads (opens in a new tab)"
+    },
+    "consent": {
+      "h2_1": "Before you upload",
+      "p_1": "WeFix does not create explicit images of real people.",
+      "button_1": "I agree",
+      "button_2": "Cancel"
+    }
+  },
+  "preview": {
+    "notConnected": "Photo processing is not connected yet.",
+    "jobsEmpty": "Recent jobs will appear here when photo processing is connected.",
+    "libraryNotConnected": "Your photo library is not connected yet.",
+    "uploadsNote": "Your uploaded originals will appear here when photo processing is connected."
   }
 }

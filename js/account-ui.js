@@ -1,3 +1,4 @@
+import {tr as words,intlLocale} from "./i18n-strings.js";
 const $=id=>document.getElementById(id);
 let loading=false,refreshQueued=false,lastBalance=null,failures=0,timer;
 const visible=()=>document.visibilityState==="visible";
@@ -15,7 +16,7 @@ async function balance(){
     if(!response.ok)throw Error();
     const data=await response.json();
     if(data.mode!=="test"||!Number.isSafeInteger(data.credits)||data.credits<0)throw Error();
-    const label=new Intl.NumberFormat().format(data.credits)+" credits";
+    const label=words("account.creditCount","{count} credits",{count:new Intl.NumberFormat(intlLocale()).format(data.credits)});
     if(total&&total.textContent!==label)total.textContent=label;
     if(note)note.textContent="";
     for(const nav of navs){nav.textContent=label;nav.hidden=false;}
@@ -23,9 +24,9 @@ async function balance(){
     lastBalance=data.credits;failures=0;
   }catch{
     failures++;lastBalance=null;
-    if(total)total.textContent="Credit balance unavailable";
-    if(note)note.textContent="Your purchase history is available.";
-    for(const nav of navs)nav.textContent="Credits";
+    if(total)total.textContent=words("account.balanceUnavailable","Credit balance unavailable");
+    if(note)note.textContent=words("account.historyAvailable","Your purchase history is available.");
+    for(const nav of navs)nav.textContent=words("account.credits","Credits");
   }finally{loading=false;if(refreshQueued&&visible()){refreshQueued=false;void balance();}else{refreshQueued=false;schedule();}}
 }
 window.addEventListener("hashchange",()=>{if(visible())void balance();});
@@ -34,6 +35,6 @@ document.addEventListener("visibilitychange",()=>{if(visible())void balance();el
 window.addEventListener("pageshow",e=>{if(e.persisted)void balance();});
 window.addEventListener("pagehide",()=>clearTimeout(timer));
 void balance();
-if($("manage-cards"))import("./card-manager.js").then(({mountCardManager})=>mountCardManager(document,window)).catch(()=>{$("cards-status").textContent="Unable to load payment methods.";});
+if($("manage-cards"))import("./card-manager.js").then(({mountCardManager})=>mountCardManager(document,window)).catch(()=>{$("cards-status").textContent=words("account.cardsFailed","Unable to load payment methods.");});
 
-if($("credit-history-table"))import("./credit-history.js").then(({mountCreditHistory})=>mountCreditHistory(document,window)).catch(()=>{$("credit-history-status").textContent="Unable to load credit history.";});
+if($("credit-history-table"))import("./credit-history.js").then(({mountCreditHistory})=>mountCreditHistory(document,window)).catch(()=>{$("credit-history-status").textContent=words("account.historyFailed","Unable to load credit history.");});

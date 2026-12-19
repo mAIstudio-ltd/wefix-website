@@ -1,6 +1,7 @@
 // Fixed public contexts mapped to the reviewed WeFix Chatwoot manifest.
 // Never interpolate a customer-supplied article destination.
 import {esc} from "./ui.mjs";
+import {translate,currentLocale} from "./i18n.mjs";
 const guide=(title,...keys)=>Object.freeze({title,slugs:Object.freeze(keys.map(k=>"wefix-"+k))});
 export const guides=Object.freeze({
   "getting-started":guide("First steps with WeFix","what-is-wefix","sign-in","upscale-a-photo"),
@@ -21,6 +22,9 @@ const topicGuides=Object.freeze({
   privacy_or_security:["privacy"],
   feedback_or_other:["support"],
 });
+// Guide titles are shown in the page language; the English title is the fallback.
+export const guideTitle=context=>{const key="guides."+context,text=translate(currentLocale(),key);return text===key?guides[context].title:text;};
+export const topicLabel=(key,label)=>{const k="topics."+key,text=translate(currentLocale(),k);return text===k?label:text;};
 export function guideArticles(data,context){
   if(!data||!Object.hasOwn(guides,context))return [];
   const published=new Map(data.articles.map(a=>[a.slug,a]));
@@ -39,7 +43,7 @@ export function relatedArticles(data,article){
 export const articleLinks=(articles,newTab=false)=>"<ul>"+articles.map(a=>'<li><a href="/help/articles/'+esc(a.slug)+'"'+(newTab?' target="_blank" rel="noopener noreferrer"':'')+'>'+esc(a.title)+'</a></li>').join("")+"</ul>";
 export function suggestedGuides(data){
   const contexts=Object.entries(guides).filter(([key])=>guideArticles(data,key).length);
-  return contexts.length?'<section class="app-panel"><h2>Quick help</h2><ul class="guide-links">'+contexts.map(([key,g])=>'<li><a href="/help/guides/'+key+'">'+esc(g.title)+'</a></li>').join("")+'</ul></section>':"";
+  return contexts.length?'<section class="app-panel"><h2>'+translate(currentLocale(),"help.quickHelp")+'</h2><ul class="guide-links">'+contexts.map(([key,g])=>'<li><a href="/help/guides/'+key+'">'+esc(guideTitle(key))+'</a></li>').join("")+'</ul></section>':"";
 }
 // Optional suggestions are made only from an already available public cache.
 // They must not block submission or add provider I/O to an authenticated form.
@@ -49,7 +53,8 @@ export function ticketSuggestions(data,topics){
     const articles=new Map();
     for(const context of topicGuides[key]||[])for(const a of guideArticles(data,context))articles.set(a.slug,a);
     const selected=[...articles.values()].slice(0,4);
-    if(selected.length)groups.push('<div data-support-guidance-topic="'+esc(key)+'"><h3>'+esc(label)+'</h3>'+articleLinks(selected,true)+'</div>');
+    if(selected.length)groups.push('<div data-support-guidance-topic="'+esc(key)+'"><h3>'+esc(topicLabel(key,label))+'</h3>'+articleLinks(selected,true)+'</div>');
   }
-  return '<aside class="app-panel" id="support-guidance-suggestions"><h2>'+(groups.length?'Suggested articles':'Help Centre')+'</h2>'+(groups.length?'<p>Choose a topic for suggested articles. Links open in a new tab so you can keep your ticket draft. You can still send your ticket without reading them.</p>':'<p>You can browse help or continue with your ticket.</p>')+groups.join("")+'<p><a href="/help" target="_blank" rel="noopener noreferrer">Browse the Help Centre (opens in a new tab)</a></p></aside>';
+  const tr=key=>translate(currentLocale(),key);
+  return '<aside class="app-panel" id="support-guidance-suggestions"><h2>'+(groups.length?tr("help.suggested"):tr("nav.help"))+'</h2>'+(groups.length?'<p>'+tr("tickets.suggestionsIntro")+'</p>':'<p>'+tr("tickets.browseOrContinue")+'</p>')+groups.join("")+'<p><a href="/help" target="_blank" rel="noopener noreferrer">'+tr("tickets.browseNewTab")+'</a></p></aside>';
 }

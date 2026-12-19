@@ -27,7 +27,7 @@ test("every launch language has every English key, with the same placeholders an
 
 test("every key used by the pages exists in the English file",()=>{
   const en=new Set(keys(locale("en")));
-  for(const file of ["index.html","server/ui.mjs"]){
+  for(const file of ["index.html","404.html","server/ui.mjs","server/email-confirm.html","server/photo-tool.html","server/checkout.html","server/purchase-history.html"]){
     const source=read(file);
     const used=[...source.matchAll(/data-i18n(?:-html)?=\\?"([\w.-]+)\\?"/g)].map(m=>m[1])
       .concat([...source.matchAll(/data-i18n-attr=\\?"([^"\\]+)\\?"/g)].flatMap(m=>m[1].split(";").map(p=>p.split(":")[1])));
@@ -115,5 +115,31 @@ test("the cookie banner follows the page language and keeps its footer button",a
     const html=withLocale(code,()=>localizeHtml(renderAnalytics(read("index.html"),settings),code,"/"));
     assert.match(html,new RegExp('<nav aria-label="[^"]+">[\\s\\S]*?data-cookie-settings[^>]*>'+label+'</button></nav>'));
     assert.match(html,new RegExp("<h2>"+title+"</h2>"));
+  }
+});
+
+test("every key looked up in code exists in the English file",()=>{
+  const en=new Set(keys(locale("en")));
+  for(const file of ["server/index.mjs","server/ui.mjs","server/analytics.mjs","server/guidance.mjs"]){
+    for(const m of read(file).matchAll(/\bt\("([\w.-]+)"|translate\(currentLocale\(\),"([\w.-]+)"\)|\btr\("([\w.-]+)"\)/g)){
+      const key=m[1]||m[2]||m[3];
+      if(key.endsWith("."))continue; // built from a fixed list, checked below
+      assert(en.has(key),file+" uses missing key "+key);
+    }
+  }
+  // Browser scripts look keys up under "client".
+  for(const file of ["js/main.js","js/auth.js","js/help-ui.js","js/email-confirm.js","js/analytics-consent.js","js/billing.js","js/card-manager.js","js/credit-history.js","js/purchase-history.js","js/history-pagination.js","js/account-ui.js","js/stripe-checkout.js","js/photo-tool-preview.js"]){
+    const used=[...read(file).matchAll(/\b(?:T|say|tr|words)\("([\w.]+)",/g)].map(m=>m[1]);
+    for(const key of used)assert(en.has("client."+key),file+" uses missing key client."+key);
+  }
+  // The photo tool looks keys up under "client.tool"; plural nouns are built from a fixed list.
+  for(const m of read("js/photo-tool.js").matchAll(/\bL\("([\w.]+)",/g))assert(en.has("client.tool."+m[1]),"photo-tool.js uses missing key client.tool."+m[1]);
+  for(const noun of ["credit","photo","fixed_photo","upload","4K_upscale"])for(const form of ["one","other"])assert(en.has("client.tool.plural."+noun+"."+form),noun);
+});
+
+test("sign-in and ticket status variants exist",()=>{
+  for(const purpose of ["upload","billing","newTicket","tickets"]){
+    assert.notEqual(translate("en","signIn.title."+purpose),"signIn.title."+purpose);
+    assert.notEqual(translate("en","signIn.body."+purpose),"signIn.body."+purpose);
   }
 });

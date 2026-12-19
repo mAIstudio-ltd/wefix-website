@@ -10,29 +10,37 @@ let pendingJob = null, submitting = false;
 
 function photoError(operation,status,reference) {
   const messages={
-    upload:"We couldn't upload your photo. Check the file and try again.",
-    "create-order":"We couldn't confirm your job started. Check Recent jobs before trying again.",
-    "cancel-order":"We couldn't confirm the cancellation. Refresh Recent jobs to check its status.",
-    orders:"We couldn't refresh your jobs. Your existing jobs may still be running.",
-    photos:"We couldn't load your uploads. Please try again.",
-    results:"We couldn't load your fixed photos. Please try again.",
-    credits:"We couldn't refresh your credits. Please try again.",
-    report:"We couldn't send your report. Please try again.",
-    "delete-photo":"We couldn't confirm deletion of your upload. Refresh My photos to check.",
-    "delete-result":"We couldn't confirm deletion of your fixed photo. Refresh My photos to check.",
-    "delete-uploads":"We couldn't confirm deletion of your uploads. Refresh My photos to check.",
-    "delete-photos":"We couldn't confirm deletion of your photos. Refresh the page to check."
+    upload:L("errors.upload","We couldn't upload your photo. Check the file and try again."),
+    "create-order":L("errors.createOrder","We couldn't confirm your job started. Check Recent jobs before trying again."),
+    "cancel-order":L("errors.cancelOrder","We couldn't confirm the cancellation. Refresh Recent jobs to check its status."),
+    orders:L("errors.orders","We couldn't refresh your jobs. Your existing jobs may still be running."),
+    photos:L("errors.photos","We couldn't load your uploads. Please try again."),
+    results:L("errors.results","We couldn't load your fixed photos. Please try again."),
+    credits:L("errors.credits","We couldn't refresh your credits. Please try again."),
+    report:L("errors.report","We couldn't send your report. Please try again."),
+    "delete-photo":L("errors.deletePhoto","We couldn't confirm deletion of your upload. Refresh My photos to check."),
+    "delete-result":L("errors.deleteResult","We couldn't confirm deletion of your fixed photo. Refresh My photos to check."),
+    "delete-uploads":L("errors.deleteUploads","We couldn't confirm deletion of your uploads. Refresh My photos to check."),
+    "delete-photos":L("errors.deletePhotos","We couldn't confirm deletion of your photos. Refresh the page to check.")
   };
-  let message=Object.hasOwn(messages,operation)?messages[operation]:"We couldn't connect to the photo service. Please try again.";
-  if(status===401)message="Please sign in again.";
-  else if(status===429)message="Please wait a moment before trying again.";
-  else if(status===413&&operation==="upload")message="That photo is too large. Choose a photo up to 25 MB.";
-  else if(status===402&&operation==="create-order")message="You don't have enough available credits for this job. Check your credit balance.";
-  else if(status===409&&operation==="delete-uploads")message="Wait for active jobs or cancel them first.";
-  else if(status===404&&operation==="create-order")message="We couldn't find that photo. Choose it again or upload another.";
+  let message=Object.hasOwn(messages,operation)?messages[operation]:L("errors.connect","We couldn't connect to the photo service. Please try again.");
+  if(status===401)message=L("errors.signInAgain","Please sign in again.");
+  else if(status===429)message=L("errors.wait","Please wait a moment before trying again.");
+  else if(status===413&&operation==="upload")message=L("errors.tooLarge","That photo is too large. Choose a photo up to 25 MB.");
+  else if(status===402&&operation==="create-order")message=L("errors.noCredits","You don't have enough available credits for this job. Check your credit balance.");
+  else if(status===409&&operation==="delete-uploads")message=L("errors.activeJobs","Wait for active jobs or cancel them first.");
+  else if(status===404&&operation==="create-order")message=L("errors.notFound","We couldn't find that photo. Choose it again or upload another.");
   const supportReference=status!==401&&typeof reference==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(reference)?reference:null;
-  if(supportReference)message+=" Support reference: "+supportReference+".";
+  if(supportReference)message+=" "+L("errors.reference","Support reference: {reference}.",{reference:supportReference});
   return Object.assign(new Error(message),{status,operation,supportReference});
+}
+// Page language (js/i18n.js): text from the "client.tool" section of the
+// language file, English when it is unavailable. Number and date formats
+// follow the page language; plurals use the language's plural rules.
+function L(key,fallback,vars){
+  const i18n=typeof wefixI18n!=="undefined"?wefixI18n:null;
+  if(i18n)return i18n.t("tool."+key,vars,fallback);
+  return vars?fallback.replace(/\{(\w+)\}/g,(m,n)=>Object.prototype.hasOwnProperty.call(vars,n)?String(vars[n]):m):fallback;
 }
 async function api(operation,input={}) {
   let r;
@@ -48,12 +56,18 @@ const showFailure=(target,err,operation)=>{
   const matched=err?.operation===operation;
   say(target,err?.status===401?"":matched?err.message:photoError(operation,0).message,err?.status!==401);
   if(matched&&err?.status!==401&&typeof err.supportReference==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(err.supportReference)){
-    const link=document.createElement("a");link.href="/help/conversations/new?reference="+err.supportReference;link.textContent="Contact support about this problem";target.append(" ",link);
+    const link=document.createElement("a");link.href="/help/conversations/new?reference="+err.supportReference;link.textContent=L("contactSupport","Contact support about this problem");target.append(" ",link);
   }
 };
-const day = iso => new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-const when = iso => new Date(iso).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
-const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+const LOCALE = typeof wefixI18n !== "undefined" && wefixI18n.locale !== "en" ? wefixI18n.intl : undefined;
+const day = iso => new Date(iso).toLocaleDateString(LOCALE, { day: "numeric", month: "short", year: "numeric" });
+const when = iso => new Date(iso).toLocaleString(LOCALE, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+const PLURALS = new Intl.PluralRules(LOCALE);
+// Counted nouns: client.tool.plural.<noun>.one/other in the language file.
+const plural = (n, w) => {
+  const one = PLURALS.select(n) === "one";
+  return L("plural." + w.replace(/\W+/g, "_") + (one ? ".one" : ".other"), `{count} ${w}${n === 1 ? "" : "s"}`, { count: n });
+};
 function el(tag, props = {}, ...kids) { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; }
 
 // ---------------------------------------------------------------- dialogs
@@ -67,7 +81,7 @@ async function confirmDlg({ title, text, ok, typeWord }) {
   $("#cf-title").textContent = title; $("#cf-text").textContent = text; $("#cf-ok").textContent = ok;
   const f = $("#cf-field"), inp = $("#cf-input"); f.hidden = !typeWord; inp.value = "";
   if (typeWord) {
-    $("#cf-label").textContent = `Type ${typeWord} to confirm`; $("#cf-ok").disabled = true;
+    $("#cf-label").textContent = L("typeToConfirm","Type {word} to confirm",{word:typeWord}); $("#cf-ok").disabled = true;
     inp.oninput = () => { $("#cf-ok").disabled = inp.value.trim().toUpperCase() !== typeWord; };
   } else $("#cf-ok").disabled = false;
   return (await openDialog($("#confirm"))) === "yes";
@@ -75,13 +89,15 @@ async function confirmDlg({ title, text, ok, typeWord }) {
 
 // ---------------------------------------------------------------- views
 const VIEWS = ["fix", "photos", "account"];
+// Keep the page language after sign-in and sign-out.
+const LANG = typeof wefixI18n !== "undefined" && wefixI18n.locale !== "en" ? "/" + wefixI18n.locale : "";
 function route() {
   if (!ME) return;
   const v = (location.hash.match(/^#\/(\w+)/) || [])[1];
   const view = VIEWS.includes(v) ? v : "fix";
   VIEWS.forEach(n => { $("#v-" + n).hidden = n !== view; });
   document.querySelectorAll("#tabs a").forEach(a => { if (a.dataset.view === view) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
-  document.title = { fix: "Fix a photo", photos: "My photos", account: "Account" }[view] + " | WeFix";
+  document.title = { fix: L("title.fix","Fix a photo"), photos: L("title.photos","My photos"), account: L("title.account","Account") }[view] + " | WeFix";
   if (view === "photos") loadResults(true).catch(err=>showFailure($("#photos-msg"),err,"results"));
   if (view === "account") loadAccount().catch(err=>showFailure($("#credits-msg"),err,"credits"));
   $("#h-" + view).focus({ preventScroll: true });
@@ -104,26 +120,26 @@ $("#email-signin-form").addEventListener("submit",async e=>{
   try{
     const r=await fetch("/api/email-signin/start",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({email:$("#email-signin-address").value.trim()})});
     if(!r.ok)throw Error();
-    say($("#email-signin-msg"),"Check your email for a sign-in link.");
-  }catch{say($("#email-signin-msg"),"Unable to send a link. Please try again later.",true);}
+    say($("#email-signin-msg"),L("emailSent","Check your email for a sign-in link."));
+  }catch{say($("#email-signin-msg"),L("emailFailed","Unable to send a link. Please try again later."),true);}
   finally{button.disabled=false;}
 });
 $("#photo-signin").addEventListener("click",async()=>{
   const button=$("#photo-signin");button.disabled=true;
   try{
-    const r=await fetch("/api/auth/sign-in/social",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:"google",callbackURL:"/app",errorCallbackURL:"/app"})});
+    const r=await fetch("/api/auth/sign-in/social",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({provider:"google",callbackURL:LANG+"/app",errorCallbackURL:LANG+"/app"})});
     if(!r.ok)throw Error();
     const target=new URL((await r.json()).url);
     if(target.origin!=="https://accounts.google.com")throw Error();
     location.assign(target.href);
-  }catch{say($("#si-msg"),"Sign-in is unavailable. Please try again.",true);button.disabled=false;}
+  }catch{say($("#si-msg"),L("signInUnavailable","Sign-in is unavailable. Please try again."),true);button.disabled=false;}
 });
 $("#signout").addEventListener("click",async()=>{
   try{
     const r=await fetch("/api/auth/sign-out",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:"{}"});
     if(!r.ok)throw Error();
-    location.assign("/app");
-  }catch{say($("#data-msg"),"Unable to sign out. Please try again.",true);}
+    location.assign(LANG+"/app");
+  }catch{say($("#data-msg"),L("signOutFailed","Unable to sign out. Please try again."),true);}
 });
 function showMigration(){
   showSignin();
@@ -132,8 +148,8 @@ function showMigration(){
 }
 async function migration(action,input){
   const r=await fetch("/api/account/migration/"+action,{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(input)});
-  if(r.status===401){showSignin();throw Error("Please sign in again.");}
-  if(!r.ok)throw Error(r.status===429?"Too many attempts. Please try again later.":"Unable to verify your account. Check the code or try again later.");
+  if(r.status===401){showSignin();throw Error(L("errors.signInAgain","Please sign in again."));}
+  if(!r.ok)throw Error(r.status===429?L("migration.tooMany","Too many attempts. Please try again later."):L("migration.failed","Unable to verify your account. Check the code or try again later."));
   return r.json();
 }
 $("#migration-start").addEventListener("click",async()=>{
@@ -141,7 +157,7 @@ $("#migration-start").addEventListener("click",async()=>{
   try{
     await migration("start",{});
     $("#migration-form").hidden=false;
-    say($("#migration-msg"),"If an eligible account exists, we have sent a code. Check your email.");
+    say($("#migration-msg"),L("migration.sent","If an eligible account exists, we have sent a code. Check your email."));
     $("#migration-code").focus();
   }catch(err){say($("#migration-msg"),err.message,true);}
   finally{b.disabled=false;}
@@ -162,20 +178,20 @@ $("#migration-signout").addEventListener("click",async()=>{
   try{
     const r=await fetch("/api/auth/sign-out",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:"{}"});
     if(!r.ok)throw Error();
-    location.assign("/app");
-  }catch{say($("#migration-msg"),"Unable to sign out. Please try again.",true);}
+    location.assign(LANG+"/app");
+  }catch{say($("#migration-msg"),L("signOutFailed","Unable to sign out. Please try again."),true);}
 });
 function setCredits(n) {
   if (typeof n !== "number") return;
   ME.credits = n; $("#credits").textContent = n; $("#a-credits").textContent = n;
-  $("#who").setAttribute("aria-label", `${plural(n, "credit")}, open your account`);
+  $("#who").setAttribute("aria-label", L("openAccount","{credits}, open your account",{credits:plural(n, "credit")}));
 }
 
 // ---------------------------------------------------------------- fix: choosing a photo
 function select(id, url) {
   SEL = { id, url };
   const img = $("#pick-img");
-  if (url) { img.src = url; img.alt = "The chosen photo"; img.hidden = false; $("#pick-empty").hidden = true; }
+  if (url) { img.src = url; img.alt = L("chosen","The chosen photo"); img.hidden = false; $("#pick-empty").hidden = true; }
   document.querySelectorAll("#recent button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
   updateGo();
 }
@@ -183,7 +199,7 @@ function renderRecent() {
   const row = $("#recent"); row.textContent = "";
   [...PHOTOS.values()].slice(0, 12).forEach(p => {
     const b = el("button", { type: "button" }, el("img", { src: p.thumb, alt: "" }));
-    b.dataset.id = p.id; b.setAttribute("aria-label", "Use the photo uploaded " + when(p.created));
+    b.dataset.id = p.id; b.setAttribute("aria-label", L("useUpload","Use the photo uploaded {when}",{when:when(p.created)}));
     b.setAttribute("aria-pressed", String(!!SEL && p.id === SEL.id));
     b.addEventListener("click", () => select(p.id, p.url)); row.append(b);
   });
@@ -197,19 +213,19 @@ async function loadPhotos() {
 async function upload(file) {
   const msg = $("#up-msg");
   if (!file || uploadBusy) return;
-  if (!OK_TYPES.includes(file.type)) { say(msg, "Use a JPEG, PNG or WebP photo.", true); return; }
-  if (file.size > MAX_MB * 1048576) { say(msg, `That photo is over ${MAX_MB} MB.`, true); return; }
+  if (!OK_TYPES.includes(file.type)) { say(msg, L("badType","Use a JPEG, PNG or WebP photo."), true); return; }
+  if (file.size > MAX_MB * 1048576) { say(msg, L("overSize","That photo is over {mb} MB.",{mb:MAX_MB}), true); return; }
   uploadBusy=true;
   const preview=URL.createObjectURL(file);
-  const img = $("#pick-img"); img.src = preview; img.alt = "The chosen photo"; img.hidden = false; $("#pick-empty").hidden = true;
-  SEL = null; updateGo(); say(msg, "Uploading…");
+  const img = $("#pick-img"); img.src = preview; img.alt = L("chosen","The chosen photo"); img.hidden = false; $("#pick-empty").hidden = true;
+  SEL = null; updateGo(); say(msg, L("uploading","Uploading…"));
   try {
-    $("#c-text").textContent="I own or have permission to edit this photo and consent to processing under the WeFix privacy policy.";
-    if((await openDialog($("#consent")))!=="yes"){say(msg,"Not uploaded.");return;}
+    $("#c-text").textContent=L("consentText","I own or have permission to edit this photo and consent to processing under the WeFix privacy policy.");
+    if((await openDialog($("#consent")))!=="yes"){say(msg,L("notUploaded","Not uploaded."));return;}
     const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(file);});
     const p=await api("upload",{data,consent:true});
     PHOTOS = new Map([[p.id, p], ...PHOTOS]); renderRecent(); select(p.id, p.url);
-    say(msg, p.small ? "Uploaded. This photo is small, so upscaling will help most." : "Uploaded.");
+    say(msg, p.small ? L("uploadedSmall","Uploaded. This photo is small, so upscaling will help most.") : L("uploaded","Uploaded."));
   } catch (err) { showFailure(msg,err,"upload"); }
   finally { uploadBusy=false; if(img.src===preview){img.removeAttribute("src");img.hidden=true;$("#pick-empty").hidden=false;} URL.revokeObjectURL(preview); }
 }
@@ -228,9 +244,9 @@ function updateGo() {
   $("#o-cz").hidden = !form.elements.colorize.checked;
   const custom = form.elements.target.value === "custom";
   $("#o-dims").hidden = !custom;
-  $("#o-size-note").textContent = custom ? "Enter a width, a height or both (64 to 8192 pixels). The photo keeps its shape and fits inside them. The photo is made to that size, larger or smaller."
-    : "4K makes the long side 3840 pixels. It never makes a photo smaller.";
-  $("#go").textContent = cost != null ? `Fix this photo (${plural(cost, "credit")})` : "Fix this photo";
+  $("#o-size-note").textContent = custom ? L("customSize","Enter a width, a height or both (64 to 8192 pixels). The photo keeps its shape and fits inside them. The photo is made to that size, larger or smaller.")
+    : L("fourK","4K makes the long side 3840 pixels. It never makes a photo smaller.");
+  $("#go").textContent = cost != null ? L("fixCost","Fix this photo ({credits})",{credits:plural(cost, "credit")}) : L("fix","Fix this photo");
   $("#go").disabled = !SEL || submitting || cost == null;
 }
 form.addEventListener("change", updateGo);
@@ -238,11 +254,11 @@ form.addEventListener("submit", async e => {
   e.preventDefault();
   if(submitting)return;
   const msg = $("#go-msg");
-  if (!SEL) { say(msg, "Choose a photo first.", true); return; }
+  if (!SEL) { say(msg, L("chooseFirst","Choose a photo first."), true); return; }
   const custom = mode() !== "restore" && form.elements.target.value === "custom";
-  if (custom && !form.elements.width.value && !form.elements.height.value) { say(msg, "Enter a width, a height or both.", true); return; }
+  if (custom && !form.elements.width.value && !form.elements.height.value) { say(msg, L("enterSize","Enter a width, a height or both."), true); return; }
   const col = form.elements.colorize.checked;
-  submitting=true; updateGo(); say(msg, "Starting…");
+  submitting=true; updateGo(); say(msg, L("starting","Starting…"));
   try {
     const input={photo:SEL.id,mode:mode(),target:form.elements.target.value,
       width:custom?form.elements.width.value:undefined,height:custom?form.elements.height.value:undefined,
@@ -253,7 +269,7 @@ form.addEventListener("submit", async e => {
     if(!pendingJob||pendingJob.fingerprint!==fingerprint)pendingJob={fingerprint,id:crypto.randomUUID()};
     await api("create-order",{...input,request_id:pendingJob.id});
     pendingJob=null;
-    say(msg, "Started. You can leave this page; the photo keeps being made.");
+    say(msg, L("started","Started. You can leave this page; the photo keeps being made."));
     await loadOrders().catch(err=>showFailure($("#jobs-msg"),err,"orders")); $("#h-jobs").scrollIntoView({ behavior: REDUCED ? "auto" : "smooth" });
   } catch (err) { showFailure(msg,err,"create-order"); } finally { submitting=false; updateGo(); }
 });
@@ -261,42 +277,42 @@ form.addEventListener("submit", async e => {
 // ---------------------------------------------------------------- compare slider
 function compare(beforeUrl, after) {
   const c = el("div", { className: "compare" });
-  c.append(el("img", { src: after.url, alt: "The fixed photo", width: after.width || 0, height: after.height || 0 }));
+  c.append(el("img", { src: after.url, alt: L("fixedPhoto","The fixed photo"), width: after.width || 0, height: after.height || 0 }));
   if (beforeUrl) {
     const s = el("input", { type: "range", min: 0, max: 100, value: 50 });
-    s.setAttribute("aria-label", "Compare the original with the fixed photo");
+    s.setAttribute("aria-label", L("compare","Compare the original with the fixed photo"));
     s.addEventListener("input", () => c.style.setProperty("--pos", s.value + "%"));
     c.append(el("img", { className: "before", src: beforeUrl, alt: "" }), el("div", { className: "handle" }),
-             el("span", { className: "tag l", textContent: "Original" }), el("span", { className: "tag r", textContent: "WeFix" }), s);
+             el("span", { className: "tag l", textContent: L("original","Original") }), el("span", { className: "tag r", textContent: "WeFix" }), s);
   }
   return c;
 }
-const TARGET = { "4k": "4K", "2x": "2×", "4x": "4×", custom: "custom size" };
-const LABEL = { upscale: "Upscale", restore: "Restore", both: "Restore and upscale" };
+const TARGET = { "4k": "4K", "2x": "2×", "4x": "4×", custom: L("customSizeLabel","custom size") };
+const LABEL = { upscale: L("upscale","Upscale"), restore: L("restore","Restore"), both: L("both","Restore and upscale") };
 function describe(f, label) {
-  f = f || {}; const bits = [label || LABEL[f.mode] || "Fixed"];
+  f = f || {}; const bits = [label || LABEL[f.mode] || L("fixed","Fixed")];
   if (f.mode !== "restore" && f.target === "custom") bits.push(`${f.width || "auto"} × ${f.height || "auto"} px`);
   else if (f.mode !== "restore" && f.target) bits.push(TARGET[f.target] || f.target);
-  if (f.deblur) bits.push("deblur"); if (f.colorize) bits.push("colourised" + (f.color_style && f.color_style !== "natural" ? ` (${f.color_style})` : "") + (f.era ? `, ${f.era}` : ""));
+  if (f.deblur) bits.push(L("deblur","deblur")); if (f.colorize) bits.push(L("colourised","colourised") + (f.color_style && f.color_style !== "natural" ? ` (${L("style." + f.color_style, f.color_style)})` : "") + (f.era ? `, ${f.era}` : ""));
   return bits.join(", ");
 }
 
 // ---------------------------------------------------------------- fix: recent jobs
 const CARDS = new Map();
 function stateText(o) {
-  if (o.status === "queued") return o.ahead ? `Waiting, ${o.ahead} ahead of you` : "Waiting to start";
-  if (o.status === "running") return `${o.stage_text || "Working"}${o.left_s ? `, about ${Math.max(1, Math.round(o.left_s / 60))} min left` : ""}`;
-  if (o.status === "done") return "Done";
-  if (o.status === "failed") return "We couldn't fix this photo. Check your credit history for returned credits.";
-  return "Cancelled";
+  if (o.status === "queued") return o.ahead ? L("ahead","Waiting, {count} ahead of you",{count:o.ahead}) : L("waiting","Waiting to start");
+  if (o.status === "running") return `${o.stage_text || L("working","Working")}${o.left_s ? L("minutesLeft",", about {minutes} min left",{minutes:Math.max(1, Math.round(o.left_s / 60))}) : ""}`;
+  if (o.status === "done") return L("done","Done");
+  if (o.status === "failed") return L("failed","We couldn't fix this photo. Check your credit history for returned credits.");
+  return L("cancelled","Cancelled");
 }
 function card(o) {
   const li = el("li", { className: "job " + o.status }); li.dataset.status = o.status;
   li.append(el("div", { className: "job-head" }, el("h3", { textContent: describe(o.form, o.label) }), el("span", { className: "state small", textContent: stateText(o) })));
   if (o.status === "queued" || o.status === "running") {
     const bar = el("div", { className: "bar" }, el("i"));
-    bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", "Progress"); bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100");
-    const x = el("button", { type: "button", className: "btn ghost", textContent: "Cancel" });
+    bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", L("progress","Progress")); bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", "100");
+    const x = el("button", { type: "button", className: "btn ghost", textContent: L("cancel","Cancel") });
     x.addEventListener("click", async () => { x.disabled = true; say($("#jobs-msg"),""); try { await api("cancel-order",{id:o.id}); await loadOrders().catch(err=>showFailure($("#jobs-msg"),err,"orders")); } catch (err) { showFailure($("#jobs-msg"),err,"cancel-order"); } finally { x.disabled=false; } });
     li.append(bar, el("div", { className: "row" }, x));
   }
@@ -304,9 +320,9 @@ function card(o) {
   if (o.status === "done" && out) {
     const src = PHOTOS.get((o.form || {}).photo);
     li.append(compare(src && src.url, out));
-    const dl = el("a", { className: "btn", href: out.url, textContent: "Download" }); dl.download = (out.name || "wefix.png").replace(/^maistudio-/, "wefix-");
+    const dl = el("a", { className: "btn", href: out.url, textContent: L("download","Download") }); dl.download = (out.name || "wefix.png").replace(/^maistudio-/, "wefix-");
     const row = el("div", { className: "row" }, dl);
-    if (out.width && out.height) row.append(el("span", { className: "small", textContent: `${out.width} × ${out.height} pixels`, style: "align-self:center" }));
+    if (out.width && out.height) row.append(el("span", { className: "small", textContent: L("pixels","{width} × {height} pixels",{width:out.width,height:out.height}), style: "align-self:center" }));
     li.append(row);
   }
   return li;
@@ -346,7 +362,7 @@ async function loadResults(reset) {
   const g = $("#gallery"); g.textContent = "";
   RESULTS.forEach(a => {
     const open = el("button", { type: "button", className: "open" }, el("img", { src: a.thumb, alt: "", loading: "lazy" }));
-    open.setAttribute("aria-label", `Open ${describe(a.form)}, ${day(a.created)}`);
+    open.setAttribute("aria-label", L("openResult","Open {what}, {date}",{what:describe(a.form),date:day(a.created)}));
     open.addEventListener("click", () => view(a));
     g.append(el("li", { className: "tile" }, open, el("div", { className: "cap", textContent: `${describe(a.form)} · ${day(a.created)}` })));
   });
@@ -360,12 +376,12 @@ function renderUploads() {
   const g = $("#uploads"); g.textContent = "";
   [...PHOTOS.values()].forEach(p => {
     const use = el("button", { type: "button", className: "open" }, el("img", { src: p.thumb, alt: "", loading: "lazy" }));
-    use.setAttribute("aria-label", "Fix the photo uploaded " + when(p.created));
+    use.setAttribute("aria-label", L("fixUpload","Fix the photo uploaded {when}",{when:when(p.created)}));
     use.addEventListener("click", () => { select(p.id, p.url); location.hash = "#/fix"; });
     const x = el("button", { type: "button", className: "x", textContent: "×" });
-    x.setAttribute("aria-label", "Delete the upload from " + when(p.created));
+    x.setAttribute("aria-label", L("deleteUploadFrom","Delete the upload from {when}",{when:when(p.created)}));
     x.addEventListener("click", async () => {
-      if (!await confirmDlg({ title: "Delete this upload?", text: "Photos already made from it are kept.", ok: "Delete" })) return;
+      if (!await confirmDlg({ title: L("deleteUpload.title","Delete this upload?"), text: L("deleteUpload.text","Photos already made from it are kept."), ok: L("delete","Delete") })) return;
       try { await api("delete-photo",{id:p.id}); PHOTOS.delete(p.id); if (SEL && SEL.id === p.id) { SEL = null; updateGo(); } renderRecent(); }
       catch (err) { showFailure($("#photos-msg"),err,"delete-photo"); }
     });
@@ -378,7 +394,7 @@ $("#ups-clear").addEventListener("click", async () => {
   if(button.disabled)return;
   button.disabled=true;
   try {
-    if(!await confirmDlg({title:"Delete all uploads?",text:"This deletes your original uploads. Fixed photos are kept.",ok:"Delete all"}))return;
+    if(!await confirmDlg({title:L("deleteUploads.title","Delete all uploads?"),text:L("deleteUploads.text","This deletes your original uploads. Fixed photos are kept."),ok:L("deleteUploads.ok","Delete all")}))return;
     await api("delete-uploads");
     PHOTOS.clear(); SEL=null;
     $("#pick-img").removeAttribute("src"); $("#pick-img").hidden=true; $("#pick-empty").hidden=false;
@@ -393,34 +409,34 @@ function view(a) {
   const src = PHOTOS.get((a.form || {}).photo);
   $("#vw-title").textContent = describe(a.form);
   const body = $("#vw-body"); body.textContent = ""; body.append(compare(src && src.url, a));
-  $("#vw-meta").textContent = [a.width && a.height ? `${a.width} × ${a.height} pixels` : "", when(a.created), src ? "" : "The original upload was deleted."].filter(Boolean).join(" · ");
+  $("#vw-meta").textContent = [a.width && a.height ? L("pixels","{width} × {height} pixels",{width:a.width,height:a.height}) : "", when(a.created), src ? "" : L("originalDeleted","The original upload was deleted.")].filter(Boolean).join(" · ");
   const dl = $("#vw-dl"); dl.href = a.url; dl.download = a.name || "wefix.png";
   say($("#vw-msg"), ""); $("#viewer").showModal();
 }
 $("#vw-close").addEventListener("click", () => $("#viewer").close());
 $("#vw-again").addEventListener("click", () => { select(VIEWING.id, VIEWING.url); $("#viewer").close(); location.hash = "#/fix"; });
 $("#vw-report").addEventListener("click", async () => {
-  const note = prompt("What's wrong with this photo? (optional)");
+  const note = prompt(L("reportPrompt","What's wrong with this photo? (optional)"));
   if (note === null) return;
-  try { await api("report",{id:VIEWING.id,note:note.trim()||"Customer reported a problem"}); say($("#vw-msg"), "Thanks. We'll look at it."); }
+  try { await api("report",{id:VIEWING.id,note:note.trim()||"Customer reported a problem"}); say($("#vw-msg"), L("reportThanks","Thanks. We'll look at it.")); }
   catch (err) { showFailure($("#vw-msg"),err,"report"); }
 });
 $("#vw-del").addEventListener("click", async () => {
   $("#viewer").close();
-  if (!await confirmDlg({ title: "Delete this photo?", text: "It's deleted for good. Download it first if you want to keep it.", ok: "Delete" })) { $("#viewer").showModal(); return; }
+  if (!await confirmDlg({ title: L("deleteResult.title","Delete this photo?"), text: L("deleteResult.text","It's deleted for good. Download it first if you want to keep it."), ok: L("delete","Delete") })) { $("#viewer").showModal(); return; }
   try { await api("delete-result",{id:VIEWING.id}); await loadResults(true).catch(err=>showFailure($("#photos-msg"),err,"results")); } catch (err) { showFailure($("#photos-msg"),err,"delete-result"); }
 });
 
 // ---------------------------------------------------------------- account
-const WHAT = { "welcome wefix": "Welcome credits", "wefix early bird": "Early-bird upscales", welcome: "Welcome credits" };
+const WHAT = { "welcome wefix": L("history.welcome","Welcome credits"), "wefix early bird": L("history.earlyBirdUpscales","Early-bird upscales"), welcome: L("history.welcome","Welcome credits") };
 function whatFor(i) {
-  if(i.early_bird)return "Early-bird credits";
-  return { grant: "Credits added", order: "Photo fixed", refund: "Returned after a failed job", adjust: "Adjusted", purchase:"Purchased credits", purchase_reversal:"Purchase reversed" }[i.reason] || i.reason;
+  if(i.early_bird)return L("history.earlyBird","Early-bird credits");
+  return { grant: L("history.grant","Credits added"), order: L("history.order","Photo fixed"), refund: L("history.refund","Returned after a failed job"), adjust: L("history.adjust","Adjusted"), purchase:L("history.purchase","Purchased credits"), purchase_reversal:L("history.reversal","Purchase reversed") }[i.reason] || i.reason;
 }
 async function loadAccount() {
   $("#a-email").textContent = ME.email;
   const c = CFG.costs;
-  $("#a-prices").textContent = c.upscale != null ? `Prices: Upscale ${plural(c.upscale, "credit")}, Restore ${plural(c.restore, "credit")}, Restore and upscale ${plural(c.both, "credit")}.` : "";
+  $("#a-prices").textContent = c.upscale != null ? L("prices","Prices: Upscale {upscale}, Restore {restore}, Restore and upscale {both}.",{upscale:plural(c.upscale, "credit"),restore:plural(c.restore, "credit"),both:plural(c.both, "credit")}) : "";
   const r = await api("credits");
   say($("#credits-msg"),"");
   setCredits(r.balance);
@@ -431,11 +447,11 @@ async function loadAccount() {
   return r;
 }
 $("#del-photos").addEventListener("click", async () => {
-  if (!await confirmDlg({ title: "Delete all your WeFix photos?", text: "Every upload and fixed photo is deleted for good. Your account and credits stay.", ok: "Delete all photos", typeWord: "DELETE" })) return;
+  if (!await confirmDlg({ title: L("deleteAll.title","Delete all your WeFix photos?"), text: L("deleteAll.text","Every upload and fixed photo is deleted for good. Your account and credits stay."), ok: L("deleteAll.ok","Delete all photos"), typeWord: L("deleteAll.word","DELETE") })) return;
   try {
     const r = await api("delete-photos");
     PHOTOS.clear(); SEL = null; updateGo(); renderRecent(); RESULTS = [];
-    say($("#data-msg"), `Deleted ${plural(r.results, "fixed photo")} and ${plural(r.uploads, "upload")}.`);
+    say($("#data-msg"), L("deleted","Deleted {results} and {uploads}.",{results:plural(r.results, "fixed photo"),uploads:plural(r.uploads, "upload")}));
   } catch (err) { showFailure($("#data-msg"),err,"delete-photos"); }
 });
 // ---------------------------------------------------------------- start
@@ -454,6 +470,6 @@ $("#del-photos").addEventListener("click", async () => {
     if(!ME)return;
     const hist = await api("credits");
     const eb = hist.items.find(i => i.early_bird===true && Date.now() - new Date(i.when) < 14 * 864e5);
-    if (eb) { const b = $("#eb-banner"); b.textContent = `Your early-bird credits are in: ${plural(eb.delta, "credit")}, enough for ${plural(CFG.early_bird_upscales, "4K upscale")}.`; b.hidden = false; }
+    if (eb) { const b = $("#eb-banner"); b.textContent = L("earlyBird","Your early-bird credits are in: {credits}, enough for {upscales}.",{credits:plural(eb.delta, "credit"),upscales:plural(CFG.early_bird_upscales, "4K upscale")}); b.hidden = false; }
   } catch (err) { if(err.status!==401){if(ME)showFailure($("#credits-msg"),err,"credits");else{showSignin();say($("#si-msg"),err?.operation?err.message:photoError("profile",0).message,true);}} }
 })();

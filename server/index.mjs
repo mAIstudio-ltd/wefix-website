@@ -10,7 +10,7 @@ import {origin,required,releaseIdentity,validateReleaseIdentity,isProduction} fr
 validateReleaseIdentity();
 import {getHelp,cachedHelp,markdown} from "./help.mjs";
 import {rankSearch,searchTerms} from "../js/help-search.js";
-import {guides,guideArticles,relatedArticles,articleLinks,suggestedGuides,ticketSuggestions} from "./guidance.mjs";
+import {guides,guideTitle,guideArticles,relatedArticles,articleLinks,suggestedGuides,ticketSuggestions} from "./guidance.mjs";
 import {SupportClient,topics,admitted} from "./support.mjs";
 import {validSupportReference,ticketPath,ticketSignInPath,ticketMessage} from "./support-reference.mjs";
 import {Unavailable,NotFound,validId,slugOK} from "./provider.mjs";
@@ -24,7 +24,7 @@ import {websiteBilling,registerBillingPreview} from "./billing-preview.mjs";
 import {billingWorker} from "./billing-worker.mjs";
 import {stripeClient} from "./stripe.mjs";
 import {registerWaitlist} from "./waitlist.mjs";
-import {DEFAULT_LOCALE,LOCALES,splitLocale,isLocalizedPath,localizedPath,localizeHtml,translatedPaths,withLocale} from "./i18n.mjs";
+import {DEFAULT_LOCALE,LOCALES,splitLocale,isLocalizedPath,localizedPath,localizeHtml,translatedPaths,withLocale,t} from "./i18n.mjs";
 const billing=websiteBilling(pool,origin);
 // Do not accept checkout traffic until the configured account and Prices are verified.
 const provider=stripeClient(billing.config);
@@ -34,7 +34,8 @@ const worker=billingWorker({...billing,onError:()=>console.error(JSON.stringify(
 const root=fileURLToPath(new URL("../",import.meta.url));
 // Only the canonical production origin is indexable; other hosts are noindex.
 const indexable=isIndexableOrigin(origin);
-const HELP_DESCRIPTION="Answers about upscaling and restoring photos with WeFix: uploads, results, credits, payments and your account.";
+// Help Centre text is looked up per request so it follows the page language.
+const helpDescription=()=>t("help.description");
 // Legal pages stay noindex and out of the sitemap while they carry the draft banner.
 const LEGAL_PAGES=["privacy.html","terms.html","cookies.html","acceptable-use.html"];
 const draftLegal=new Set();
@@ -119,9 +120,9 @@ if(nativeEmailEnabled){
     try{await auth.api.signInMagicLink({headers:fromNodeHeaders(req.headers),body:{email:email.trim().toLowerCase(),callbackURL:"/app"}});}catch{return res.status(503).json({error:"Unable to send sign-in link. Try again later."});}
     res.json({ok:true});
   });
-  app.get("/sign-in/confirm",(_req,res)=>{
+  app.get("/sign-in/confirm",async(_req,res)=>{
     noStore(res);
-    res.sendFile(path.join(root,"server","email-confirm.html"));
+    res.type("html").send(await readFile(path.join(root,"server","email-confirm.html"),"utf8"));
   });
   app.post("/api/email-signin/confirm",express.json({limit:"2kb"}),async(req,res)=>{
     noStore(res);
@@ -175,6 +176,9 @@ async function mutate(req,kind,fn) {
   try{return await fn();}finally{busy.delete(id);}
 }
 const hidden=u=>'<input type="hidden" name="csrf" value="'+csrf(u)+'"><input type="hidden" name="nonce" value="'+nonce()+'">';
+// Ticket statuses arrive as English labels from support.mjs.
+const STATUS_KEYS={"Resolved":"tickets.status.resolved","Waiting for you":"tickets.status.waitingForYou","Waiting for support":"tickets.status.waitingForSupport"};
+const ticketStatus=status=>Object.hasOwn(STATUS_KEYS,status)?t(STATUS_KEYS[status]):status;
 const ticketPage=(title,body)=>page(title,body+contactNote(),{privatePage:true,signedIn:true});
 // Anonymous Help Centre remains available even if session verification fails.
 async function sendHelp(req,res,title,body,meta={}){
@@ -198,35 +202,36 @@ app.get("/help",async(req,res)=>{
   const names=new Map(data.categories.map(c=>[c.slug,c.name]));
   const matched=new Set(ranked.map(r=>r.slug));
   const order=[...ranked,...data.searchIndex.filter(r=>!matched.has(r.slug))];
-  const browse='<section id="help-browse"'+(active?' hidden':'')+'>'+suggestedGuides(data)+'<h2>Browse by topic</h2><div class="help-grid">'+data.categories.map(c=>{
+  const browse='<section id="help-browse"'+(active?' hidden':'')+'>'+suggestedGuides(data)+'<h2>'+t("help.browseByTopic")+'</h2><div class="help-grid">'+data.categories.map(c=>{
     const count=data.articles.filter(a=>a.category===c.slug).length;
-    return '<article class="app-panel"><h3>'+(count?'<a href="/help/categories/'+esc(c.slug)+'">'+esc(c.name)+'</a>':esc(c.name))+'</h3><p>'+esc(c.description)+'</p><p>'+count+(count===1?' article':' articles')+'</p></article>';
-  }).join("")+'</div>'+(!data.articles.length?'<p role="status">There are no published articles yet. You can still contact support.</p>':'')+'</section>';
-  const content='<form action="/help" method="get" class="search" id="help-search-form" role="search"><label for="q">Search help articles</label><input id="q" name="q" type="search" value="'+esc(q)+'" maxlength="100" placeholder="Try restore, upload or credits" autocomplete="off"><div class="help-search-actions"><button class="btn">Search</button><button type="button" class="link-button" id="help-clear" hidden>Clear</button><a href="/help">Browse all articles</a></div></form>'+
-    '<p id="help-result-count" role="status" aria-live="polite">'+(active?(ranked.length===1?'1 article found':ranked.length+' articles found'):'')+'</p>'+
-    '<p id="help-no-results"'+(!active||ranked.length?' hidden':'')+'>'+(searchTerms(q).length?'No matching articles. Try different or fewer keywords, browse by topic, or contact support.':'Enter a topic such as restore, upload or credits.')+'</p>'+
-    '<section class="help-grid" id="help-results" aria-label="Search results"'+(!active?' hidden':'')+'>'+order.map(r=>{const a=bySlug.get(r.slug);return searchableCard({...a,categoryName:names.get(a.category)},r,!matched.has(r.slug));}).join("")+'</section>'+browse;
+    return '<article class="app-panel"><h3>'+(count?'<a href="/help/categories/'+esc(c.slug)+'">'+esc(c.name)+'</a>':esc(c.name))+'</h3><p>'+esc(c.description)+'</p><p>'+t(count===1?"help.articleCount":"help.articlesCount",{count})+'</p></article>';
+  }).join("")+'</div>'+(!data.articles.length?'<p role="status">'+t("help.noArticles")+'</p>':'')+'</section>';
+  const content='<form action="/help" method="get" class="search" id="help-search-form" role="search"><label for="q">'+t("help.searchLabel")+'</label><input id="q" name="q" type="search" value="'+esc(q)+'" maxlength="100" placeholder="'+esc(t("help.searchPlaceholder"))+'" autocomplete="off"><div class="help-search-actions"><button class="btn">'+t("help.search")+'</button><button type="button" class="link-button" id="help-clear" hidden>'+t("help.clear")+'</button><a href="/help">'+t("help.browseAll")+'</a></div></form>'+
+    '<p id="help-result-count" role="status" aria-live="polite">'+(active?t(ranked.length===1?"help.oneFound":"help.manyFound",{count:ranked.length}):'')+'</p>'+
+    '<p id="help-no-results"'+(!active||ranked.length?' hidden':'')+'>'+(searchTerms(q).length?t("help.noMatches"):t("help.enterTopic"))+'</p>'+
+    '<section class="help-grid" id="help-results" aria-label="'+t("help.searchResults")+'"'+(!active?' hidden':'')+'>'+order.map(r=>{const a=bySlug.get(r.slug);return searchableCard({...a,categoryName:names.get(a.category)},r,!matched.has(r.slug));}).join("")+'</section>'+browse;
   // No-store for user-entered queries. The browser enhancement searches the
   // existing public cards locally; without JS the GET form still works.
   if(active)noStore(res);
-  await sendHelp(req,res,"Help Centre",'<h1>How can we help?</h1>'+content,active?{description:HELP_DESCRIPTION}:
-    {description:HELP_DESCRIPTION,canonical:"/help",jsonLd:[breadcrumbs([["Home","/"],["Help Centre","/help"]])]});
+  await sendHelp(req,res,t("nav.help"),'<h1>'+t("help.heading")+'</h1>'+content,active?{description:helpDescription()}:
+    {description:helpDescription(),canonical:"/help",jsonLd:[breadcrumbs([[t("help.home"),"/"],[t("nav.help"),"/help"]])]});
 });
 app.get("/help/guides/:context",async(req,res)=>{
   const context=req.params.context;
   if(!Object.hasOwn(guides,context))throw new NotFound();
   const data=await getHelp(),guide=guides[context],articles=guideArticles(data,context);
-  await sendHelp(req,res,guide.title,'<p><a href="/help">All topics</a></p><h1>'+esc(guide.title)+'</h1>'+
-    (articles.length?'<h2>Suggested articles</h2><div class="help-grid">'+articles.map(articleCard).join("")+'</div>':'<p role="status">There are no published guides for this topic yet.</p><p><a href="/help">Browse all articles</a></p>'),
-    {description:HELP_DESCRIPTION});
+  const title=guideTitle(context);
+  await sendHelp(req,res,title,'<p><a href="/help">'+t("help.allTopics")+'</a></p><h1>'+esc(title)+'</h1>'+
+    (articles.length?'<h2>'+t("help.suggested")+'</h2><div class="help-grid">'+articles.map(articleCard).join("")+'</div>':'<p role="status">'+t("help.noGuides")+'</p><p><a href="/help">'+t("help.browseAll")+'</a></p>'),
+    {description:helpDescription()});
 });
 app.get("/help/categories/:slug",async(req,res)=>{
   if(!slugOK(req.params.slug))throw new NotFound();
   const data=await getHelp(),c=data.categories.find(c=>c.slug===req.params.slug);
   if(!c)throw new NotFound();
-  await sendHelp(req,res,c.name,'<p><a href="/help">All categories</a></p><h1>'+esc(c.name)+'</h1><p>'+esc(c.description)+'</p>'+data.articles.filter(a=>a.category===c.slug).map(articleCard).join(""),
-    {description:c.description||HELP_DESCRIPTION,canonical:"/help/categories/"+c.slug,
-      jsonLd:[breadcrumbs([["Home","/"],["Help Centre","/help"],[c.name,"/help/categories/"+c.slug]])]});
+  await sendHelp(req,res,c.name,'<p><a href="/help">'+t("help.allCategories")+'</a></p><h1>'+esc(c.name)+'</h1><p>'+esc(c.description)+'</p>'+data.articles.filter(a=>a.category===c.slug).map(articleCard).join(""),
+    {description:c.description||helpDescription(),canonical:"/help/categories/"+c.slug,
+      jsonLd:[breadcrumbs([[t("help.home"),"/"],[t("nav.help"),"/help"],[c.name,"/help/categories/"+c.slug]])]});
 });
 app.get("/help/articles/:slug",async(req,res)=>{
   if(!slugOK(req.params.slug))throw new NotFound();
@@ -234,21 +239,21 @@ app.get("/help/articles/:slug",async(req,res)=>{
   if(!a)throw new NotFound();
   const related=relatedArticles(data,a);
   const category=data.categories.find(c=>c.slug===a.category);
-  await sendHelp(req,res,a.title,'<p><a href="/help/categories/'+esc(a.category)+'">Back to category</a></p><article class="article"><h1>'+esc(a.title)+'</h1>'+markdown(a.content)+'</article>'+(related.length?'<section class="app-panel"><h2>Related articles</h2>'+articleLinks(related)+'</section>':''),
-    {description:a.description||HELP_DESCRIPTION,canonical:"/help/articles/"+a.slug,jsonLd:[articleLd(a),
-      breadcrumbs([["Home","/"],["Help Centre","/help"],...(category?[[category.name,"/help/categories/"+category.slug]]:[]),[a.title,"/help/articles/"+a.slug]])]});
+  await sendHelp(req,res,a.title,'<p><a href="/help/categories/'+esc(a.category)+'">'+t("help.backToCategory")+'</a></p><article class="article"><h1>'+esc(a.title)+'</h1>'+markdown(a.content)+'</article>'+(related.length?'<section class="app-panel"><h2>'+t("help.related")+'</h2>'+articleLinks(related)+'</section>':''),
+    {description:a.description||helpDescription(),canonical:"/help/articles/"+a.slug,jsonLd:[articleLd(a),
+      breadcrumbs([[t("help.home"),"/"],[t("nav.help"),"/help"],...(category?[[category.name,"/help/categories/"+category.slug]]:[]),[a.title,"/help/articles/"+a.slug]])]});
 });
 app.get("/help/conversations",user,async(req,res)=>{
   const records=await readSupport(req,()=>new SupportClient().list(req.user));
-  res.send(ticketPage("My Tickets",'<h1>My Tickets</h1><p>View your conversations with WeFix Support.</p><p><a class="btn" href="/help/conversations/new">New ticket</a></p>'+(records.map(r=>'<article class="app-panel"><h2><a href="/help/conversations/'+r.id+'">'+esc(r.subject)+'</a></h2><p>'+esc(r.status)+'</p><p>'+esc(r.preview)+'</p></article>').join("")||"<p>You have no support tickets yet.</p>")));
+  res.send(ticketPage(t("tickets.title"),'<h1>'+t("tickets.title")+'</h1><p>'+t("tickets.intro")+'</p><p><a class="btn" href="/help/conversations/new">'+t("tickets.new")+'</a></p>'+(records.map(r=>'<article class="app-panel"><h2><a href="/help/conversations/'+r.id+'">'+esc(r.subject)+'</a></h2><p>'+esc(ticketStatus(r.status))+'</p><p>'+esc(r.preview)+'</p></article>').join("")||"<p>"+t("tickets.none")+"</p>")));
 });
 app.get("/help/conversations/new",user,(req,res)=>{
   if(!admitted())throw new Unavailable();
-  res.send(ticketPage("New ticket",'<h1>Contact support</h1><p>Do not include passwords, payment details or sensitive photos.</p>'+newTicketForm(req.query.reference,hidden(req.user),topics,ticketSuggestions(cachedHelp(),topics))));
+  res.send(ticketPage(t("tickets.newTitle"),'<h1>'+t("tickets.contact")+'</h1><p>'+t("tickets.warning")+'</p>'+newTicketForm(req.query.reference,hidden(req.user),topics,ticketSuggestions(cachedHelp(),topics))));
 });
 app.post("/help/conversations/new",user,verifyForm,async(req,res)=>{
   const subject=field(req.body.subject,3,120),message=field(req.body.message,3,4000),topic=req.body.topic;
-  if(!subject||!message||!Object.hasOwn(topics,topic))return res.status(400).send(ticketPage("Check your message",'<p>Please complete all fields.</p><a href="/help/conversations/new">Try again</a>'));
+  if(!subject||!message||!Object.hasOwn(topics,topic))return res.status(400).send(ticketPage(t("tickets.checkTitle"),'<p>'+t("tickets.completeFields")+'</p><a href="/help/conversations/new">'+t("tickets.tryAgain")+'</a>'));
   const id=await mutate(req,"create",()=>new SupportClient().create(req.user,subject,topic,ticketMessage(message,req.query.reference)));
   res.redirect(303,"/help/conversations/"+id);
 });
@@ -256,9 +261,9 @@ function ticketId(req){const raw=req.params.id;if(!/^\d{1,10}$/.test(raw)||!vali
 app.get("/help/conversations/:id",user,async(req,res)=>{
   const id=ticketId(req),before=req.query.before===undefined?undefined:Number(req.query.before);
   const r=await readSupport(req,()=>new SupportClient().thread(req.user,id,before));
-  const body='<p><a href="/help/conversations">Back to My Tickets</a></p><h1>'+esc(r.subject)+'</h1><p>'+esc(r.status)+'</p>'+(r.older?'<p><a href="?before='+r.older+'">Older messages</a></p>':'')+(before?'<p><a href="/help/conversations/'+id+'">Latest messages</a></p>':'')+r.messages.map(m=>'<article class="app-panel"><strong>'+(m.author==="customer"?"You":"WeFix Support")+'</strong><p class="message">'+esc(m.content)+'</p></article>').join("")+
-    (r.resolved?"":supportForm("/help/conversations/"+id+"/reply",req.user,'<label for="message">Reply</label><textarea id="message" name="message" required maxlength="4000" rows="5"></textarea><button class="btn">Send reply</button>'))+
-    supportForm("/help/conversations/"+id+"/status",req.user,'<input type="hidden" name="status" value="'+(r.resolved?"open":"resolved")+'"><button class="btn quiet">'+(r.resolved?"Reopen ticket":"Resolve ticket")+'</button>');
+  const body='<p><a href="/help/conversations">'+t("tickets.back")+'</a></p><h1>'+esc(r.subject)+'</h1><p>'+esc(ticketStatus(r.status))+'</p>'+(r.older?'<p><a href="?before='+r.older+'">'+t("tickets.older")+'</a></p>':'')+(before?'<p><a href="/help/conversations/'+id+'">'+t("tickets.latest")+'</a></p>':'')+r.messages.map(m=>'<article class="app-panel"><strong>'+(m.author==="customer"?t("tickets.you"):t("tickets.support"))+'</strong><p class="message">'+esc(m.content)+'</p></article>').join("")+
+    (r.resolved?"":supportForm("/help/conversations/"+id+"/reply",req.user,'<label for="message">'+t("tickets.reply")+'</label><textarea id="message" name="message" required maxlength="4000" rows="5"></textarea><button class="btn">'+t("tickets.sendReply")+'</button>'))+
+    supportForm("/help/conversations/"+id+"/status",req.user,'<input type="hidden" name="status" value="'+(r.resolved?"open":"resolved")+'"><button class="btn quiet">'+t(r.resolved?"tickets.reopen":"tickets.resolve")+'</button>');
   res.send(ticketPage(r.subject,body));
 });
 app.post("/help/conversations/:id/reply",user,verifyForm,async(req,res)=>{
@@ -297,11 +302,11 @@ app.post("/account/delete",user,verifyForm,async(req,res)=>{
     console.log(JSON.stringify({event:"account_deletion_requested",state:receipt.state}));
   }catch{
     console.error(JSON.stringify({event:"account_deletion_request_error"}));
-    return res.status(503).send(page("Account deletion unavailable","<h1>We couldn't start the deletion</h1><p>Nothing has been deleted. Please try again in a few minutes, or <a href=\"/help\">contact support</a>.</p>",{privatePage:true}));
+    return res.status(503).send(page(t("deletion.unavailableTitle"),"<h1>"+t("deletion.unavailableHeading")+"</h1><p>"+t("deletion.unavailableBody")+"</p>",{privatePage:true}));
   }
   res.redirect(303,"/account/deleted");
 });
-app.get("/account/deleted",(_req,res)=>{noStore(res);res.send(page("Account deleted",accountDeletedPage(),{privatePage:true}));});
+app.get("/account/deleted",(_req,res)=>{noStore(res);res.send(page(t("deletion.deletedTitle"),accountDeletedPage(),{privatePage:true}));});
 // Runs the whole deletion pipeline every minute so a deleted customer can
 // sign up again as soon as their data is gone. Without a connected
 // processing service there is no remote data; with one, requests wait for
@@ -366,7 +371,9 @@ app.get("/sitemap.xml",async(_req,res)=>{
   try{help=await getHelp();}catch(err){if(!(err instanceof Unavailable))throw err;}
   res.type("application/xml").set("Cache-Control","public, max-age=3600").send(sitemapXml(help,[...LOCALES.filter(code=>code!==DEFAULT_LOCALE).flatMap(code=>translatedPaths().map(p=>localizedPath(code,p))),...indexedLegalPages]));
 });
-app.get("/404.html",(_req,res)=>res.sendFile(path.join(root,"404.html")));
+// 404 pages are read rather than sent as files so they follow the page language.
+const notFoundPage=()=>readFile(path.join(root,"404.html"),"utf8");
+app.get("/404.html",async(_req,res)=>res.type("html").send(await notFoundPage()));
 app.get(["/","/index.html","/privacy.html","/cookies.html","/terms.html","/acceptable-use.html"],async(req,res)=>{
   const page=res.locals.analytics;
   const file=req.path==="/index.html"||req.path==="/"?"index.html":req.path.slice(1);
@@ -377,15 +384,15 @@ app.get(["/","/index.html","/privacy.html","/cookies.html","/terms.html","/accep
 });
 app.use((req,res)=>{
   if((req.method==="GET"||req.method==="HEAD")&&!req.path.startsWith("/api/")&&!req.path.startsWith("/help/"))
-    return res.status(404).sendFile(path.join(root,"404.html"));
-  res.status(404).send(page("Not found",'<h1>Page not found</h1><p><a href="/">Return home</a></p>'));
+    return notFoundPage().then(html=>res.status(404).type("html").send(html));
+  res.status(404).send(page(t("errors.notFoundTitle"),'<h1>'+t("errors.notFound")+'</h1><p><a href="/">'+t("errors.returnHome")+'</a></p>'));
 });
 app.use((err,req,res,next)=>{
   if(res.headersSent)return next(err);
   const status=err instanceof NotFound?404:err.status===413?413:[400,402,403,404,409,429].includes(err.status)?err.status:503;
   noStore(res);
   if(req.path.startsWith("/api/"))return res.status(status).json({error:status===404?"Not found":status===429?"Please try again later":"Unable to complete the request",...(status>=500?{reference:res.locals.requestId}:{})});
-  res.status(status).send(page(status===404?"Not found":"Temporarily unavailable",'<h1>'+(status===404?"Page not found":status===429?"Please try again later":"We could not complete that request")+'</h1>'+(status>=500?'<p>If you contact support, please include this reference: <code>'+esc(res.locals.requestId)+'</code>.</p><p><a href="'+ticketPath(res.locals.requestId)+'">Contact support about this problem</a></p>':'')+'<p><a href="/help">Return to Help Centre</a> or email <a href="mailto:support@wefix.pics">support@wefix.pics</a>.</p>',{privatePage:req.path.startsWith("/help/conversations")}));
+  res.status(status).send(page(t(status===404?"errors.notFoundTitle":"errors.unavailableTitle"),'<h1>'+t(status===404?"errors.notFound":status===429?"errors.tryLater":"errors.failed")+'</h1>'+(status>=500?'<p>'+t("errors.reference",{reference:'<code>'+esc(res.locals.requestId)+'</code>'})+'</p><p><a href="'+ticketPath(res.locals.requestId)+'">'+t("errors.contactSupport")+'</a></p>':'')+'<p>'+t("errors.helpOrEmail")+'</p>',{privatePage:req.path.startsWith("/help/conversations")}));
 });
 const server=app.listen(Number(process.env.PORT||3000),"0.0.0.0",()=>console.log(JSON.stringify({event:"ready",service:"wefix-website",product:"wefix"})));
 server.requestTimeout=60000;server.headersTimeout=15000;

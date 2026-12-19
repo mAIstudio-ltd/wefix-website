@@ -4,22 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Page not found | WeFix</title>
+  <title data-i18n="notFound.title">Page not found | WeFix</title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/css/styles.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main" data-i18n="nav.skip">Skip to content</a>
   <header class="site-header"><div class="wrap">
-    <a class="brand" href="/" aria-label="WeFix home"><img src="/assets/wordmark.svg" width="106" height="40" alt="WeFix"></a>
+    <a class="brand" href="/" aria-label="WeFix home" data-i18n-attr="aria-label:nav.home"><img src="/assets/wordmark.svg" width="106" height="40" alt="WeFix"></a>
   </div></header>
   <main id="main" class="legal-page"><div class="wrap">
-    <h1>That page is missing.</h1>
-    <p>The link may be old or mistyped. <a href="/">Go to the WeFix home page</a>.</p>
+    <h1 data-i18n="notFound.heading">That page is missing.</h1>
+    <p data-i18n-html="notFound.body">The link may be old or mistyped. <a href="/">Go to the WeFix home page</a>.</p>
   </div></main>
   <footer class="site-footer"><div class="wrap">
-    <p class="legal">© WeFix. Company details to be added before launch.</p>
-    <nav aria-label="Footer"><a href="/">Home</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
+    <p class="legal" data-i18n="footer.legal">© WeFix. Company details to be added before launch.</p>
+    <nav aria-label="Footer" data-i18n-attr="aria-label:footer.label"><a href="/" data-i18n="help.home">Home</a><a href="/privacy.html" data-i18n="footer.privacy">Privacy</a><a href="/terms.html" data-i18n="footer.terms">Terms</a></nav>
+    <!--wefix:lang-switch:footer-->
   </div></footer>
 </body>
 </html>
