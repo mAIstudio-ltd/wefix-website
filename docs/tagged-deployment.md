@@ -19,11 +19,18 @@ deployments, duplicate tag inputs or confirmation checkbox. Require the
 canonical GitHub Actions CI check in an active main ruleset, PR merges
 only, no routine bypass, and restrict release tags against unauthorized
 creation, updates and deletion. The environment restricts deployment to
-matching tags; the shared release resolver additionally enforces stable
+matching tags; the in-repo release resolver
+(`deploy/website/reviewed_release.py`) additionally enforces stable
 SemVer, exact remote tag/SHA, main containment, merged PR and exact-head
 CI provenance. Never move or reuse tags. A source change consumes the next
 patch tag. A retry of unchanged source verifies/reuses the existing
 full-SHA image; one release tag per source SHA.
+
+All Deploy Production steps live in this repository (release resolver,
+image digest verification and pinned SSH setup); it uses no external
+action repository. GitHub runs the workflow file from the selected tag,
+so tags created before this change (v0.1.0) cannot deploy: release from a
+new tag on main.
 
 The prepare job has no production environment and publishes a GHCR image
 with exact release labels. The protected deploy job receives a verified
