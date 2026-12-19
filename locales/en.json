@@ -325,6 +325,152 @@
       "customSize": "Enter a width, a height or both (64 to 8192 pixels). The photo keeps its shape and fits inside them.",
       "fourK": "4K makes the long side 3840 pixels. It never makes a photo smaller.",
       "larger": "The photo is made larger while keeping its shape."
+    },
+    "tool": {
+      "errors": {
+        "upload": "We couldn't upload your photo. Check the file and try again.",
+        "createOrder": "We couldn't confirm your job started. Check Recent jobs before trying again.",
+        "cancelOrder": "We couldn't confirm the cancellation. Refresh Recent jobs to check its status.",
+        "orders": "We couldn't refresh your jobs. Your existing jobs may still be running.",
+        "photos": "We couldn't load your uploads. Please try again.",
+        "results": "We couldn't load your fixed photos. Please try again.",
+        "credits": "We couldn't refresh your credits. Please try again.",
+        "report": "We couldn't send your report. Please try again.",
+        "deletePhoto": "We couldn't confirm deletion of your upload. Refresh My photos to check.",
+        "deleteResult": "We couldn't confirm deletion of your fixed photo. Refresh My photos to check.",
+        "deleteUploads": "We couldn't confirm deletion of your uploads. Refresh My photos to check.",
+        "deletePhotos": "We couldn't confirm deletion of your photos. Refresh the page to check.",
+        "connect": "We couldn't connect to the photo service. Please try again.",
+        "signInAgain": "Please sign in again.",
+        "wait": "Please wait a moment before trying again.",
+        "tooLarge": "That photo is too large. Choose a photo up to 25 MB.",
+        "noCredits": "You don't have enough available credits for this job. Check your credit balance.",
+        "activeJobs": "Wait for active jobs or cancel them first.",
+        "notFound": "We couldn't find that photo. Choose it again or upload another.",
+        "reference": "Support reference: {reference}."
+      },
+      "contactSupport": "Contact support about this problem",
+      "emailSent": "Check your email for a sign-in link.",
+      "emailFailed": "Unable to send a link. Please try again later.",
+      "signInUnavailable": "Sign-in is unavailable. Please try again.",
+      "signOutFailed": "Unable to sign out. Please try again.",
+      "migration": {
+        "tooMany": "Too many attempts. Please try again later.",
+        "failed": "Unable to verify your account. Check the code or try again later.",
+        "sent": "If an eligible account exists, we have sent a code. Check your email."
+      },
+      "chosen": "The chosen photo",
+      "badType": "Use a JPEG, PNG or WebP photo.",
+      "uploading": "Uploading…",
+      "consentText": "I own or have permission to edit this photo and consent to processing under the WeFix privacy policy.",
+      "notUploaded": "Not uploaded.",
+      "uploadedSmall": "Uploaded. This photo is small, so upscaling will help most.",
+      "uploaded": "Uploaded.",
+      "customSize": "Enter a width, a height or both (64 to 8192 pixels). The photo keeps its shape and fits inside them. The photo is made to that size, larger or smaller.",
+      "fourK": "4K makes the long side 3840 pixels. It never makes a photo smaller.",
+      "fix": "Fix this photo",
+      "chooseFirst": "Choose a photo first.",
+      "enterSize": "Enter a width, a height or both.",
+      "starting": "Starting…",
+      "started": "Started. You can leave this page; the photo keeps being made.",
+      "fixedPhoto": "The fixed photo",
+      "compare": "Compare the original with the fixed photo",
+      "original": "Original",
+      "upscale": "Upscale",
+      "restore": "Restore",
+      "both": "Restore and upscale",
+      "fixed": "Fixed",
+      "waiting": "Waiting to start",
+      "working": "Working",
+      "done": "Done",
+      "failed": "We couldn't fix this photo. Check your credit history for returned credits.",
+      "cancelled": "Cancelled",
+      "progress": "Progress",
+      "cancel": "Cancel",
+      "download": "Download",
+      "deleteUpload": {
+        "title": "Delete this upload?",
+        "text": "Photos already made from it are kept."
+      },
+      "delete": "Delete",
+      "deleteUploads": {
+        "title": "Delete all uploads?",
+        "text": "This deletes your original uploads. Fixed photos are kept.",
+        "ok": "Delete all"
+      },
+      "originalDeleted": "The original upload was deleted.",
+      "reportPrompt": "What's wrong with this photo? (optional)",
+      "reportThanks": "Thanks. We'll look at it.",
+      "deleteResult": {
+        "title": "Delete this photo?",
+        "text": "It's deleted for good. Download it first if you want to keep it."
+      },
+      "history": {
+        "welcome": "Welcome credits",
+        "earlyBirdUpscales": "Early-bird upscales",
+        "earlyBird": "Early-bird credits",
+        "grant": "Credits added",
+        "order": "Photo fixed",
+        "refund": "Returned after a failed job",
+        "adjust": "Adjusted",
+        "purchase": "Purchased credits",
+        "reversal": "Purchase reversed"
+      },
+      "deleteAll": {
+        "title": "Delete all your WeFix photos?",
+        "text": "Every upload and fixed photo is deleted for good. Your account and credits stay.",
+        "ok": "Delete all photos",
+        "word": "DELETE"
+      },
+      "title": {
+        "fix": "Fix a photo",
+        "photos": "My photos",
+        "account": "Account"
+      },
+      "plural": {
+        "credit": {
+          "one": "{count} credit",
+          "other": "{count} credits"
+        },
+        "photo": {
+          "one": "{count} photo",
+          "other": "{count} photos"
+        },
+        "fixed_photo": {
+          "one": "{count} fixed photo",
+          "other": "{count} fixed photos"
+        },
+        "upload": {
+          "one": "{count} upload",
+          "other": "{count} uploads"
+        },
+        "4K_upscale": {
+          "one": "{count} 4K upscale",
+          "other": "{count} 4K upscales"
+        }
+      },
+      "typeToConfirm": "Type {word} to confirm",
+      "openAccount": "{credits}, open your account",
+      "useUpload": "Use the photo uploaded {when}",
+      "overSize": "That photo is over {mb} MB.",
+      "fixCost": "Fix this photo ({credits})",
+      "customSizeLabel": "custom size",
+      "deblur": "deblur",
+      "colourised": "colourised",
+      "style": {
+        "vivid": "vivid",
+        "muted": "muted",
+        "natural": "natural"
+      },
+      "ahead": "Waiting, {count} ahead of you",
+      "minutesLeft": ", about {minutes} min left",
+      "pixels": "{width} × {height} pixels",
+      "openResult": "Open {what}, {date}",
+      "fixUpload": "Fix the photo uploaded {when}",
+      "deleteUploadFrom": "Delete the upload from {when}",
+      "prices": "Prices: Upscale {upscale}, Restore {restore}, Restore and upscale {both}.",
+      "deleted": "Deleted {results} and {uploads}.",
+      "earlyBird": "Your early-bird credits are in: {credits}, enough for {upscales}."
     }
   },
   "help": {

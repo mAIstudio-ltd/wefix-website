@@ -132,6 +132,9 @@ test("every key looked up in code exists in the English file",()=>{
     const used=[...read(file).matchAll(/\b(?:T|say|tr|words)\("([\w.]+)",/g)].map(m=>m[1]);
     for(const key of used)assert(en.has("client."+key),file+" uses missing key client."+key);
   }
+  // The photo tool looks keys up under "client.tool"; plural nouns are built from a fixed list.
+  for(const m of read("js/photo-tool.js").matchAll(/\bL\("([\w.]+)",/g))assert(en.has("client.tool."+m[1]),"photo-tool.js uses missing key client.tool."+m[1]);
+  for(const noun of ["credit","photo","fixed_photo","upload","4K_upscale"])for(const form of ["one","other"])assert(en.has("client.tool.plural."+noun+"."+form),noun);
 });
 
 test("sign-in and ticket status variants exist",()=>{

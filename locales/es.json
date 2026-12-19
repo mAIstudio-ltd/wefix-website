@@ -325,6 +325,152 @@
       "customSize": "Indica un ancho, un alto o ambos (de 64 a 8192 píxeles). La foto mantiene su proporción y se ajusta a esas medidas.",
       "fourK": "4K hace que el lado largo mida 3840 píxeles. Nunca reduce una foto.",
       "larger": "La foto se amplía manteniendo su proporción."
+    },
+    "tool": {
+      "errors": {
+        "upload": "No hemos podido subir tu foto. Revisa el archivo e inténtalo de nuevo.",
+        "createOrder": "No hemos podido confirmar que tu trabajo haya empezado. Revisa Trabajos recientes antes de volver a intentarlo.",
+        "cancelOrder": "No hemos podido confirmar la cancelación. Actualiza Trabajos recientes para ver su estado.",
+        "orders": "No hemos podido actualizar tus trabajos. Puede que tus trabajos sigan en marcha.",
+        "photos": "No hemos podido cargar tus subidas. Inténtalo de nuevo.",
+        "results": "No hemos podido cargar tus fotos arregladas. Inténtalo de nuevo.",
+        "credits": "No hemos podido actualizar tus créditos. Inténtalo de nuevo.",
+        "report": "No hemos podido enviar tu aviso. Inténtalo de nuevo.",
+        "deletePhoto": "No hemos podido confirmar que se haya eliminado tu subida. Actualiza Mis fotos para comprobarlo.",
+        "deleteResult": "No hemos podido confirmar que se haya eliminado tu foto arreglada. Actualiza Mis fotos para comprobarlo.",
+        "deleteUploads": "No hemos podido confirmar que se hayan eliminado tus subidas. Actualiza Mis fotos para comprobarlo.",
+        "deletePhotos": "No hemos podido confirmar que se hayan eliminado tus fotos. Actualiza la página para comprobarlo.",
+        "connect": "No hemos podido conectar con el servicio de fotos. Inténtalo de nuevo.",
+        "signInAgain": "Vuelve a iniciar sesión.",
+        "wait": "Espera un momento antes de volver a intentarlo.",
+        "tooLarge": "Esa foto es demasiado grande. Elige una foto de hasta 25 MB.",
+        "noCredits": "No tienes suficientes créditos disponibles para este trabajo. Revisa tu saldo de créditos.",
+        "activeJobs": "Espera a que terminen los trabajos activos o cancélalos antes.",
+        "notFound": "No encontramos esa foto. Vuelve a elegirla o sube otra.",
+        "reference": "Referencia de soporte: {reference}."
+      },
+      "contactSupport": "Contactar con soporte sobre este problema",
+      "emailSent": "Revisa tu correo: te hemos enviado un enlace de inicio de sesión.",
+      "emailFailed": "No se ha podido enviar el enlace. Inténtalo de nuevo más tarde.",
+      "signInUnavailable": "El inicio de sesión no está disponible. Inténtalo de nuevo.",
+      "signOutFailed": "No se ha podido cerrar la sesión. Inténtalo de nuevo.",
+      "migration": {
+        "tooMany": "Demasiados intentos. Inténtalo de nuevo más tarde.",
+        "failed": "No se ha podido verificar tu cuenta. Revisa el código o inténtalo de nuevo más tarde.",
+        "sent": "Si existe una cuenta que cumpla los requisitos, te hemos enviado un código. Revisa tu correo."
+      },
+      "chosen": "La foto elegida",
+      "badType": "Usa una foto JPEG, PNG o WebP.",
+      "uploading": "Subiendo…",
+      "consentText": "Soy el propietario de esta foto o tengo permiso para editarla, y acepto que se procese según la política de privacidad de WeFix.",
+      "notUploaded": "No se ha subido.",
+      "uploadedSmall": "Subida. Esta foto es pequeña, así que ampliarla es lo que más la mejorará.",
+      "uploaded": "Subida.",
+      "customSize": "Indica un ancho, un alto o ambos (de 64 a 8192 píxeles). La foto mantiene su proporción y se ajusta a esas medidas. Se hace de ese tamaño, sea mayor o menor.",
+      "fourK": "4K hace que el lado largo mida 3840 píxeles. Nunca reduce una foto.",
+      "fix": "Arreglar esta foto",
+      "chooseFirst": "Primero elige una foto.",
+      "enterSize": "Indica un ancho, un alto o ambos.",
+      "starting": "Empezando…",
+      "started": "En marcha. Puedes salir de esta página; la foto se sigue procesando.",
+      "fixedPhoto": "La foto arreglada",
+      "compare": "Compara el original con la foto arreglada",
+      "original": "Original",
+      "upscale": "Ampliar",
+      "restore": "Restaurar",
+      "both": "Restaurar y ampliar",
+      "fixed": "Arreglada",
+      "waiting": "Esperando para empezar",
+      "working": "Procesando",
+      "done": "Lista",
+      "failed": "No hemos podido arreglar esta foto. Revisa tu historial de créditos para ver los créditos devueltos.",
+      "cancelled": "Cancelado",
+      "progress": "Progreso",
+      "cancel": "Cancelar",
+      "download": "Descargar",
+      "deleteUpload": {
+        "title": "¿Eliminar esta subida?",
+        "text": "Las fotos que ya se hicieron a partir de ella se conservan."
+      },
+      "delete": "Eliminar",
+      "deleteUploads": {
+        "title": "¿Eliminar todas las subidas?",
+        "text": "Se eliminarán tus subidas originales. Las fotos arregladas se conservan.",
+        "ok": "Eliminar todas"
+      },
+      "originalDeleted": "La subida original se eliminó.",
+      "reportPrompt": "¿Qué le pasa a esta foto? (opcional)",
+      "reportThanks": "Gracias. Lo revisaremos.",
+      "deleteResult": {
+        "title": "¿Eliminar esta foto?",
+        "text": "Se elimina para siempre. Descárgala antes si quieres conservarla."
+      },
+      "history": {
+        "welcome": "Créditos de bienvenida",
+        "earlyBirdUpscales": "Ampliaciones de acceso anticipado",
+        "earlyBird": "Créditos de acceso anticipado",
+        "grant": "Créditos añadidos",
+        "order": "Foto arreglada",
+        "refund": "Devueltos tras un trabajo fallido",
+        "adjust": "Ajuste",
+        "purchase": "Créditos comprados",
+        "reversal": "Compra revertida"
+      },
+      "deleteAll": {
+        "title": "¿Eliminar todas tus fotos de WeFix?",
+        "text": "Todas las subidas y fotos arregladas se eliminan para siempre. Tu cuenta y tus créditos se mantienen.",
+        "ok": "Eliminar todas las fotos",
+        "word": "ELIMINAR"
+      },
+      "title": {
+        "fix": "Arreglar una foto",
+        "photos": "Mis fotos",
+        "account": "Cuenta"
+      },
+      "plural": {
+        "credit": {
+          "one": "{count} crédito",
+          "other": "{count} créditos"
+        },
+        "photo": {
+          "one": "{count} foto",
+          "other": "{count} fotos"
+        },
+        "fixed_photo": {
+          "one": "{count} foto arreglada",
+          "other": "{count} fotos arregladas"
+        },
+        "upload": {
+          "one": "{count} subida",
+          "other": "{count} subidas"
+        },
+        "4K_upscale": {
+          "one": "{count} ampliación 4K",
+          "other": "{count} ampliaciones 4K"
+        }
+      },
+      "typeToConfirm": "Escribe {word} para confirmar",
+      "openAccount": "{credits}, abrir tu cuenta",
+      "useUpload": "Usar la foto subida el {when}",
+      "overSize": "Esa foto supera los {mb} MB.",
+      "fixCost": "Arreglar esta foto ({credits})",
+      "customSizeLabel": "tamaño personalizado",
+      "deblur": "sin desenfoque",
+      "colourised": "coloreada",
+      "style": {
+        "vivid": "viva",
+        "muted": "suave",
+        "natural": "natural"
+      },
+      "ahead": "En espera, {count} por delante",
+      "minutesLeft": ", quedan unos {minutes} min",
+      "pixels": "{width} × {height} píxeles",
+      "openResult": "Abrir {what}, {date}",
+      "fixUpload": "Arreglar la foto subida el {when}",
+      "deleteUploadFrom": "Eliminar la subida del {when}",
+      "prices": "Precios: Ampliar {upscale}, Restaurar {restore}, Restaurar y ampliar {both}.",
+      "deleted": "Se han eliminado {results} y {uploads}.",
+      "earlyBird": "Ya tienes tus créditos de acceso anticipado: {credits}, suficientes para {upscales}."
     }
   },
   "help": {
