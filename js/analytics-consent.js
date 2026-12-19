@@ -1,7 +1,7 @@
 // FIX-55: basic consent mode. No Google code until a valid persisted opt-in.
 // The first-party preference is versioned, host-only and contains no identity.
-import {createAnalytics} from "./analytics.js";
-import {bindLandingAnalytics} from "./landing-analytics.js";
+import {createAnalytics,drainOutbox,clearOutbox,takeSignIn,forgetSignIn} from "./analytics.js";
+import {bindLandingAnalytics,bindAppAnalytics} from "./landing-analytics.js";
 export const preferenceName="__Host-wefix_analytics_v1";
 export const preferenceSeconds=180*24*60*60;
 export function readPreference(header="") {
@@ -26,18 +26,46 @@ function writeCookie(doc,value) {
 const helpPage=/^\/help\/(?:categories|articles)\/[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const hosts=new Set(["wefix.pics","uat.wefix.pics"]);
 export const trackedHost=value=>hosts.has(value)?value:"wefix.pics";
+// Signed-in pages that may load tags. Payment pages (/billing/checkout and
+// /billing/return), support tickets and account deletion never do.
+const appViews=new Map([["","/app"],["#/fix","/app"],["#/photos","/app/photos"],["#/account","/app/account"],
+  ["#/account/settings","/app/account/settings"],["#/account/cards","/app/account/cards"]]);
+// The sign-in page may carry only where to go next and a fixed error flag;
+// never a support reference or anything else.
+export function signInQuery(search) {
+  if(!search)return true;
+  const params=new URLSearchParams(search);
+  for(const [key,value] of params){
+    if(key==="next"&&["app","billing","tickets"].includes(value)&&params.getAll("next").length===1)continue;
+    if(key==="error"&&["1","account_not_linked"].includes(value)&&params.getAll("error").length<=2)continue;
+    return false;
+  }
+  return "?"+params.toString()===search;
+}
+const barePath=pathname=>pathname.replace(/^\/[a-z]{2}(?=\/)/,"");
 export function cleanLanding(location,host="wefix.pics") {
   if(location.protocol!=="https:"||location.hostname!==trackedHost(host)||
-    !["","443"].includes(location.port)||location.search)return false;
+    !["","443"].includes(location.port))return false;
   // Translated pages live under a language prefix such as /es/; the same
   // public pages are tracked in every language.
-  const pathname=location.pathname.replace(/^\/[a-z]{2}(?=\/)/,"");
+  const pathname=barePath(location.pathname);
+  if(pathname==="/sign-in")return signInQuery(location.search)&&location.hash==="";
+  if(location.search)return false;
+  if(pathname==="/app")return appViews.has(location.hash);
+  if(pathname==="/billing/history")return ["","#main"].includes(location.hash);
   if(["/","/index.html"].includes(pathname))return publicAnchors.has(location.hash);
   return (pathname==="/help"||helpPage.test(pathname))&&["","#main"].includes(location.hash);
 }
 // Report the canonical page address only: never the query, fragment or referrer.
+// Views inside the photo tool are reported as virtual paths such as /app/photos.
 export function pageLocation(location,host="wefix.pics") {
-  return "https://"+trackedHost(host)+(location.pathname==="/index.html"?"/":location.pathname);
+  const pathname=location.pathname==="/index.html"?"/":location.pathname;
+  const prefix=pathname.slice(0,pathname.length-barePath(pathname).length);
+  const app=barePath(pathname)==="/app"&&appViews.get(location.hash);
+  return "https://"+trackedHost(host)+(app?prefix+app:pathname);
+}
+export function siteLanguage(location) {
+  return /^\/([a-z]{2})\//.exec(location.pathname)?.[1]||"en";
 }
 export function consentState(accepted) {
   return {analytics_storage:accepted?"granted":"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"};
@@ -54,7 +82,7 @@ export function startContainer({win,doc,id,load,host="wefix.pics"}) {
   gtag("consent","update",consentState(true));
   win.dataLayer.push({"gtm.start":Date.now(),event:"gtm.js"});
   // Configure GTM to use these explicit values, not the browser URL/referrer.
-  win.dataLayer.push({event:"wefix_page_view",page_location:pageLocation(win.location,host),page_referrer:""});
+  win.dataLayer.push({event:"wefix_page_view",page_location:pageLocation(win.location,host),page_referrer:"",site_language:siteLanguage(win.location)});
   const script=doc.createElement("script");
   script.id="wefix-gtm";script.async=true;script.referrerPolicy="no-referrer";
   script.src="https://www.googletagmanager.com/gtm.js?id="+id;
@@ -74,6 +102,21 @@ export function clearAnalyticsCookies(doc) {
   }
   return cleared;
 }
+// After a sign-in started on a tracked page, ask the server whether this
+// browser session is new and whether it created the account. The answer has
+// no identifiers; the method comes from the button the customer pressed.
+export async function reportSignIn(win,storage,analytics) {
+  const method=takeSignIn(storage);
+  if(!method)return false;
+  try{
+    const response=await win.fetch("/api/analytics/session-start",{credentials:"same-origin",headers:{accept:"application/json"}});
+    if(response.status===401)return false; // Not signed in yet: keep it for the next page.
+    forgetSignIn(storage);
+    if(!response.ok)return false;
+    const {kind}=await response.json();
+    return ["sign_up","login"].includes(kind)?analytics.track(kind,{method}):false;
+  }catch{forgetSignIn(storage);return false;}
+}
 export function init(win,doc) {
   const panel=doc.getElementById("analytics-consent");
   if(!panel)return;
@@ -89,7 +132,24 @@ export function init(win,doc) {
   let withdrawalUnpersisted=false;
   const analytics=createAnalytics({target:win,hasConsent:()=>browserPreference(doc)==="accepted",isActive:()=>active&&!withdrawalUnpersisted&&cleanLanding(win.location,host)});
   win.wefixAnalytics=analytics;
-  bindLandingAnalytics(doc,analytics);
+  let storage=null;
+  try{storage=win.sessionStorage;}catch{}
+  bindLandingAnalytics(doc,analytics,{storage,location:win.location});
+  bindAppAnalytics(doc,analytics);
+  if(active&&storage){
+    // Send what the checkout page recorded, then any finished sign-in.
+    drainOutbox(storage,analytics);
+    reportSignIn(win,storage,analytics);
+  }
+  // Views inside the photo tool change only the fragment: report each one.
+  let lastLocation=active?pageLocation(win.location,host):"";
+  win.addEventListener("hashchange",()=>{
+    if(!active||withdrawalUnpersisted||!cleanLanding(win.location,host))return;
+    const location=pageLocation(win.location,host);
+    if(location===lastLocation)return;
+    lastLocation=location;
+    try{win.dataLayer.push({event:"wefix_page_view",page_location:location,page_referrer:"",site_language:siteLanguage(win.location)});}catch{}
+  });
   for(const b of settings)b.addEventListener("click",()=>{
     const opening=panel.hidden;show(opening);
     if(opening)panel.querySelector("[data-choice]")?.focus();
@@ -109,6 +169,7 @@ export function init(win,doc) {
       }catch{}
     }
     clearAnalyticsCookies(doc);
+    try{clearOutbox(win.sessionStorage);}catch{}
   };
   // Page language strings (js/i18n.js); English when unavailable.
   const say=(key,fallback)=>win.wefixI18n?win.wefixI18n.t(key,undefined,fallback):fallback;

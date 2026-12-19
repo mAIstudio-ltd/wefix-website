@@ -14,7 +14,7 @@ function fixture(){
 test("landing events never replay pre-consent or include personal data",()=>{
   const f=fixture();f.click();f.join();assert.deepEqual(f.target.dataLayer,[]);
   f.consent(true);f.click();f.join();
-  assert.deepEqual(f.target.dataLayer,[{event:"photo_tool_open_requested"},{event:"waitlist_joined"}]);
+  assert.deepEqual(f.target.dataLayer,[{event:"photo_tool_open_requested",event_params:null},{event:"waitlist_joined",event_params:null}]);
   f.consent(false);f.click();f.join();assert.equal(f.target.dataLayer.length,2);
   f.consent(true);f.active(false);f.click();f.join();assert.equal(f.target.dataLayer.length,2);
 });

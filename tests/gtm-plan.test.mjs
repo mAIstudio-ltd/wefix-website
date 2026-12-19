@@ -1,27 +1,43 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {buildPlan,expectedContainer} from "../deploy/analytics/gtm-plan.mjs";
+import {trackedEvents,eventParams} from "../js/analytics.js";
 test("rejects absent, placeholder and injected measurement IDs",()=>{
   for(const id of [undefined,"","G-XXXXXXXXXX","GTM-KP4VPD6Z","G-ABC123\n","G-ABC123<script>"])assert.throws(()=>buildPlan(id));
 });
-test("isolated landing recipe has three exact event mappings and four consent-gated native tags",()=>{
+test("recipe maps every reviewed event to one exact trigger and one consent-gated tag",()=>{
   const plan=buildPlan("G-ABC1234567");
   assert.equal(plan.containerPublicId,expectedContainer);
-  assert.deepEqual(plan.tags.map(t=>t.type),["googtag","gaawe","gaawe","gaawe"]);
+  assert.equal(plan.tags[0].type,"googtag");
+  assert(plan.tags.slice(1).every(t=>t.type==="gaawe"));
   for(const tag of plan.tags)assert.deepEqual(tag.consentSettings,{consentStatus:"needed",consentType:{type:"list",list:[{type:"template",value:"analytics_storage"}]}});
-  assert.deepEqual(plan.triggers.map(t=>t.customEventFilter[0].parameter[1].value),["wefix_page_view","photo_tool_open_requested","waitlist_joined"]);
-  assert.deepEqual(plan.tags.slice(1).map(t=>t.parameter.find(p=>p.key==="eventName").value),["page_view","photo_tool_open_requested","waitlist_joined"]);
-  assert.equal(plan.wiring.length,3);
+  const sources=plan.triggers.map(t=>t.customEventFilter[0].parameter[1].value);
+  assert.deepEqual(sources,["wefix_page_view",...trackedEvents]);
+  assert.deepEqual(plan.tags.slice(1).map(t=>t.parameter.find(p=>p.key==="eventName").value),["page_view",...trackedEvents]);
+  assert.equal(plan.wiring.length,sources.length);
   for(const [i,w] of plan.wiring.entries()){
     assert.equal(w.trigger,plan.triggers[i].name);
     assert.equal(w.tag,plan.tags[i+1].name);
     assert.equal(w.setupTag,plan.tags[0].name);
     assert.equal(w.stopOnSetupFailure,true);
   }
-  assert(!JSON.stringify(plan.tags).includes("purchase"));
+  // The original landing names stay, so the live container keeps matching.
+  assert.deepEqual(plan.triggers.slice(0,3).map(t=>t.name),["WF - Landing page view","WF - Photo tool CTA","WF - Waitlist joined"]);
   const config=plan.tags[0].parameter.find(p=>p.key==="configSettingsTable").list;
   assert.equal(config.find(x=>x.map[0].value==="send_page_view").map[1].value,"false");
   assert.equal(plan.tags[1].parameter.find(p=>p.key==="eventName").value,"page_view");
+});
+test("event tags send only the reviewed parameters; only checkout tags send ecommerce data",()=>{
+  const plan=buildPlan("G-ABC1234567");
+  for(const tag of plan.tags.slice(1)){
+    const name=tag.parameter.find(p=>p.key==="eventName").value;
+    const rows=tag.parameter.find(p=>p.key==="eventSettingsTable").list.map(r=>r.map[0].value);
+    const expected=name==="page_view"?["site_language"]:eventParams[name]==="ecommerce"?[]:Object.keys(eventParams[name]);
+    assert.deepEqual(rows,["page_location","page_referrer",...expected],name);
+    const ecommerce=tag.parameter.some(p=>p.key==="sendEcommerceData"&&p.value==="true");
+    assert.equal(ecommerce,["begin_checkout","purchase"].includes(name),name);
+  }
+  for(const v of plan.variables)assert.match(v.parameter[0].value,/^(?:page_location|page_referrer|site_language|event_params\.[a-z_]+)$/);
 });
 
 test("recipe includes native consent initialization and withdrawal, not measurement triggers",()=>{

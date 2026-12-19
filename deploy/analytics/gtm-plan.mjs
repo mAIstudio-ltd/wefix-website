@@ -1,6 +1,15 @@
 // Offline, reviewable GTM workspace recipe. No Google API calls or publication.
 import {productionContainer} from "../../server/analytics.mjs";
 import {planDestination} from "./destinations.mjs";
+import {eventParams} from "../../js/analytics.js";
+// Every reviewed browser event (js/analytics.js) gets one exact trigger and
+// one GA4 event tag. Parameters come only from the event_params object.
+const triggerNames={photo_tool_open_requested:"WF - Photo tool CTA",waitlist_joined:"WF - Waitlist joined"};
+export const eventDefinitions=Object.freeze(Object.entries(eventParams).map(([source,schema])=>({
+  source,destination:source,trigger:triggerNames[source]||"WF - Event "+source,
+  ecommerce:schema==="ecommerce",params:schema==="ecommerce"?[]:Object.keys(schema)
+})));
+export const paramKeys=Object.freeze([...new Set(eventDefinitions.flatMap(e=>e.params))]);
 export const expectedContainer=productionContainer;
 export function buildPlan(measurementId,options={}) {
   const destination=planDestination(measurementId,options);
@@ -8,23 +17,27 @@ export function buildPlan(measurementId,options={}) {
   const template=(key,value)=>({type:"template",key,value});
   const variable=(name,key)=>({name,type:"v",parameter:[template("name",key),{type:"integer",key:"dataLayerVersion",value:"2"}]});
   const events=[
-    {source:"wefix_page_view",destination:"page_view",trigger:"WF - Landing page view"},
-    {source:"photo_tool_open_requested",destination:"photo_tool_open_requested",trigger:"WF - Photo tool CTA"},
-    {source:"waitlist_joined",destination:"waitlist_joined",trigger:"WF - Waitlist joined"}
+    {source:"wefix_page_view",destination:"page_view",trigger:"WF - Landing page view",params:["site_language"]},
+    ...eventDefinitions
   ];
+  const row=(name,value)=>({type:"map",map:[template("parameter",name),template("parameterValue",value)]});
+  const paramVariable=key=>key==="site_language"?"{{WF - Site language}}":"{{WF - Param "+key+"}}";
   const eventTag=event=>({
     name:"WF - GA4 "+event.destination,type:"gaawe",
     parameter:[template("measurementIdOverride",measurementId),template("eventName",event.destination),{type:"list",key:"eventSettingsTable",list:[
-      {type:"map",map:[template("parameter","page_location"),template("parameterValue","{{WF - Page location}}")]},
-      {type:"map",map:[template("parameter","page_referrer"),template("parameterValue","{{WF - Page referrer}}")]}
-    ]}],consentSettings:consent,tagFiringOption:"oncePerEvent"
+      row("page_location","{{WF - Page location}}"),
+      row("page_referrer","{{WF - Page referrer}}"),
+      ...(event.params||[]).map(key=>row(key,paramVariable(key)))
+    ]},...(event.ecommerce?[{type:"boolean",key:"sendEcommerceData",value:"true"},template("getEcommerceDataFrom","dataLayer")]:[])],
+    consentSettings:consent,tagFiringOption:"oncePerEvent"
   });
   return {
     containerPublicId:destination.container,
     destinationScope:destination.scope,
     measurementId,
     // These are API-shaped workspace entities, not a Google-exported import archive.
-    variables:[variable("WF - Page location","page_location"),variable("WF - Page referrer","page_referrer")],
+    variables:[variable("WF - Page location","page_location"),variable("WF - Page referrer","page_referrer"),variable("WF - Site language","site_language"),
+      ...paramKeys.map(key=>variable("WF - Param "+key,"event_params."+key))],
     triggers:events.map(event=>({name:event.trigger,type:"customEvent",customEventFilter:[{type:"equals",parameter:[template("arg0","{{_event}}"),template("arg1",event.source)]}]})),
     tags:[
       {name:"WF - Google tag",type:"googtag",parameter:[template("tagId",measurementId),{type:"list",key:"configSettingsTable",list:[
@@ -60,6 +73,8 @@ export function buildPlan(measurementId,options={}) {
       "Disable enhanced measurement, Google signals, advertising, user-provided data and automatic page views.",
       "Approve proposed retention/cookie settings and verify the actual cookies, expiration and destination.",
       "Inspect actual network payload and verify page_view, CTA intent and successful waitlist response; no automatic click/form collection.",
+      "Verify each product event carries only its listed parameters, and purchase only after a verified payment (test payments on UAT only).",
+      "Register the event parameters as GA4 custom dimensions and mark sign_up and purchase as key events.",
       "Do not publish or open source policy gate before FIX-19 approval."
     ]
   };

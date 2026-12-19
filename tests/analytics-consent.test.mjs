@@ -53,7 +53,7 @@ test("loader initializes consent before GTM and only once",()=>{
   assert.deepEqual(Array.from(f.win.dataLayer[1]),["consent","update",consentState(true)]);
   assert.equal(f.win.dataLayer[2].event,"gtm.js");
   assert.equal(f.win.dataLayer.length,4);
-  assert.deepEqual(f.win.dataLayer[3],{event:"wefix_page_view",page_location:"https://wefix.pics/",page_referrer:""});
+  assert.deepEqual(f.win.dataLayer[3],{event:"wefix_page_view",page_location:"https://wefix.pics/",page_referrer:"",site_language:"en"});
 });
 test("withdrawal deletes only known GA cookie names",()=>{
   const writes=[];const doc={get cookie(){return "_ga=1; _ga_ABC=2; auth=3; "+accept},set cookie(v){writes.push(v)}};
@@ -79,7 +79,7 @@ test("public section anchors are safe; arbitrary fragments and queries are not",
     const f=fixture(accept,"https://wefix.pics/"+anchor);
     assert.equal(cleanLanding(f.win.location),true);
     assert.equal(startContainer({...f,id,load:true}),true);
-    assert.deepEqual(f.win.dataLayer.find(x=>x.event==="wefix_page_view"),{event:"wefix_page_view",page_location:"https://wefix.pics/",page_referrer:""});
+    assert.deepEqual(f.win.dataLayer.find(x=>x.event==="wefix_page_view"),{event:"wefix_page_view",page_location:"https://wefix.pics/",page_referrer:"",site_language:"en"});
   }
   for(const url of ["https://wefix.pics/#waitlist?private","https://wefix.pics/#%77aitlist","https://wefix.pics/#private","https://wefix.pics/?x=1#waitlist"])assert.equal(cleanLanding(new URL(url)),false);
 });
@@ -116,7 +116,7 @@ test("public Help Centre pages are tracked; private, query and unknown paths are
   for(const path of ["/help/conversations","/help/conversations/new","/help/guides/upload","/help/articles/Bad_Slug","/help/articles/a/b","/app","/billing/checkout","/sign-in","/privacy.html"])assert.equal(trackedPath(path),false,path);
   const page=analyticsPage({...opts,path:"/help/articles/why-wont-my-photo-upload"},accept);
   assert.equal(page.load,true);assert.match(websiteCsp("/help/articles/why-wont-my-photo-upload",page),/googletagmanager/);
-  for(const path of ["/help/conversations","/billing/checkout","/sign-in","/app"]){
+  for(const path of ["/help/conversations","/billing/checkout","/billing/return","/account/deleted","/sign-in/confirm"]){
     const p=analyticsPage({...opts,path},accept);assert.equal(p.preferences,false,path);assert.equal(p.load,false,path);
   }
   assert.equal(analyticsPage({...opts,path:"/help",search:"?q=upload"},accept).preferences,false);
@@ -124,7 +124,7 @@ test("public Help Centre pages are tracked; private, query and unknown paths are
 test("help pages report only their canonical address",()=>{
   const f=fixture(accept,"https://wefix.pics/help/articles/why-wont-my-photo-upload");
   assert.equal(startContainer({...f,id,load:true}),true);
-  assert.deepEqual(f.win.dataLayer.find(x=>x.event==="wefix_page_view"),{event:"wefix_page_view",page_location:"https://wefix.pics/help/articles/why-wont-my-photo-upload",page_referrer:""});
+  assert.deepEqual(f.win.dataLayer.find(x=>x.event==="wefix_page_view"),{event:"wefix_page_view",page_location:"https://wefix.pics/help/articles/why-wont-my-photo-upload",page_referrer:"",site_language:"en"});
   assert.equal(pageLocation(new URL("https://wefix.pics/index.html")),"https://wefix.pics/");
   for(const url of ["https://wefix.pics/help#private","https://wefix.pics/help/articles/x?email=a","https://wefix.pics/help/conversations"])assert.equal(cleanLanding(new URL(url)),false,url);
 });
