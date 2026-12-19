@@ -118,3 +118,48 @@ test("local erasure rollback and completed receipt replay",async()=>{
   assert.equal(await finaliseLocalDeletion(b.pool,deletionId),true);
   assert.ok(!b.calls.some(c=>c.sql.startsWith("DELETE")));
 });
+
+test("account settings offer a confirmed, CSRF-protected deletion form",async()=>{
+  const {photoToolPreview,deleteAccountPanel,accountDeletedPage}=await import("../server/ui.mjs");
+  const {readFile}=await import("node:fs/promises");
+  const html=await readFile(new URL("../server/photo-tool.html",import.meta.url),"utf8");
+  const user={name:"A",email:"a@example.invalid"};
+  assert.ok(!photoToolPreview(html,user,"test").includes('action="/account/delete"'));
+  const fields='<input type="hidden" name="csrf" value="token">';
+  const page=photoToolPreview(html,user,"test",fields);
+  assert.equal(page.split('action="/account/delete"').length,2);
+  const panel=deleteAccountPanel(fields);
+  assert.match(panel,/method="post" action="\/account\/delete"/);
+  assert.ok(panel.includes(fields));
+  assert.match(panel,/name="confirm" value="yes" required/);
+  assert.match(accountDeletedPage(),/signed out/);
+});
+
+test("advanceDeletions skips remote erasure only when no processing service is connected",async()=>{
+  const run=async remote=>{
+    const sql=[];
+    const pool={query:async q=>{sql.push(q);return {rows:[],rowCount:0};}};
+    const {advanceDeletions}=await import("../server/account-deletion.mjs");
+    await advanceDeletions(pool,{remote,eraseSupport:async()=>"erased"});
+    return sql.join("\n");
+  };
+  assert.match(await run(null),/SET state='support',subject=NULL,email=NULL/);
+  assert.doesNotMatch(await run(undefined),/SET state='support',subject=NULL/);
+  assert.doesNotMatch(await run(undefined),/SET state='processing'/);
+  assert.match(await run(async()=>"complete"),/SET state='processing'/);
+});
+
+test("support erasure deletes only this site's contact and verifies it is gone",async()=>{
+  const {SupportClient,admissionValue}=await import("../server/support.mjs");
+  const token="test-only-credential";
+  const env={MAI_LOGS_ENVIRONMENT:"uat",CHATWOOT_BASE_URL:"https://support.rogueterrapin.io",CHATWOOT_ACCOUNT_ID:"5",CHATWOOT_INBOX_ID:"9",CHATWOOT_API_ACCESS_TOKEN:token,MAI_SUPPORT_CREDENTIAL_ADMISSION:admissionValue(token)};
+  let contacts=[{id:7,identifier:"wefix-uat-user:u1"},{id:8,identifier:"wefix-uat-user:u10"}];const calls=[];
+  const fetcher=async(url,init)=>{
+    calls.push([init.method||"GET",url]);
+    if((init.method||"GET")==="DELETE"){const id=Number(url.split("/").pop());contacts=contacts.filter(c=>c.id!==id);return new Response(null,{status:200});}
+    return Response.json({payload:contacts,meta:{has_more:false}});
+  };
+  assert.equal(await new SupportClient(env,fetcher).eraseContact("u1"),"erased");
+  assert.deepEqual(calls.filter(c=>c[0]==="DELETE").map(c=>c[1].split("/").pop()),["7"]);
+  assert.equal(await new SupportClient(env,fetcher).eraseContact("u1"),"no_data_verified");
+});

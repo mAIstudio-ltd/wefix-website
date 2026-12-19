@@ -14,10 +14,10 @@ export function accountSubnav(active="overview",local=false){
   const href=local?"":"/app";
   return '<nav class="wefix-account-subnav" aria-label="Account sections">'+[["overview",href+"#/account","Overview"],["settings",href+"#/account/settings","Settings"],["cards",href+"#/account/cards","Payment methods"],["buy","/billing/checkout","Buy credits"],["history","/billing/history","Purchase history"]].map(([key,url,label])=>'<a data-account-nav="'+key+'" href="'+url+'"'+(active===key?' aria-current="page"':'')+'>'+label+'</a>').join("")+'</nav>';
 }
-function accountOverview(user,mode){
+function accountOverview(user,mode,deleteFields=""){
   return '<section class="view" id="preview-account" hidden aria-labelledby="preview-account-title"><div class="wrap narrow-wide wefix-account-content"><h1 id="preview-account-title">Account</h1>'+accountSubnav("overview",true)+
     '<div data-account-view="overview"><div class="panel"><h2>Credits</h2><p class="wefix-credit-total" id="account-credits" role="status">Loading…</p><a class="btn" href="/billing/checkout">Buy credits</a></div><div class="panel"><h2>Purchase history</h2><p>View payments and receipts.</p><a href="/billing/history">View purchases</a></div><div class="panel"><h2>Credit history</h2><p id="credit-history-note" class="small"></p><p id="credit-history-status" class="small" role="status" aria-live="polite">Loading credit history…</p><div class="scroll"><table class="hist" id="credit-history-table" hidden><thead><tr><th scope="col">Date</th><th scope="col">What</th><th scope="col" class="num">Credits</th></tr></thead><tbody id="credit-history-rows"></tbody></table></div><button id="credit-history-more" type="button" class="btn ghost" hidden>Try again</button><nav id="credit-pagination" class="wefix-pagination" aria-label="Credit history pages" hidden></nav></div><div class="wefix-signout"><button class="btn ghost" type="button" data-signout>Sign out</button></div></div>'+
-    '<div data-account-view="settings" hidden><div class="panel"><h2>Profile</h2><dl><dt>Name</dt><dd>'+esc(user.name)+'</dd><dt>Email</dt><dd>'+esc(user.email)+'</dd></dl><p class="small">Your sign-in details are managed by your identity provider.</p></div><div class="panel"><h2>Privacy and account</h2><p><a href="/privacy.html">Privacy policy</a> · <a href="/terms.html">Terms</a></p></div></div>'+
+    '<div data-account-view="settings" hidden><div class="panel"><h2>Profile</h2><dl><dt>Name</dt><dd>'+esc(user.name)+'</dd><dt>Email</dt><dd>'+esc(user.email)+'</dd></dl><p class="small">Your sign-in details are managed by your identity provider.</p></div><div class="panel"><h2>Privacy and account</h2><p><a href="/privacy.html">Privacy policy</a> · <a href="/terms.html">Terms</a></p></div>'+(deleteFields?deleteAccountPanel(deleteFields):"")+'</div>'+
     '<div data-account-view="cards" hidden><div class="panel"><div class="wefix-panel-heading"><h2>Payment methods</h2>'+(mode==="test"?'<button type="button" class="btn" id="manage-cards">Add card</button>':"")+'</div>'+(mode==="test"?'<ul id="saved-cards" class="wefix-saved-cards" aria-label="Saved cards"></ul><p class="small" id="saved-cards-status" role="status"></p><form id="card-setup-form" hidden><h3>Add a card</h3><div id="card-payment-element"></div><p class="small">By saving this card, you agree to store it for future purchases you initiate on WeFix. No charge is made now.</p><div class="wefix-card-actions"><button type="submit" class="btn" id="save-card" disabled>Save card</button><button type="button" class="btn ghost" id="cancel-card">Cancel</button></div></form><form id="card-edit-form" hidden><h3>Update expiry date</h3><div class="wefix-card-identity"><span id="card-edit-brand" class="wefix-card-brand" aria-hidden="true"></span><strong id="card-edit-label"></strong></div><div class="wefix-card-fields"><label>Expiry month <select id="card-exp-month" required></select></label><label>Expiry year <select id="card-exp-year" required></select></label></div><div class="wefix-card-actions"><button type="submit" class="btn">Save changes</button><button type="button" class="btn ghost" id="cancel-card-edit">Cancel</button></div></form><p id="cards-status" role="status" aria-live="polite"></p>':'<p>Saved payment methods are not available yet.</p>')+'</div></div></div></section>';
 }
 export function page(title,body,{privatePage=false,signedIn=false,head=""}={}) {
@@ -40,7 +40,16 @@ export function publicHelpPage(title,body,signedIn=false,head=""){
 }
 // The authenticated native UI can select photos locally while the processing
 // bridge is unadmitted. No photo data or jobs leave the browser in this mode.
-export function photoToolPreview(html,user={},mode="test"){
+// Self-service deletion request. The server signs the customer out at once and
+// blocks sign-in; erasure downstream follows the privacy policy's timetable.
+export function deleteAccountPanel(fields){
+  return '<div class="panel wefix-delete-account"><h2>Delete account</h2><p>This signs you out everywhere and closes your WeFix account. Your photos and results are deleted, and any unused credits are lost. We keep payment records only for as long as the law requires, as set out in the <a href="/privacy.html">privacy policy</a>.</p>'+
+    '<form method="post" action="/account/delete" class="stack">'+fields+'<label class="check"><input type="checkbox" name="confirm" value="yes" required> I understand that deleting my account can\'t be undone.</label><button class="btn danger-fill" type="submit">Delete my account</button></form></div>';
+}
+export function accountDeletedPage(){
+  return '<h1>Your account is being deleted</h1><p>You have been signed out and can no longer sign in to this account. We are deleting your photos, results, support messages and account details. This normally takes a few minutes, and always finishes within 30 days. Once it is done you can sign up again with the same email if you want to.</p><p>If you change your mind or have a question, <a href="/help">visit the Help Centre</a>.</p>';
+}
+export function photoToolPreview(html,user={},mode="test",deleteFields=""){
   return html.replace(/<header class="top">[\s\S]*?<\/header>/,accountHeader("fix",true))
     .replace('<body>','<body class="wefix-page-shell wefix-portal-shell">')
     .replace('</head>','<link rel="stylesheet" href="/css/account-nav.css"></head>')
@@ -51,6 +60,6 @@ export function photoToolPreview(html,user={},mode="test"){
     .replace('Photos you fix appear here while they are made.','Recent jobs will appear here when photo processing is connected.')
     .replace('<p class="msg" id="photos-msg" role="status" aria-live="polite"></p>','<p class="msg" id="photos-msg" role="status" aria-live="polite">Your photo library is not connected yet.</p>')
     .replace('<p class="small">The originals you uploaded. Deleting one doesn\'t delete what was made from it.</p>','<p class="small">Your uploaded originals will appear here when photo processing is connected.</p>')
-    .replace('</main>',()=>accountOverview(user,mode)+'</main>')
+    .replace('</main>',()=>accountOverview(user,mode,deleteFields)+'</main>')
     .replace('<script src="/js/photo-tool.js" defer></script>','<script src="/js/auth.js" defer></script><script type="module" src="/js/photo-tool-preview.js"></script><script type="module" src="/js/account-ui.js"></script>');
 }
